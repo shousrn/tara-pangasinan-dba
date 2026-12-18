@@ -8,9 +8,6 @@
     <meta property="og:title" content="Explore | Tara Pangasinan">
     <meta property="og:description" content="Discover all iconic tourist spots across the province of Pangasinan. Build your perfect itinerary.">
     <meta property="og:type" content="website">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/pages/explore/main.css">
     <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
     <title>Explore | Tara Pangasinan</title>
@@ -21,11 +18,10 @@
     <header id="navbar-placeholder"></header>
 
     <!-- Hero -->
-    <header class="explore-hero">
-        <p class="explore-hero-label">All Destinations</p>
+    <header class="page-hero">
         <h1>Explore Pangasinan</h1>
         <p>Discover all iconic tourist spots across the province</p>
-        <svg class="explore-hero-wave" viewBox="0 0 1440 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <svg class="page-hero-wave" viewBox="0 0 1440 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,32 C240,64 480,0 720,32 C960,64 1200,0 1440,32 L1440,64 L0,64 Z" fill="#f8fafc"/>
         </svg>
     </header>
@@ -35,15 +31,23 @@
         <div class="explore-controls-inner">
             <div class="explore-search">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="text" id="exploreSearch" placeholder="Search destinations...">
+                <input type="search" id="exploreSearch" placeholder="Search destinations..." aria-label="Search destinations">
             </div>
             <div class="explore-cats" id="exploreCats">
+                <!-- Category chips are built from the API data (categories table) -->
                 <button class="explore-cat-btn active" data-cat="All">All</button>
-                <button class="explore-cat-btn" data-cat="Beach">Beach</button>
-                <button class="explore-cat-btn" data-cat="Historical">Historical</button>
-                <button class="explore-cat-btn" data-cat="Nature">Nature</button>
-                <button class="explore-cat-btn" data-cat="Festival">Festival</button>
-                <button class="explore-cat-btn" data-cat="Food">Food</button>
+            </div>
+            <div class="explore-sort">
+                <label for="exploreDistrict">District:</label>
+                <select id="exploreDistrict">
+                    <option value="">All districts</option>
+                </select>
+            </div>
+            <div class="explore-sort">
+                <label for="exploreTown">Town:</label>
+                <select id="exploreTown">
+                    <option value="">All towns</option>
+                </select>
             </div>
             <div class="explore-sort">
                 <label for="exploreSort">Sort by:</label>
@@ -72,87 +76,7 @@
             </div>
 
             <div class="explore-grid" id="exploreGrid">
-                <!-- Hardcoded fallback cards -->
-                <a href="details.html?id=patar-beach" class="explore-card" data-category="Beach">
-                    <div class="explore-card-img" style="background-image:url('assets/images/beaches/bolinao-patar-beach-1.jpg')">
-                        <span class="explore-card-badge" style="background:#0ea5e9">Beach</span>
-                    </div>
-                    <div class="explore-card-body">
-                        <div class="explore-card-title">Patar Beach</div>
-                        <div class="explore-card-loc">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Bolinao
-                        </div>
-                        <div class="explore-card-footer">
-                            <div class="explore-card-rating">
-                                <div class="stars-row" style="display:flex;align-items:center;gap:2px;">
-                                    <img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/halfstaryellow.svg" width="13" height="13" alt="Half Star">
-                                </div>
-                                <span style="margin-left:3px;font-size:13px;">4.8</span>
-                            </div>
-                            <span class="explore-card-link">View Details <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-                        </div>
-                    </div>
-                </a>
-                <a href="details.html?id=bolinao-falls" class="explore-card" data-category="Nature">
-                    <div class="explore-card-img" style="background-image:url('assets/images/nature/bolinao-falls-1.jpg')">
-                        <span class="explore-card-badge" style="background:#10b981">Nature</span>
-                    </div>
-                    <div class="explore-card-body">
-                        <div class="explore-card-title">Bolinao Falls</div>
-                        <div class="explore-card-loc">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Bolinao
-                        </div>
-                        <div class="explore-card-footer">
-                            <div class="explore-card-rating">
-                                <div class="stars-row" style="display:flex;align-items:center;gap:2px;">
-                                    <img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/halfstaryellow.svg" width="13" height="13" alt="Half Star">
-                                </div>
-                                <span style="margin-left:3px;font-size:13px;">4.7</span>
-                            </div>
-                            <span class="explore-card-link">View Details <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-                        </div>
-                    </div>
-                </a>
-                <a href="details.html?id=lingayen-gulf" class="explore-card" data-category="Beach">
-                    <div class="explore-card-img" style="background-image:url('assets/images/beaches/lingayen-beach.jpg')">
-                        <span class="explore-card-badge" style="background:#0ea5e9">Beach</span>
-                    </div>
-                    <div class="explore-card-body">
-                        <div class="explore-card-title">Lingayen Gulf</div>
-                        <div class="explore-card-loc">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Lingayen
-                        </div>
-                        <div class="explore-card-footer">
-                            <div class="explore-card-rating">
-                                <div class="stars-row" style="display:flex;align-items:center;gap:2px;">
-                                    <img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/halfstaryellow.svg" width="13" height="13" alt="Half Star">
-                                </div>
-                                <span style="margin-left:3px;font-size:13px;">4.6</span>
-                            </div>
-                            <span class="explore-card-link">View Details <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-                        </div>
-                    </div>
-                </a>
-                <a href="details.html?id=manaoag-church" class="explore-card" data-category="Historical">
-                    <div class="explore-card-img" style="background-image:url('assets/images/historical/manaoag-historical.jpg')">
-                        <span class="explore-card-badge" style="background:#78716c">Historical</span>
-                    </div>
-                    <div class="explore-card-body">
-                        <div class="explore-card-title">Manaoag Church</div>
-                        <div class="explore-card-loc">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Manaoag
-                        </div>
-                        <div class="explore-card-footer">
-                            <div class="explore-card-rating">
-                                <div class="stars-row" style="display:flex;align-items:center;gap:2px;">
-                                    <img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star"><img src="assets/icons/staryellow.svg" width="13" height="13" alt="Star">
-                                </div>
-                                <span style="margin-left:3px;font-size:13px;">4.9</span>
-                            </div>
-                            <span class="explore-card-link">View Details <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-                        </div>
-                    </div>
-                </a>
+                <div class="state" aria-busy="true"><span class="spinner" aria-hidden="true"></span><p>Loading destinations…</p></div>
             </div>
 
             <div class="explore-pagination" id="explorePagination"></div>
@@ -182,8 +106,8 @@
     <!-- Footer -->
     <footer id="footer-placeholder"></footer>
 
-    <script src="js/components.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
     <script src="js/main.js"></script>
     <script>
         function scrollToTop() {

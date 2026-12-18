@@ -61,7 +61,7 @@ if (mb_strlen($bio) > 500) {
 }
 
 // ── Email uniqueness (excluding own record) ──────────────────
-$dup = $pdo->prepare("SELECT 1 FROM users WHERE email = ? AND id != ? LIMIT 1");
+$dup = $pdo->prepare("SELECT 1 FROM users WHERE email = ? AND user_id != ? LIMIT 1");
 $dup->execute([$email, $user_id]);
 if ($dup->fetchColumn()) {
     json_error('This email is already used by another account.', 'email_taken', 409);
@@ -85,7 +85,7 @@ if ($password_changing) {
     }
 
     // Verify current password using constant-time comparison
-    $pw_stmt = $pdo->prepare("SELECT password_hash FROM users WHERE id = ? LIMIT 1");
+    $pw_stmt = $pdo->prepare("SELECT password_hash FROM users WHERE user_id = ? LIMIT 1");
     $pw_stmt->execute([$user_id]);
     $row = $pw_stmt->fetch();
     if (!$row || !password_verify($current_pw, $row['password_hash'])) {
@@ -115,7 +115,7 @@ try {
         $params[] = $new_hash;
     }
 
-    $sql .= " WHERE id = ?";
+    $sql .= " WHERE user_id = ?";
     $params[] = $user_id;
 
     $pdo->prepare($sql)->execute($params);

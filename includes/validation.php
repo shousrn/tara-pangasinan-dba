@@ -26,8 +26,23 @@ function clean_str($value, int $max = 500): string
 }
 
 /**
+ * Strict integer for anything a write acts on (ids, ratings, guest counts):
+ * a missing, non-integer or out-of-range value is a 422, never a clamped
+ * guess. (Clamping review_id 0 up to 1 once deleted the wrong review.)
+ */
+function require_int($value, string $field, int $min = 1, int $max = PHP_INT_MAX): int
+{
+    $n = filter_var($value, FILTER_VALIDATE_INT);
+    if ($n === false || $n < $min || $n > $max) {
+        json_error("Invalid $field.", 'validation_error', 422, ['field' => $field, 'min' => $min, 'max' => $max]);
+    }
+    return $n;
+}
+
+/**
  * Coerces a value to an integer, clamped between $min and $max.
  * Returns $min if the value is not a valid integer.
+ * Only for read filters (paging, optional GET filters); writes use require_int().
  */
 function clean_int($value, int $min = PHP_INT_MIN, int $max = PHP_INT_MAX): int
 {

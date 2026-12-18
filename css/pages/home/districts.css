@@ -1,0 +1,55 @@
+/* Explore by District (home) — data from api/locations/districts.php */
+.districts-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    padding: 80px 32px;
+    background: var(--white);
+}
+
+.districts-intro {
+    margin-top: 24px;
+    font-family: var(--font-body);
+    font-size: 16px;
+    color: var(--text-light);
+    text-align: center;
+}
+
+.districts-loading {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--text-light);
+    font-family: var(--font-body);
+}
+
+.districts-grid {
+    display: grid;
+    width: 100%;
+    max-width: 1280px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.districts-all-btn {
+    width: auto !important;
+    text-decoration: none;
+}
+
+/* Taste of Pangasinan (home): food and festival cards from js/towns.js */
+.taste-section .explore-card {
+    color: inherit;
+    text-decoration: none;
+}
+.taste-section .explore-card-loc {
+    margin-bottom: var(--space-2);
+}
+
+@media (max-width: 1024px) {
+    .districts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+    .districts-section { padding: 56px 16px; }
+    .districts-grid { grid-template-columns: 1fr; }
+}

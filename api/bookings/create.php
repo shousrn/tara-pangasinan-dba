@@ -4,13 +4,13 @@
  *
  * Body:
  * {
- *   "tour_id":   "hundred-islands",
+ *   "tour_id":   "hundred-islands",          (tour slug)
  *   "date":      "2026-07-15",
- *   "time":      "8:00 AM",
+ *   "time":      "8:00 AM",                  (or "slot_id": 2)
  *   "adults":    2,
  *   "children":  1,
  *   "infants":   0,
- *   "addon_ids": ["snorkel", "lunch"],
+ *   "addon_ids": ["snorkel", "lunch"],       (add-on codes)
  *   "promo_code": "TARA10" | null,
  *   "name":      "Carlo Reyes",
  *   "email":     "carlo@example.com",
@@ -18,169 +18,119 @@
  *   "requests":  "Vegetarian meals please."
  * }
  *
- * Server recomputes the total — never trusts client-side math.
- * Returns the booking reference + full record.
+ * Guests may book without logging in (user_id NULL). Prices are always
+ * recomputed from the database (includes/promos.php); client totals are
+ * ignored. One transaction: lock tour → capacity check → insert booking →
+ * insert add-ons. "At least one day ahead" is enforced by the trigger
+ * trg_bookings_bi_validate (SIGNAL → 422 via db_errors.php).
  */
 require_once __DIR__ . '/../../includes/db.php';
 require_once __DIR__ . '/../../includes/response.php';
 require_once __DIR__ . '/../../includes/session.php';
 require_once __DIR__ . '/../../includes/validation.php';
+require_once __DIR__ . '/../../includes/bookings.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    json_error('Method not allowed.', 'method_not_allowed', 405);
+}
 
 $payload = read_json_body();
-require_fields($payload, ['tour_id', 'date', 'time', 'adults', 'name', 'email']);
+require_fields($payload, ['tour_id', 'date', 'adults', 'name', 'email']);
 
-// ── Parse + clean inputs ─────────────────────────────────────
-$tour_id   = clean_str($payload['tour_id']);
-$date      = clean_str($payload['date']);
-$time      = clean_str($payload['time']);
-$adults    = clean_int($payload['adults'],   1, 20);
-$children  = clean_int($payload['children'] ?? 0, 0, 20);
-$infants   = clean_int($payload['infants']  ?? 0, 0, 20);
+$tour_slug = clean_str($payload['tour_id'], 80);
+$date      = clean_date($payload['date']);
+$adults    = require_int($payload['adults'], 'adults', 1, 20);
+$children  = require_int($payload['children'] ?? 0, 'children', 0, 20);
+$infants   = require_int($payload['infants'] ?? 0, 'infants', 0, 20);
 $addon_ids = is_array($payload['addon_ids'] ?? null) ? $payload['addon_ids'] : [];
-$promo     = isset($payload['promo_code']) ? strtoupper(trim($payload['promo_code'])) : '';
-$name      = clean_str($payload['name']);
-$email     = clean_str($payload['email']);
-$phone     = clean_str($payload['phone'] ?? '');
-$requests  = clean_str($payload['requests'] ?? '');
+$promo     = strtoupper(clean_str($payload['promo_code'] ?? '', 40));
+$name      = clean_str($payload['name'], 150);
+$email     = strtolower(clean_str($payload['email'], 255));
+$phone     = clean_str($payload['phone'] ?? '', 30);
+$requests  = clean_str($payload['requests'] ?? '', 1000);
+$user_id   = current_user_id();   // NULL for guest bookings
 
-// User may be a guest (no session)
-$user_id = $_SESSION['user_id'] ?? null;
+if (!valid_slug($tour_slug))  json_error('Invalid tour.', 400);
+if (!valid_email($email))     json_error('Invalid email address.', 400);
+if (mb_strlen($name) < 2)     json_error('Name is too short.', 400);
 
-// ── Validation ───────────────────────────────────────────────
-if (!valid_slug($tour_id))           json_error('Invalid tour.', 400);
-if (!valid_email($email))            json_error('Invalid email address.', 400);
-if (strlen($name) < 2)               json_error('Name is too short.', 400);
+[$slot_id, $time_label] = resolve_slot($pdo, $payload);
 
-// Date must be YYYY-MM-DD and at least tomorrow
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-    json_error('Invalid date format.', 400);
-}
-if (strtotime($date) < strtotime('+1 day midnight')) {
-    json_error('Tours must be booked at least one day in advance.', 400);
-}
-
-// Time slot must be one of the allowed values
-$allowed_times = ['6:00 AM', '8:00 AM', '1:00 PM'];
-if (!in_array($time, $allowed_times, true)) {
-    json_error('Invalid time slot.', 400);
-}
-
-// ── Look up tour ─────────────────────────────────────────────
-$tour_stmt = $pdo->prepare("
-    SELECT id, name, price, image, location
-    FROM tours
-    WHERE id = ?
-    LIMIT 1
-");
-$tour_stmt->execute([$tour_id]);
-$tour = $tour_stmt->fetch();
-if (!$tour) {
+// ── Slug → tour_id ───────────────────────────────────────────
+$t = $pdo->prepare('SELECT tour_id FROM tours WHERE slug = ? AND is_active = 1');
+$t->execute([$tour_slug]);
+$tour_id = $t->fetchColumn();
+if ($tour_id === false) {
     json_error('Tour not found.', 404);
 }
 
-// ── Look up add-ons (validates each id is real) ──────────────
-$addon_rows = [];
-if ($addon_ids) {
-    $addon_ids = array_filter(array_map('clean_str', $addon_ids), 'valid_slug');
-    if ($addon_ids) {
-        $placeholders = implode(',', array_fill(0, count($addon_ids), '?'));
-        $a_stmt = $pdo->prepare("
-            SELECT id, name, price
-            FROM addons
-            WHERE id IN ($placeholders)
-        ");
-        $a_stmt->execute($addon_ids);
-        $addon_rows = $a_stmt->fetchAll();
+// ── Add-on codes → rows (unknown or retired codes are rejected) ──
+$codes = array_values(array_unique(array_filter(array_map(function ($c) {
+    return clean_str($c, 40);
+}, $addon_ids), 'valid_slug')));
+$addons = [];
+if ($codes) {
+    $in = implode(',', array_fill(0, count($codes), '?'));
+    $a  = $pdo->prepare("SELECT addon_id, price FROM addons WHERE code IN ($in) AND is_active = 1");
+    $a->execute($codes);
+    $addons = $a->fetchAll();
+    if (count($addons) !== count($codes) || count($codes) !== count($addon_ids)) {
+        json_error('One of the selected add-ons is not available.', 'invalid_addon', 422);
     }
 }
 
-// ── Validate promo (if provided) ─────────────────────────────
+// ── Promo (must still be valid at booking time) ──────────────
 $promo_row = null;
 if ($promo !== '') {
-    $p_stmt = $pdo->prepare("
-        SELECT code, type, value
-        FROM promos
-        WHERE code = ?
-          AND is_active = 1
-          AND (expires_at IS NULL OR expires_at >= CURDATE())
-        LIMIT 1
-    ");
-    $p_stmt->execute([$promo]);
-    $promo_row = $p_stmt->fetch();
-    // Silently drop invalid promos rather than fail the whole booking;
-    // user already passed the validation step in the UI.
-}
-
-// ── Compute pricing server-side ──────────────────────────────
-$tour_price = (int) $tour['price'];
-$guests     = $adults + $children;  // infants don't pay (matches frontend logic)
-
-$subtotal = $tour_price * $guests;
-foreach ($addon_rows as $a) {
-    $subtotal += (int) $a['price'] * $guests;
-}
-
-$discount = 0;
-if ($promo_row) {
-    if ($promo_row['type'] === 'percent') {
-        $discount = (int) round($subtotal * ((int) $promo_row['value']) / 100);
-    } else { // fixed
-        $discount = min((int) $promo_row['value'], $subtotal);
+    $promo_row = find_promo($pdo, $promo);
+    if (!$promo_row) {
+        json_error('Promo code not found or expired.', 'invalid_promo', 422);
     }
 }
-$total = max(0, $subtotal - $discount);
 
-// ── Generate reference + insert ──────────────────────────────
-$reference = 'TPG-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 6));
+$guests    = $adults + $children;   // infants ride free
+$reference = 'TPG-' . strtoupper(bin2hex(random_bytes(3)));   // CHAR(10), e.g. TPG-3F9A1C
 
-try {
-    $pdo->beginTransaction();
+$pdo->beginTransaction();
 
-    $ins = $pdo->prepare("
-        INSERT INTO bookings (
-            reference, user_id, tour_id, tour_date, tour_time,
-            adults, children, infants,
-            promo_code, discount, total, status,
-            contact_name, contact_email, contact_phone, requests, booked_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'upcoming', ?, ?, ?, ?, NOW())
-    ");
-    $ins->execute([
-        $reference, $user_id, $tour_id, $date, $time,
-        $adults, $children, $infants,
-        $promo_row['code'] ?? null, $discount, $total,
-        $name, $email, $phone, $requests
-    ]);
-    $booking_id = (int) $pdo->lastInsertId();
+$tour  = lock_tour_capacity($pdo, (int) $tour_id, $date, $slot_id, $guests);
+$price = booking_price((float) $tour['price_per_guest'], array_column($addons, 'price'), $guests, $promo_row);
 
-    // Link add-ons with the price locked in at booking time
-    if ($addon_rows) {
-        $ba = $pdo->prepare("
-            INSERT INTO booking_addons (booking_id, addon_id, price_charged)
-            VALUES (?, ?, ?)
-        ");
-        foreach ($addon_rows as $a) {
-            $ba->execute([$booking_id, $a['id'], $a['price']]);
-        }
-    }
+$ins = $pdo->prepare("
+    INSERT INTO bookings (
+        reference, user_id, tour_id, slot_id, tour_date,
+        adults, children, infants, unit_price,
+        promo_code, discount, total, status,
+        contact_name, contact_email, contact_phone, special_requests, booked_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'upcoming', ?, ?, ?, ?, NOW())
+");
+$ins->execute([
+    $reference, $user_id, $tour_id, $slot_id, $date,
+    $adults, $children, $infants, $tour['price_per_guest'],
+    $promo_row['code'] ?? null, $price['discount'], $price['total'],
+    $name, $email, $phone, $requests !== '' ? $requests : null,
+]);
+$booking_id = (int) $pdo->lastInsertId();
 
-    $pdo->commit();
-} catch (PDOException $e) {
-    $pdo->rollBack();
-    throw $e;
+// Add-on prices are snapshotted per guest, like unit_price.
+$ba = $pdo->prepare('INSERT INTO booking_addons (booking_id, addon_id, price_charged) VALUES (?, ?, ?)');
+foreach ($addons as $a) {
+    $ba->execute([$booking_id, $a['addon_id'], $a['price']]);
 }
 
-// Note: API field is `ref` (matches plan.html DOM expectations);
-// DB column is `reference`. We translate at this boundary.
+$pdo->commit();
+
+// API field is `ref` (plan.html expects it); the column is `reference`.
 json_success([
-    'ref'         => $reference,
-    'booking_id'  => $booking_id,
-    'tour_name'   => $tour['name'],
-    'tour_image'  => $tour['image'],
-    'tour_date'   => $date,
-    'tour_time'   => $time,
-    'guests'      => $guests,
-    'subtotal'    => $subtotal,
-    'discount'    => $discount,
-    'total'       => $total,
-    'email'       => $email,
+    'ref'        => $reference,
+    'booking_id' => $booking_id,
+    'tour_name'  => $tour['name'],
+    'tour_image' => $tour['image'],
+    'tour_date'  => $date,
+    'tour_time'  => $time_label,
+    'guests'     => $guests,
+    'subtotal'   => $price['subtotal'],
+    'discount'   => $price['discount'],
+    'total'      => $price['total'],
+    'email'      => $email,
 ], 'Booking confirmed.');

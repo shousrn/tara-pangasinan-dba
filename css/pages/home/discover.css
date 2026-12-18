@@ -18,7 +18,7 @@
 }
 
 .discover-title {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-accent);
     font-size: 2.8rem;
     font-weight: 600;
     position: relative;
@@ -79,13 +79,14 @@
 }
 
 .discover-img {
+    position: relative;
     display: flex;
     height: 160px;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
     align-self: stretch;
-    background: #B4B2A9;
+    background: var(--placeholder);
     background-size: cover;
     background-position: center;
 }
@@ -118,7 +119,7 @@
     gap: 8px;
     align-self: stretch;
     color: var(--dark-footer);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 20px;
     font-weight: 500;
     line-height: 1.4;
@@ -128,7 +129,7 @@
 .discover-desc {
     align-self: stretch;
     color: rgba(44, 44, 42, 0.70);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     font-weight: 400;
     line-height: 1.42;
@@ -141,7 +142,7 @@
     align-items: center;
     gap: 10px;
     color: var(--brand-green);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     font-weight: 500;
     text-decoration: none;
@@ -153,7 +154,7 @@
     gap: 15px;
 }
 
-@media (max-width: 992px) {
+@media (max-width: 1024px) {
     .discover-grid { grid-template-columns: 1fr; }
     .discover-card { width: 100%; min-width: unset; }
     .discover-section { padding: 60px 32px; }
@@ -163,3 +164,9 @@
 }
 
 
+
+.discover-card-title {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--ink);
+}

@@ -40,16 +40,17 @@ if (!valid_slug($spotId)) {
     json_error('Invalid spot id.', 'invalid_id', 422);
 }
 
-// Confirm the spot actually exists
-$exists = $pdo->prepare('SELECT 1 FROM spots WHERE id = ? LIMIT 1');
+// Slug → spot_id (and confirm the spot exists and is visible)
+$exists = $pdo->prepare('SELECT spot_id FROM tourist_spots WHERE slug = ? AND is_active = 1');
 $exists->execute([$spotId]);
-if (!$exists->fetch()) {
+$spotPk = $exists->fetchColumn();
+if ($spotPk === false) {
     json_error('That destination does not exist.', 'not_found', 404);
 }
 
 // Determine current saved state
 $check = $pdo->prepare('SELECT 1 FROM saved_spots WHERE user_id = ? AND spot_id = ? LIMIT 1');
-$check->execute([$userId, $spotId]);
+$check->execute([$userId, $spotPk]);
 $alreadySaved = (bool) $check->fetch();
 
 // Resolve the target state
@@ -58,14 +59,15 @@ elseif ($force === 'remove')  $shouldSave = false;
 else                          $shouldSave = !$alreadySaved;  // toggle
 
 if ($shouldSave && !$alreadySaved) {
-    $ins = $pdo->prepare('INSERT INTO saved_spots (user_id, spot_id) VALUES (?, ?)');
-    $ins->execute([$userId, $spotId]);
+    // INSERT IGNORE: a double-click race hits the primary key, not an error
+    $ins = $pdo->prepare('INSERT IGNORE INTO saved_spots (user_id, spot_id, saved_at) VALUES (?, ?, NOW())');
+    $ins->execute([$userId, $spotPk]);
     json_success(['spot_id' => $spotId, 'saved' => true], 'Saved to your list!');
 }
 
 if (!$shouldSave && $alreadySaved) {
     $del = $pdo->prepare('DELETE FROM saved_spots WHERE user_id = ? AND spot_id = ?');
-    $del->execute([$userId, $spotId]);
+    $del->execute([$userId, $spotPk]);
     json_success(['spot_id' => $spotId, 'saved' => false], 'Removed from saved.');
 }
 

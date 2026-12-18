@@ -14,9 +14,9 @@ require_login();
 $user_id = $_SESSION['user_id'];
 
 $stmt = $pdo->prepare("
-    SELECT id, first_name, last_name, email, phone, city, bio, created_at
+    SELECT user_id AS id, first_name, last_name, email, phone, city, bio, created_at
     FROM users
-    WHERE id = ?
+    WHERE user_id = ? AND is_active = 1
     LIMIT 1
 ");
 $stmt->execute([$user_id]);

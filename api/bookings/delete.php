@@ -11,19 +11,22 @@ require_once __DIR__ . '/../../includes/response.php';
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/validation.php';
 
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    json_error('Method not allowed.', 'method_not_allowed', 405);
+}
+
 require_login();
 
 $payload = read_json_body();
 require_fields($payload, ['booking_id']);
 
-$booking_id = clean_int($payload['booking_id'], 1);
+$booking_id = require_int($payload['booking_id'], 'booking_id');
 $user_id    = $_SESSION['user_id'];
 
 // Confirm booking belongs to this user
 $check = $pdo->prepare("
-    SELECT id, status FROM bookings
-    WHERE id = ? AND user_id = ?
-    LIMIT 1
+    SELECT status FROM bookings
+    WHERE booking_id = ? AND user_id = ?
 ");
 $check->execute([$booking_id, $user_id]);
 $row = $check->fetch();
@@ -32,22 +35,12 @@ if (!$row) {
     json_error('Booking not found.', 404);
 }
 if ($row['status'] !== 'cancelled') {
-    json_error('Only cancelled bookings can be permanently deleted.', 400);
+    json_error('Only cancelled bookings can be permanently deleted.', 'not_cancelled', 409);
 }
 
-try {
-    $pdo->beginTransaction();
-
-    // Delete associated add-ons first (or rely on ON DELETE CASCADE if set, but explicit is safer here)
-    $pdo->prepare("DELETE FROM booking_addons WHERE booking_id = ?")->execute([$booking_id]);
-
-    // Delete the booking
-    $pdo->prepare("DELETE FROM bookings WHERE id = ?")->execute([$booking_id]);
-
-    $pdo->commit();
-} catch (PDOException $e) {
-    $pdo->rollBack();
-    throw $e;
-}
+// booking_addons rows go with it: fk_booking_addons_booking is ON DELETE
+// CASCADE. trg_bookings_ad_audit keeps a copy of the deleted row.
+$pdo->prepare("DELETE FROM bookings WHERE booking_id = ? AND user_id = ? AND status = 'cancelled'")
+    ->execute([$booking_id, $user_id]);
 
 json_success(['booking_id' => $booking_id], 'Booking permanently deleted.');

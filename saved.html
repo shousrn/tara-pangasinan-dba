@@ -7,13 +7,6 @@
     <meta property="og:title" content="Saved Spots | Tara Pangasinan">
     <meta property="og:description" content="View your saved Pangasinan destinations and easily plan your next trip.">
     <meta property="og:type" content="website">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/global/variables.css">
-    <link rel="stylesheet" href="css/global/base.css">
-    <link rel="stylesheet" href="css/global/navbar.css">
-    <link rel="stylesheet" href="css/global/footer.css">
     <link rel="stylesheet" href="css/pages/saved/main.css">
     <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
     <title>Saved Spots | Tara Pangasinan</title>
@@ -24,12 +17,12 @@
     <header id="navbar-placeholder"></header>
 
     <!-- Hero -->
-    <header class="saved-hero">
+    <header class="page-hero">
         <div class="saved-hero-content">
             <h1>Saved Destinations</h1>
             <p>Your personal collection of favorite spots across Pangasinan.</p>
         </div>
-        <svg class="saved-hero-wave" viewBox="0 0 1440 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <svg class="page-hero-wave" viewBox="0 0 1440 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,32 C240,64 480,0 720,32 C960,64 1200,0 1440,32 L1440,64 L0,64 Z" fill="#f8fafc"/>
         </svg>
     </header>
@@ -47,33 +40,34 @@
 
     <!-- Footer -->
     <footer id="footer-placeholder"></footer>
-    <script src="js/components.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
     <script src="js/main.js"></script>
 
     <script>
-    const CAT_COLORS_SAVED = {
-        Nature: '#10b981', Beach: '#0ea5e9', Historical: '#78716c',
-        Festival: '#f59e0b', Food: '#ef4444'
-    };
-
-    function getSaved() {
-        return JSON.parse(localStorage.getItem('tara_saved') || '[]');
-    }
-
+    // Saved ids live in memory (main.js getSavedIds / setSavedIds), loaded from the server.
     function removeSaved(id) {
-        var s = getSaved().filter(function(x) { return x !== id; });
-        localStorage.setItem('tara_saved', JSON.stringify(s));
-        // Sync removal to server if logged in
-        if (localStorage.getItem('tara_session') && typeof Api !== 'undefined') {
-            Api.post('saved/toggle.php', { spot_id: id, force: 'remove' })
-               .catch(function () { /* silent */ });
-        }
+        var before = getSavedIds();
+        setSavedIds(before.filter(function(x) { return x !== id; }));
         renderSaved(window._spotsCache || []);
+        Api.post('saved/toggle.php', { spot_id: id, force: 'remove' })
+           .catch(function (err) {
+               setSavedIds(before);   // put it back if the server refused
+               renderSaved(window._spotsCache || []);
+               showToast('Could not remove: ' + err.message, 'error');
+           });
     }
+
+    function savedState(title, text, href, label, icon) {
+        return '<div class="state">' + (icon || '') +
+            '<p class="state-title">' + title + '</p><p>' + text + '</p>' +
+            '<a href="' + href + '" class="btn-primary">' + label + '</a></div>';
+    }
+
+    var ICON_BOOKMARK = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
 
     function renderSaved(spots) {
-        const savedIds = getSaved();
+        const savedIds = getSavedIds();
         const grid  = document.getElementById('savedGrid');
         const count = document.getElementById('saved-count');
         const saved = spots.filter(s => savedIds.includes(s.id));
@@ -81,58 +75,57 @@
         count.textContent = saved.length + (saved.length === 1 ? ' Item Saved' : ' Items Saved');
 
         if (!saved.length) {
-            grid.innerHTML = `
-                <div style="grid-column:1/-1;text-align:center;padding:80px 20px;">
-                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" style="display:block;margin:0 auto 16px;"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;color:#374151;margin-bottom:8px;">No saved spots yet</h3>
-                    <p style="font-family:'Inter',sans-serif;font-size:14px;color:#6b7280;margin-bottom:24px;">Start exploring and click "Save" on spots you love.</p>
-                    <a href="explore.html" style="display:inline-flex;align-items:center;gap:8px;background:#1D9E75;color:#fff;padding:12px 28px;border-radius:10px;text-decoration:none;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;">
-                        Explore Destinations
-                    </a>
-                </div>`;
+            grid.innerHTML = savedState('No saved spots yet',
+                'Tap the heart on any spot to keep it here for later.',
+                'explore.html', 'Explore destinations', ICON_BOOKMARK);
             return;
         }
 
         grid.innerHTML = saved.map(s => `
             <div class="explore-card">
-                <div class="explore-card-img" style="background-image:url('${s.image}');">
-                    <span class="explore-card-badge" style="background:${CAT_COLORS_SAVED[s.category] || '#6b7280'}">${s.category}</span>
-                    <button class="btn-remove-save" onclick="event.preventDefault();event.stopPropagation();removeSaved('${s.id}')" title="Remove from saved">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <div class="explore-card-img" style="background-image:url('${encodeURI(s.image)}');">
+                    <span class="explore-card-badge" style="background:${TaraUI.categoryColor(s.category)}">${escapeHTML(s.category)}</span>
+                    <button type="button" class="btn-remove-save" onclick="event.preventDefault();event.stopPropagation();removeSaved('${s.id}')" title="Remove from saved" aria-label="Remove ${escapeHTML(s.title)} from saved">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                     </button>
                 </div>
                 <div class="explore-card-body">
-                    <div class="explore-card-title">${s.title}</div>
+                    <div class="explore-card-title">${escapeHTML(s.title)}</div>
                     <div class="explore-card-loc">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                        ${s.location}
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        ${escapeHTML(s.location)}
                     </div>
-                    <p class="explore-card-desc">${s.shortDesc || s.short_desc}</p>
+                    <p class="explore-card-desc">${escapeHTML(s.shortDesc || s.short_desc || '')}</p>
                     <div class="explore-card-footer">
-                        <div class="explore-card-rating">⭐ ${s.rating} (${s.reviews || s.reviews_count})</div>
+                        <div class="explore-card-rating">${TaraUI.ratingHTML(s, 13)}</div>
                         <a href="details.html?id=${s.id}" class="explore-card-link">
                             View Details
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                         </a>
                     </div>
                 </div>
             </div>`).join('');
     }
 
-    // Hydrate saved IDs from server if logged in, then load spots
+    // Saved spots belong to an account: guests are asked to sign in.
+    // Signed in: load the saved ids from the server, then the spots.
     function loadPage() {
-        var hydrate = (localStorage.getItem('tara_session') && typeof Api !== 'undefined')
-            ? Api.get('saved/list.php')
-                 .then(function(data) { localStorage.setItem('tara_saved', JSON.stringify(data.saved_ids || [])); })
-                 .catch(function() { /* use cached */ })
-            : Promise.resolve();
+        if (!isLoggedIn()) {
+            document.getElementById('saved-count').textContent = '';
+            document.getElementById('savedGrid').innerHTML = savedState('Sign in to see your saved spots',
+                'Your list is kept with your account, so it follows you to any device.',
+                'login.html', 'Sign in');
+            return;
+        }
 
-        hydrate.then(function() {
+        syncSavedFromServer().then(function() {
             Api.get('spots/list.php')
                 .then(function(spots) { window._spotsCache = spots; renderSaved(spots); })
                 .catch(function() {
                     document.getElementById('savedGrid').innerHTML =
-                        '<div style="grid-column:1/-1;text-align:center;padding:60px;color:#6b7280;font-family:Inter,sans-serif;">Failed to load spots. Please refresh.</div>';
+                        '<div class="state state-error" role="alert"><p class="state-title">Could not load your saved spots</p>' +
+                        '<p>Check your connection, then try again.</p>' +
+                        '<button type="button" class="btn-secondary" onclick="loadPage()">Try again</button></div>';
                 });
         });
     }

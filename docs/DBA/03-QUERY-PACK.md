@@ -1,84 +1,575 @@
-# 03 — Query Pack (progress-check slice)
+# 03 — Query Pack
 
-Ten queries from `sql/queries/01_crud.sql`, `02_joins.sql` and `03_aggregates.sql`,
-covering CRUD, joins and aggregates per the instructor's comment #3
-("make sure it can handle different queries, especially CRUD"). Every result
-below is the **real output** of running the query against the seeded v2
-database (MariaDB 10.4.32, `mysql --table`), never typed by hand. The full
-pack (subqueries, window functions, views/routines, transactions, security,
-performance — handoff §6) follows in a later session, per the phased plan.
+Ninety-six ready-to-run queries in `sql/queries/01`–`09` that show the
+`tara_pangasinan` database doing everything the course asks for: CRUD on every
+main entity, joins, aggregates, subqueries, window functions, views, stored
+routines, triggers, transactions and locking, security and indexing.
 
-To reproduce: build `00_database.sql` → `01_schema.sql` → `02_seed_reference.sql`
-→ `03_seed_catalog.sql` → `04_seed_tours.sql` → `05_seed_demo.sql`, then run
-each file in `sql/queries/` with
-`mysql --default-character-set=utf8mb4 -u root tara_pangasinan --table -e "source <path>"`.
+**Every result below is real output.** `scripts/run-queries.ps1` rebuilds the
+database from `sql/00`–`09`, runs each query with the MariaDB client
+(`mysql --table`), and writes the output into this file. Nothing below the
+"generated" marker is typed by hand. Each query also states what it should
+return (`Expected:`); the script checks the row count and the error numbers
+named there against the real output and marks the query **PASS** or **FAIL**.
+
+## How to run it
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run-queries.ps1 -Force
+```
+
+- `-Force` skips the "rebuild the database?" prompt. The rebuild is what makes the
+  output identical on every run (seeded data, fixed timestamps).
+- `-NoRebuild` runs the pack against the database as it is.
+- To run a single file by hand:
+  `C:\xampp\mysql\bin\mysql.exe -u root -P 3307 --default-character-set=utf8mb4 --table --force tara_pangasinan -e "source C:/path/to/sql/queries/01_crud.sql"`,
+  or paste a query into phpMyAdmin's SQL tab.
+
+## Ground rules the queries follow
+
+- **Nothing changes.** Every write runs inside `START TRANSACTION … ROLLBACK`.
+  The pack can run any number of times.
+- **Intended errors are labelled.** Queries that must fail say which error they
+  expect (1451, 1452, 1062, 4025, 1644, 1142, 1143, 1044, 1205, 50404, 50409,
+  50422). Running with `--force` lets the file continue past them.
+- **Repeatable output.** Every query has an `ORDER BY`. No query prints `NOW()`,
+  `CURDATE()` or a freshly generated AUTO_INCREMENT id: a rolled-back insert
+  still uses up an id, so the number would change on every run. Date questions
+  use a fixed "as of" date instead.
+- **Two-session demos** (Q73, Q74) need two connections at once. The script runs
+  `-- @session A` in the background and `-- @session B` 1.5 s later. By hand,
+  use two phpMyAdmin tabs.
+- **Account demos** (Q81–Q83) run while logged in as `tara_app`, `tara_report`
+  or `tara_admin`, so the "denied" results are real denials.
+
+## CRUD coverage matrix
+
+| Entity | Create | Read | Update | Delete | Shown in |
+|---|---|---|---|---|---|
+| municipalities | — (all 48 seeded) | Q02, Q19, Q58 | — | Q04 (blocked, 1451), Q05 (CASCADE) | `01_crud.sql`, Towns pages in the app |
+| tourist_spots (+ fees, activities) | Q01 | Q18, Q57 | Q03 | via CASCADE to children | `01_crud.sql`; admin in phpMyAdmin as `tara_admin` |
+| delicacies | Q06 | Q24 | Q06 | Q06 | `01_crud.sql` |
+| festivals | — | Q24, Q52, Q61 | Q07 (rejected by CHECK, 4025) | — | `01_crud.sql` |
+| users | Q09 (duplicate rejected, 1062) | Q76, Q82 | Q85 | Q08 (CASCADE + SET NULL) | `01_crud.sql`; register / profile in the app |
+| reviews | Q10 | Q10, Q64 | Q10 | Q10 | `01_crud.sql`; details page in the app |
+| bookings (+ add-ons) | Q13, Q71 | Q23, Q63 | Q16 (rejected), Q69 (cancel) | via CASCADE to add-ons | `01_crud.sql`, `07_transactions.sql`; plan / profile in the app |
+| saved_spots | Q17 | Q33, Q39 | — | Q17 | `01_crud.sql`; heart buttons in the app |
+
+## DBA concept → query
+
+| Concept | Queries |
+|---|---|
+| Integrity: FK RESTRICT / CASCADE / SET NULL | Q04, Q05, Q08, Q15 |
+| Integrity: UNIQUE, CHECK, trigger rules | Q07, Q09, Q11, Q12, Q14, Q16, Q17 |
+| Joins: INNER, LEFT / anti-join, self-join, many-to-many | Q18–Q25 |
+| Aggregates: GROUP BY, HAVING, ROLLUP, derived province totals | Q26–Q36 |
+| Subqueries: scalar, IN, EXISTS / NOT EXISTS, ALL, correlated, derived table | Q37–Q44 |
+| Window functions, CTEs, CASE, UNION, date functions | Q45–Q54 |
+| Views, stored function, procedures, triggers | Q55–Q69 |
+| Transactions, savepoints, isolation, row locks | Q70–Q75 |
+| Accounts, roles, least privilege, column privileges, auditing | Q76–Q85 |
+| Indexes, EXPLAIN, FULLTEXT, utf8mb4 | Q86–Q96 |
 
 ---
 
-## CRUD (`sql/queries/01_crud.sql`)
+<!-- BEGIN GENERATED by scripts/run-queries.ps1 — edit the .sql files, not this part -->
 
-### Q01 — CREATE: insert a tourist spot, then roll back
-**Concept:** INSERT with FK lookups by slug (surrogate key, candidate key in action).
-Wrapped in `START TRANSACTION … ROLLBACK` so running the pack never changes seeded data.
+Server: **10.4.32-MariaDB**. Database rebuilt from `sql/00`–`09` immediately before the run.
+Result: **100 queries, 100 checks PASS, 0 FAIL.**
 
+| File | Topic | Queries |
+|---|---|---|
+| [`01_crud.sql`](#01-crud) | CRUD | Q01–Q17 |
+| [`02_joins.sql`](#02-joins) | Joins | Q18–Q25 |
+| [`03_aggregates.sql`](#03-aggregates) | Aggregates | Q26–Q36 |
+| [`04_subqueries.sql`](#04-subqueries) | Subqueries | Q37–Q44 |
+| [`05_advanced.sql`](#05-advanced) | Advanced SQL | Q45–Q54 |
+| [`06_views_routines.sql`](#06-views-routines) | Views, stored routines and triggers | Q55–Q69 |
+| [`07_transactions.sql`](#07-transactions) | Transactions, isolation and locking (ACID) | Q70–Q75 |
+| [`08_security.sql`](#08-security) | Security: accounts, roles, least privilege, auditing | Q76–Q85 |
+| [`09_performance.sql`](#09-performance) | Indexes, EXPLAIN, full-text search, character set | Q86–Q96 |
+| [`10_ddl_dcl.sql`](#10-ddl-dcl) | Data definition (DDL) and data control (DCL) | Q97–Q100 |
+
+<a id="01-crud"></a>
+## 01 — CRUD (`sql/queries/01_crud.sql`)
+
+Create / read / update / delete on every main entity, plus the five integrity errors the schema must raise (1451, 1452, 1062, 4025, 1644). Every write runs inside START TRANSACTION … ROLLBACK, so the pack can run any number of times without changing the seeded data. Generated ids are never printed: AUTO_INCREMENT is not transactional, so a rolled-back insert still uses up an id and the number would differ on every run.
+
+### Q01 — CREATE: a tourist spot with its fees and activities in one transaction
+
+**Concept:** multi-table INSERT; LAST_INSERT_ID() links the child rows; FK lookups by slug (candidate key).  
+**Expected:** 1 row with 2 fees and 2 activities; after ROLLBACK the spot is gone (count 0, 1 row).  
+**Check:** PASS — the output below matches
+
+```sql
+START TRANSACTION;
+INSERT INTO tourist_spots
+    (municipality_id, category_id, slug, name, short_desc, description, image, is_open_24h)
+VALUES
+    ((SELECT municipality_id FROM municipalities WHERE slug = 'mangatarem'),
+     (SELECT category_id FROM categories WHERE slug = 'nature'),
+     'demo-test-spot', 'Demo Test Spot', 'A temporary row for the CRUD demo.',
+     'Inserted only to demonstrate CREATE, then rolled back.', 'assets/images/nature/demo.jpg', 0);
+SET @spot := LAST_INSERT_ID();
+INSERT INTO spot_fees (spot_id, fee_label, amount_min) VALUES (@spot, 'Adult', 50), (@spot, 'Child', 25);
+INSERT INTO spot_activities (spot_id, activity_id)
+    SELECT @spot, activity_id FROM activities WHERE slug IN ('hiking', 'photography');
+SELECT ts.slug, m.name AS municipality, c.name AS category,
+       (SELECT COUNT(*) FROM spot_fees f WHERE f.spot_id = ts.spot_id) AS fees,
+       (SELECT GROUP_CONCAT(a.name ORDER BY a.name SEPARATOR ', ')
+          FROM spot_activities sa JOIN activities a ON a.activity_id = sa.activity_id
+         WHERE sa.spot_id = ts.spot_id) AS activities
+FROM tourist_spots ts
+JOIN municipalities m ON m.municipality_id = ts.municipality_id
+JOIN categories c ON c.category_id = ts.category_id
+WHERE ts.slug = 'demo-test-spot';
+ROLLBACK;
+SELECT COUNT(*) AS demo_spots_after_rollback FROM tourist_spots WHERE slug = 'demo-test-spot';
 ```
-+---------+----------------+----------------+
-| spot_id | slug           | name           |
-+---------+----------------+----------------+
-|      15 | demo-test-spot | Demo Test Spot |
-+---------+----------------+----------------+
+
+```text
++----------------+--------------+----------+------+---------------------+
+| slug           | municipality | category | fees | activities          |
++----------------+--------------+----------+------+---------------------+
+| demo-test-spot | Mangatarem   | Nature   |    2 | Hiking, Photography |
++----------------+--------------+----------+------+---------------------+
++---------------------------+
+| demo_spots_after_rollback |
++---------------------------+
+|                         0 |
++---------------------------+
 ```
 
 ### Q02 — READ: a municipality's full profile
-**Concept:** correlated subqueries pulling counts from four child tables into one row.
 
-```
-+--------------+--------------+--------------+------------------+------------+----------------+----------------+
-| municipality | district     | lgu_type     | population_2024  | spot_count | delicacy_count | festival_count |
-+--------------+--------------+--------------+------------------+------------+----------------+----------------+
-| Bolinao      | 1st District | Municipality |            84658 |          5 |              0 |              0 |
-+--------------+--------------+--------------+------------------+------------+----------------+----------------+
-```
+**Concept:** READ across five tables; scalar subqueries count each child table.  
+**Expected:** 1 row (Bolinao: 5 spots, no delicacy, no festival).  
+**Check:** PASS — the output below matches
 
-### Q03 — UPDATE: change a spot's description, then roll back
-**Concept:** before/after SELECTs around the UPDATE, inside a rolled-back transaction.
-
-```
--- before
-+---------+-------------+------------------------------------------------------------------------------------+
-| spot_id | slug        | short_desc                                                                          |
-+---------+-------------+------------------------------------------------------------------------------------+
-|       7 | patar-beach | Famous golden sand beach renowned for its stunning sunsets and clear blue waters.  |
-+---------+-------------+------------------------------------------------------------------------------------+
-
--- after
-+---------+-------------+----------------------------------------+
-| spot_id | slug        | short_desc                              |
-+---------+-------------+----------------------------------------+
-|       7 | patar-beach | UPDATED FOR DEMO — golden sand beach.   |
-+---------+-------------+----------------------------------------+
+```sql
+SELECT
+    m.name AS municipality,
+    d.name AS district,
+    m.lgu_type,
+    (SELECT population FROM municipality_populations mp
+      WHERE mp.municipality_id = m.municipality_id AND mp.census_year = 2024) AS population_2024,
+    (SELECT COUNT(*) FROM tourist_spots ts WHERE ts.municipality_id = m.municipality_id) AS spots,
+    (SELECT COUNT(*) FROM delicacies dl WHERE dl.municipality_id = m.municipality_id) AS delicacies,
+    (SELECT COUNT(*) FROM festivals fe WHERE fe.municipality_id = m.municipality_id) AS festivals
+FROM municipalities m
+JOIN districts d ON d.district_id = m.district_id
+WHERE m.slug = 'bolinao';
 ```
 
-### Q04 — DELETE: expected failure (FK `RESTRICT`)
-**Concept:** `tourist_spots.municipality_id` is `ON DELETE RESTRICT` — a municipality
-with spots cannot be deleted. This is the live error, not a description of it:
-
-```
-ERROR 1451 (23000) at line 51 in file: '...\sql\queries\01_crud.sql':
-Cannot delete or update a parent row: a foreign key constraint fails
-(`tara_pangasinan`.`tourist_spots`, CONSTRAINT `fk_tourist_spots_municipality`
-FOREIGN KEY (`municipality_id`) REFERENCES `municipalities` (`municipality_id`))
+```text
++--------------+--------------+--------------+-----------------+-------+------------+-----------+
+| municipality | district     | lgu_type     | population_2024 | spots | delicacies | festivals |
++--------------+--------------+--------------+-----------------+-------+------------+-----------+
+| Bolinao      | 1st District | Municipality |           84658 |     5 |          0 |         0 |
++--------------+--------------+--------------+-----------------+-------+------------+-----------+
 ```
 
----
+### Q03 — UPDATE: change a spot's short description, then roll back
 
-## Joins (`sql/queries/02_joins.sql`)
+**Concept:** UPDATE with before/after SELECTs; ROW_COUNT() reports the rows changed.  
+**Expected:** 1 row changed; the last SELECT shows the original text again (1 row).  
+**Check:** PASS — the output below matches
 
-### Q05 — Breadcrumb: spot → municipality → district → province
-**Concept:** a 4-table INNER JOIN chain walking the full geography hierarchy
-(instructor's comment #4).
-
+```sql
+START TRANSACTION;
+UPDATE tourist_spots SET short_desc = 'UPDATED FOR DEMO — golden sand beach.' WHERE slug = 'patar-beach';
+SELECT ROW_COUNT() AS rows_changed;
+SELECT slug, short_desc FROM tourist_spots WHERE slug = 'patar-beach';
+ROLLBACK;
+SELECT slug, short_desc FROM tourist_spots WHERE slug = 'patar-beach';
 ```
+
+```text
++--------------+
+| rows_changed |
++--------------+
+|            1 |
++--------------+
++-------------+-----------------------------------------+
+| slug        | short_desc                              |
++-------------+-----------------------------------------+
+| patar-beach | UPDATED FOR DEMO — golden sand beach.   |
++-------------+-----------------------------------------+
++-------------+-----------------------------------------------------------------------------------+
+| slug        | short_desc                                                                        |
++-------------+-----------------------------------------------------------------------------------+
+| patar-beach | Famous golden sand beach renowned for its stunning sunsets and clear blue waters. |
++-------------+-----------------------------------------------------------------------------------+
+```
+
+### Q04 — DELETE blocked: a municipality that still has tourist spots
+
+**Concept:** FK ON DELETE RESTRICT protects child rows.  
+**Expected:** error 1451 (Bolinao has 5 tourist_spots rows).  
+**Check:** PASS — the output below matches
+
+```sql
+DELETE FROM municipalities WHERE slug = 'bolinao';
+```
+
+```text
+ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (`tara_pangasinan`.`tourist_spots`, CONSTRAINT `fk_tourist_spots_municipality` FOREIGN KEY (`municipality_id`) REFERENCES `municipalities` (`municipality_id`))
+```
+
+### Q05 — DELETE with CASCADE: a municipality with no content
+
+**Concept:** ON DELETE CASCADE removes the census rows with their town; ON DELETE SET NULL would clear a capital reference.  
+**Expected:** Asingan's 3 census rows go with it (3 before, 0 after, 1 row); rolled back.  
+**Check:** PASS — the output below matches
+
+```sql
+START TRANSACTION;
+SELECT COUNT(*) AS census_rows_before FROM municipality_populations
+ WHERE municipality_id = (SELECT municipality_id FROM municipalities WHERE slug = 'asingan');
+SET @town := (SELECT municipality_id FROM municipalities WHERE slug = 'asingan');
+DELETE FROM municipalities WHERE municipality_id = @town;
+SELECT COUNT(*) AS census_rows_after FROM municipality_populations WHERE municipality_id = @town;
+ROLLBACK;
+```
+
+```text
++--------------------+
+| census_rows_before |
++--------------------+
+|                  3 |
++--------------------+
++-------------------+
+| census_rows_after |
++-------------------+
+|                 0 |
++-------------------+
+```
+
+### Q06 — CREATE / UPDATE / DELETE: a delicacy
+
+**Concept:** the full write cycle on one row, each step checked with a SELECT.  
+**Expected:** inserted, price note updated, then deleted (count 0, 1 row); rolled back.  
+**Check:** PASS — the output below matches
+
+```sql
+START TRANSACTION;
+INSERT INTO delicacies (municipality_id, slug, name, delicacy_type, short_desc, description, image)
+VALUES ((SELECT municipality_id FROM municipalities WHERE slug = 'dagupan-city'),
+        'demo-delicacy', 'Demo Delicacy', 'Seafood', 'A temporary row for the CRUD demo.',
+        'Inserted only to demonstrate CREATE, then rolled back.', 'assets/images/food/demo.jpg');
+UPDATE delicacies SET price_note = '₱100 per pack (demo)' WHERE slug = 'demo-delicacy';
+SELECT d.slug, d.name, m.name AS municipality, d.price_note
+FROM delicacies d JOIN municipalities m ON m.municipality_id = d.municipality_id
+WHERE d.slug = 'demo-delicacy';
+DELETE FROM delicacies WHERE slug = 'demo-delicacy';
+SELECT COUNT(*) AS demo_delicacies_left FROM delicacies WHERE slug = 'demo-delicacy';
+ROLLBACK;
+```
+
+```text
++---------------+---------------+--------------+------------------------+
+| slug          | name          | municipality | price_note             |
++---------------+---------------+--------------+------------------------+
+| demo-delicacy | Demo Delicacy | Dagupan City | ₱100 per pack (demo)   |
++---------------+---------------+--------------+------------------------+
++----------------------+
+| demo_delicacies_left |
++----------------------+
+|                    0 |
++----------------------+
+```
+
+### Q07 — UPDATE rejected by CHECK: a festival in month 13
+
+**Concept:** CHECK constraint chk_festivals_month_start (MariaDB error 4025; MySQL 8 uses 3819).  
+**Expected:** error 4025; the festival keeps month 12 (1 row).  
+**Check:** PASS — the output below matches
+
+```sql
+UPDATE festivals SET month_start = 13 WHERE slug = 'puto-festival';
+SELECT slug, month_start FROM festivals WHERE slug = 'puto-festival';
+```
+
+```text
+ERROR 4025 (23000): CONSTRAINT `chk_festivals_month_start` failed for `tara_pangasinan`.`festivals`
++---------------+-------------+
+| slug          | month_start |
++---------------+-------------+
+| puto-festival |          12 |
++---------------+-------------+
+```
+
+### Q08 — CREATE / DELETE a user: CASCADE and SET NULL in action
+
+**Concept:** deleting a user CASCADEs to reviews and saved spots but only SET NULLs bookings (sales history is kept).  
+**Expected:** Maria has 4 reviews, 2 saved spots and 2 bookings; after DELETE: 0, 0, and 2 bookings with user_id NULL (1 row).  
+**Check:** PASS — the output below matches
+
+```sql
+START TRANSACTION;
+SELECT
+    (SELECT COUNT(*) FROM reviews     WHERE user_id = 2) AS reviews,
+    (SELECT COUNT(*) FROM saved_spots WHERE user_id = 2) AS saved,
+    (SELECT COUNT(*) FROM bookings    WHERE user_id = 2) AS bookings;
+DELETE FROM users WHERE email = 'maria@test.com';
+SELECT
+    (SELECT COUNT(*) FROM reviews     WHERE user_id = 2) AS reviews,
+    (SELECT COUNT(*) FROM saved_spots WHERE user_id = 2) AS saved,
+    (SELECT COUNT(*) FROM bookings WHERE reference IN ('TPGD4E5F6', 'TPGK1L2M3') AND user_id IS NULL) AS orphaned_bookings_kept;
+ROLLBACK;
+```
+
+```text
++---------+-------+----------+
+| reviews | saved | bookings |
++---------+-------+----------+
+|       4 |     2 |        2 |
++---------+-------+----------+
++---------+-------+------------------------+
+| reviews | saved | orphaned_bookings_kept |
++---------+-------+------------------------+
+|       0 |     0 |                      2 |
++---------+-------+------------------------+
+```
+
+### Q09 — CREATE rejected: duplicate e-mail
+
+**Concept:** UNIQUE constraint uq_users_email (candidate key).  
+**Expected:** error 1062.  
+**Check:** PASS — the output below matches
+
+```sql
+INSERT INTO users (email, password_hash, first_name, last_name)
+VALUES ('demo@panel.test', '$2y$12$placeholder.hash.for.the.duplicate.demo.only.xxxxxxxxxx', 'Second', 'Demo');
+```
+
+```text
+ERROR 1062 (23000): Duplicate entry 'demo@panel.test' for key 'uq_users_email'
+```
+
+### Q10 — CREATE / UPDATE / DELETE: a review
+
+**Concept:** review write cycle; the spot's rating is derived by v_spot_cards, never stored.  
+**Expected:** Sky Plaza goes from 0 reviews to 1 review (avg 4.00), then 5.00 after the UPDATE, then back to 0 (1 row).  
+**Check:** PASS — the output below matches
+
+```sql
+START TRANSACTION;
+INSERT INTO reviews (user_id, spot_id, rating, body, created_at)
+VALUES (1, (SELECT spot_id FROM tourist_spots WHERE slug = 'sky-plaza'), 4,
+        'Windy viewpoint with a wide view of the valley. (demo)', '2026-12-01 09:00:00');
+SELECT slug, review_count, avg_rating FROM v_spot_cards WHERE slug = 'sky-plaza';
+UPDATE reviews SET rating = 5
+ WHERE user_id = 1 AND spot_id = (SELECT spot_id FROM tourist_spots WHERE slug = 'sky-plaza');
+SELECT slug, review_count, avg_rating FROM v_spot_cards WHERE slug = 'sky-plaza';
+DELETE FROM reviews
+ WHERE user_id = 1 AND spot_id = (SELECT spot_id FROM tourist_spots WHERE slug = 'sky-plaza');
+SELECT slug, review_count, avg_rating FROM v_spot_cards WHERE slug = 'sky-plaza';
+ROLLBACK;
+```
+
+```text
++-----------+--------------+------------+
+| slug      | review_count | avg_rating |
++-----------+--------------+------------+
+| sky-plaza |            1 |       4.00 |
++-----------+--------------+------------+
++-----------+--------------+------------+
+| slug      | review_count | avg_rating |
++-----------+--------------+------------+
+| sky-plaza |            1 |       5.00 |
++-----------+--------------+------------+
++-----------+--------------+------------+
+| slug      | review_count | avg_rating |
++-----------+--------------+------------+
+| sky-plaza |            0 |       NULL |
++-----------+--------------+------------+
+```
+
+### Q11 — CREATE rejected: second review of the same spot
+
+**Concept:** composite UNIQUE (user_id, spot_id) = one review per user per spot.  
+**Expected:** error 1062 (the demo user already reviewed Hundred Islands).  
+**Check:** PASS — the output below matches
+
+```sql
+INSERT INTO reviews (user_id, spot_id, rating, body)
+VALUES (1, (SELECT spot_id FROM tourist_spots WHERE slug = 'hundred-islands'), 5, 'Trying to review the same spot twice.');
+```
+
+```text
+ERROR 1062 (23000): Duplicate entry '1-1' for key 'uq_reviews_user_spot'
+```
+
+### Q12 — CREATE rejected: rating 6
+
+**Concept:** CHECK chk_reviews_rating (rating BETWEEN 1 AND 5).  
+**Expected:** error 4025.  
+**Check:** PASS — the output below matches
+
+```sql
+INSERT INTO reviews (user_id, spot_id, rating, body)
+VALUES (1, (SELECT spot_id FROM tourist_spots WHERE slug = 'sky-plaza'), 6, 'Six stars is not a valid rating.');
+```
+
+```text
+ERROR 4025 (23000): CONSTRAINT `chk_reviews_rating` failed for `tara_pangasinan`.`reviews`
+```
+
+### Q13 — CREATE: a booking with two add-ons, in one transaction
+
+**Concept:** parent + child INSERTs commit or roll back together (atomicity); prices are snapshotted.  
+**Expected:** 1 booking row, 2 add-ons, total = (1,200 + 250 + 450) × 3 = 5,700; nothing left after ROLLBACK (count 0, 1 row).  
+**Check:** PASS — the output below matches
+
+```sql
+START TRANSACTION;
+INSERT INTO bookings
+    (reference, user_id, tour_id, slot_id, tour_date, adults, children, infants,
+     unit_price, discount, total, status, contact_name, contact_email, contact_phone, booked_at)
+SELECT 'TPGDEMO01', 1, t.tour_id, 2, '2030-01-15', 2, 1, 0,
+       t.price_per_guest, 0, (t.price_per_guest + 250 + 450) * 3, 'upcoming',
+       'Demo User', 'demo@panel.test', '0917 000 0000', '2026-12-01 10:00:00'
+FROM tours t WHERE t.slug = 'hundred-islands';
+SET @booking := LAST_INSERT_ID();
+INSERT INTO booking_addons (booking_id, addon_id, price_charged)
+    SELECT @booking, addon_id, price FROM addons WHERE code IN ('snorkel', 'lunch');
+SELECT reference, tour_name, tour_date, paying_guests, unit_price, addon_price_per_guest, addon_names, total
+FROM v_booking_details WHERE reference = 'TPGDEMO01';
+ROLLBACK;
+SELECT COUNT(*) AS demo_bookings_after_rollback FROM bookings WHERE reference = 'TPGDEMO01';
+```
+
+```text
++-----------+---------------------------+------------+---------------+------------+-----------------------+-----------------------------------------+---------+
+| reference | tour_name                 | tour_date  | paying_guests | unit_price | addon_price_per_guest | addon_names                             | total   |
++-----------+---------------------------+------------+---------------+------------+-----------------------+-----------------------------------------+---------+
+| TPGDEMO01 | Hundred Islands Boat Tour | 2030-01-15 |             3 |    1200.00 |                700.00 | Snorkeling Gear Set||Seafood Lunch Pack | 5700.00 |
++-----------+---------------------------+------------+---------------+------------+-----------------------+-----------------------------------------+---------+
++------------------------------+
+| demo_bookings_after_rollback |
++------------------------------+
+|                            0 |
++------------------------------+
+```
+
+### Q14 — CREATE rejected by trigger: a booking in the past
+
+**Concept:** BEFORE INSERT trigger trg_bookings_bi_validate SIGNALs (a CHECK cannot use CURDATE()).  
+**Expected:** error 1644 "Tours must be booked at least one day in advance."  
+**Check:** PASS — the output below matches
+
+```sql
+INSERT INTO bookings
+    (reference, user_id, tour_id, slot_id, tour_date, adults, unit_price, total,
+     contact_name, contact_email, contact_phone, booked_at)
+VALUES ('TPGDEMO02', 1, 1, 2, '2020-01-15', 2, 1200, 2400,
+        'Demo User', 'demo@panel.test', '0917 000 0000', '2026-12-01 10:00:00');
+```
+
+```text
+ERROR 1644 (45000): Tours must be booked at least one day in advance.
+```
+
+### Q15 — CREATE rejected: a child row whose parent does not exist
+
+**Concept:** FK fk_bookings_tour — tour 999 does not exist.  
+**Expected:** error 1452.  
+**Check:** PASS — the output below matches
+
+```sql
+INSERT INTO bookings
+    (reference, user_id, tour_id, slot_id, tour_date, adults, unit_price, total,
+     contact_name, contact_email, contact_phone, booked_at)
+VALUES ('TPGDEMO03', 1, 999, 2, '2030-01-15', 2, 1200, 2400,
+        'Demo User', 'demo@panel.test', '0917 000 0000', '2026-12-01 10:00:00');
+```
+
+```text
+ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (`tara_pangasinan`.`bookings`, CONSTRAINT `fk_bookings_tour` FOREIGN KEY (`tour_id`) REFERENCES `tours` (`tour_id`))
+```
+
+### Q16 — UPDATE rejected by trigger: reopening a completed booking
+
+**Concept:** BEFORE UPDATE trigger enforces the state machine upcoming → completed | cancelled.  
+**Expected:** error 1644; booking TPGA1B2C3 stays completed (1 row).  
+**Check:** PASS — the output below matches
+
+```sql
+UPDATE bookings SET status = 'upcoming' WHERE reference = 'TPGA1B2C3';
+SELECT reference, status FROM bookings WHERE reference = 'TPGA1B2C3';
+```
+
+```text
+ERROR 1644 (45000): Completed and cancelled bookings cannot change status.
++-----------+-----------+
+| reference | status    |
++-----------+-----------+
+| TPGA1B2C3 | completed |
++-----------+-----------+
+```
+
+### Q17 — CREATE / DELETE: save and unsave a spot
+
+**Concept:** junction table with a composite PRIMARY KEY (user_id, spot_id); saving twice is a 1062.  
+**Expected:** 1 row after saving, error 1062 on the second save, count 0 after the DELETE (1 row).  
+**Check:** PASS — the output below matches
+
+```sql
+START TRANSACTION;
+INSERT INTO saved_spots (user_id, spot_id, saved_at)
+VALUES (1, (SELECT spot_id FROM tourist_spots WHERE slug = 'tayug-sunflower'), '2026-12-01 10:00:00');
+SELECT u.first_name, s.name AS saved_spot
+FROM saved_spots ss JOIN users u ON u.user_id = ss.user_id JOIN tourist_spots s ON s.spot_id = ss.spot_id
+WHERE ss.user_id = 1 AND s.slug = 'tayug-sunflower';
+INSERT INTO saved_spots (user_id, spot_id, saved_at)
+VALUES (1, (SELECT spot_id FROM tourist_spots WHERE slug = 'tayug-sunflower'), '2026-12-01 10:05:00');
+DELETE FROM saved_spots
+ WHERE user_id = 1 AND spot_id = (SELECT spot_id FROM tourist_spots WHERE slug = 'tayug-sunflower');
+SELECT COUNT(*) AS still_saved FROM saved_spots
+ WHERE user_id = 1 AND spot_id = (SELECT spot_id FROM tourist_spots WHERE slug = 'tayug-sunflower');
+ROLLBACK;
+```
+
+```text
++------------+--------------------------+
+| first_name | saved_spot               |
++------------+--------------------------+
+| Demo       | Tayug Sunflower Eco Park |
++------------+--------------------------+
+ERROR 1062 (23000): Duplicate entry '1-14' for key 'PRIMARY'
++-------------+
+| still_saved |
++-------------+
+|           0 |
++-------------+
+```
+
+<a id="02-joins"></a>
+## 02 — Joins (`sql/queries/02_joins.sql`)
+
+Walking the hierarchy Province → District → Municipality → content, INNER vs LEFT joins, junction tables and self-explanatory reporting joins.
+
+### Q18 — Breadcrumb: spot → municipality → district → province
+
+**Concept:** 4-table INNER JOIN chain along the foreign keys.  
+**Expected:** 1 row (Pangasinan › 1st District › Bolinao › Patar Beach).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT
+    p.name AS province,
+    d.name AS district,
+    m.name AS municipality,
+    ts.name AS spot
+FROM tourist_spots ts
+JOIN municipalities m ON m.municipality_id = ts.municipality_id
+JOIN districts d ON d.district_id = m.district_id
+JOIN provinces p ON p.province_id = d.province_id
+WHERE ts.slug = 'patar-beach';
+```
+
+```text
 +------------+--------------+--------------+-------------+
 | province   | district     | municipality | spot        |
 +------------+--------------+--------------+-------------+
@@ -86,176 +577,2347 @@ FOREIGN KEY (`municipality_id`) REFERENCES `municipalities` (`municipality_id`))
 +------------+--------------+--------------+-------------+
 ```
 
-### Q06 — INNER vs LEFT JOIN: municipalities with no tourist spot
-**Concept:** `LEFT JOIN … WHERE child.id IS NULL` surfaces "no match" rows that
-an INNER JOIN would silently drop. **39 of 48** municipalities have no
-`tourist_spots` row with the current 14-spot seed (full list below —
-alphabetical, matches the handoff's predicted count exactly):
+### Q19 — INNER vs LEFT JOIN: municipalities with no tourist spot
 
-```
-+-----------------+-----------------+
-| name            | slug            |
-+-----------------+-----------------+
-| Agno            | agno            |
-| Aguilar         | aguilar         |
-| Alcala          | alcala          |
-| Asingan         | asingan         |
-| Balungao        | balungao        |
-| Bani            | bani            |
-| Basista         | basista         |
-| Bautista        | bautista        |
-| Bayambang       | bayambang       |
-| Binalonan       | binalonan       |
-| Binmaley        | binmaley        |
-| Bugallon        | bugallon        |
-| Calasiao        | calasiao        |
-| Dagupan City    | dagupan-city    |
-| Infanta         | infanta         |
-| Labrador        | labrador        |
-| Laoac           | laoac           |
-| Mabini          | mabini          |
-| Malasiqui       | malasiqui       |
-| Mangaldan       | mangaldan       |
-| Mangatarem      | mangatarem      |
-| Mapandan        | mapandan        |
-| Pozorrubio      | pozorrubio      |
-| Rosales         | rosales         |
-| San Carlos City | san-carlos-city |
-| San Fabian      | san-fabian      |
-| San Jacinto     | san-jacinto     |
-| San Manuel      | san-manuel      |
-| San Nicolas     | san-nicolas     |
-| San Quintin     | san-quintin     |
-| Santa Barbara   | santa-barbara   |
-| Santa Maria     | santa-maria     |
-| Santo Tomas     | santo-tomas     |
-| Sison           | sison           |
-| Sual            | sual            |
-| Umingan         | umingan         |
-| Urbiztondo      | urbiztondo      |
-| Urdaneta City   | urdaneta-city   |
-| Villasis        | villasis        |
-+-----------------+-----------------+
-39 rows
+**Concept:** LEFT JOIN … IS NULL finds the "no match" rows an INNER JOIN would hide.  
+**Expected:** 39 rows (only 9 of the 48 towns have a spot in the seed).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT m.name, d.name AS district
+FROM municipalities m
+JOIN districts d ON d.district_id = m.district_id
+LEFT JOIN tourist_spots ts ON ts.municipality_id = m.municipality_id
+WHERE ts.spot_id IS NULL
+ORDER BY d.district_no, m.name;
 ```
 
-### Q07 — Tours with their stops in order
-**Concept:** JOIN against a child table (`tour_spots`) ordered by its own
-`stop_order` column — 16 rows for 24 tours (14 single-stop + the 2 two-stop
-combo tours; the other 10 tours are festival/food tours with no spot stops).
-
-```
-+---------------------------------------+------------+-------------------------------+
-| tour                                  | stop_order | spot                          |
-+---------------------------------------+------------+-------------------------------+
-| Bolinao Church Heritage Walk          |          1 | St. James the Great Parish    |
-| Bolinao Falls Adventure               |          1 | Bolinao Falls                 |
-| Cabongaoan Beach & Death Pool Tour    |          1 | Cabongaoan Beach              |
-| Cape Bolinao Lighthouse Trek          |          1 | Cape Bolinao Lighthouse       |
-| Enchanted Cave & Falls Combo          |          1 | Enchanted Cave                |
-| Enchanted Cave & Falls Combo          |          2 | Bolinao Falls                 |
-| Hundred Islands Boat Tour             |          1 | Hundred Islands National Park |
-| Lingayen Capitol & Gulf Heritage Tour |          1 | Pangasinan Provincial Capitol |
-| Lingayen Capitol & Gulf Heritage Tour |          2 | Lingayen Gulf Beach           |
-| Lingayen Gulf Sunrise Tour            |          1 | Lingayen Gulf Beach           |
-| Manaoag Heritage Pilgrimage           |          1 | Manaoag Church                |
-| Patar Beach Sunset Experience         |          1 | Patar Beach                   |
-| Sky Plaza & Cristo Rey Trek           |          1 | Sky Plaza                     |
-| Tambobong Island Hopping Tour         |          1 | Tambobong Beach               |
-| Tayug Sunflower Eco Park Tour         |          1 | Tayug Sunflower Eco Park      |
-| Tondol White Sandbar Experience       |          1 | Tondol White Sand Beach       |
-+---------------------------------------+------------+-------------------------------+
-```
-
----
-
-## Aggregates (`sql/queries/03_aggregates.sql`)
-
-### Q08 — Counts per district
-**Concept:** `GROUP BY` with multiple `COUNT(DISTINCT …)` aggregates across three
-LEFT-joined child tables.
-
-```
-+-------------+--------------+----------------+-------+------------+-----------+
-| district_no | district     | municipalities | spots | delicacies | festivals |
-+-------------+--------------+----------------+-------+------------+-----------+
-|           1 | 1st District |             10 |     9 |          1 |         0 |
-|           2 | 2nd District |              8 |     2 |          0 |         2 |
-|           3 | 3rd District |              6 |     0 |          1 |         1 |
-|           4 | 4th District |              5 |     1 |          2 |         1 |
-|           5 | 5th District |              9 |     0 |          1 |         1 |
-|           6 | 6th District |             10 |     2 |          0 |         0 |
-+-------------+--------------+----------------+-------+------------+-----------+
+```text
++-----------------+--------------+
+| name            | district     |
++-----------------+--------------+
+| Agno            | 1st District |
+| Bani            | 1st District |
+| Infanta         | 1st District |
+| Mabini          | 1st District |
+| Sual            | 1st District |
+| Aguilar         | 2nd District |
+| Basista         | 2nd District |
+| Binmaley        | 2nd District |
+| Bugallon        | 2nd District |
+| Labrador        | 2nd District |
+| Mangatarem      | 2nd District |
+| Urbiztondo      | 2nd District |
+| Bayambang       | 3rd District |
+| Calasiao        | 3rd District |
+| Malasiqui       | 3rd District |
+| Mapandan        | 3rd District |
+| San Carlos City | 3rd District |
+| Santa Barbara   | 3rd District |
+| Dagupan City    | 4th District |
+| Mangaldan       | 4th District |
+| San Fabian      | 4th District |
+| San Jacinto     | 4th District |
+| Alcala          | 5th District |
+| Bautista        | 5th District |
+| Binalonan       | 5th District |
+| Laoac           | 5th District |
+| Pozorrubio      | 5th District |
+| Santo Tomas     | 5th District |
+| Sison           | 5th District |
+| Urdaneta City   | 5th District |
+| Villasis        | 5th District |
+| Asingan         | 6th District |
+| Balungao        | 6th District |
+| Rosales         | 6th District |
+| San Manuel      | 6th District |
+| San Nicolas     | 6th District |
+| San Quintin     | 6th District |
+| Santa Maria     | 6th District |
+| Umingan         | 6th District |
++-----------------+--------------+
 ```
 
-Note: the "spots" column here counts spot *rows* per municipality's district,
-not `COUNT(DISTINCT spot_id)` across a fan-out from multiple LEFT JOINs in the
-same query — see the query's `COUNT(DISTINCT ts.spot_id)` for how the fan-out
-from joining `delicacies`/`festivals` in parallel is kept from inflating it.
+### Q20 — Towns with no content of any kind
 
-### Q09 — `HAVING`: towns with 2 or more tourist spots
-**Concept:** `HAVING` filters on the aggregated value, not the raw row — exactly
-2 towns clear that bar with the current 14-spot seed.
+**Concept:** three LEFT JOINs combined with AND … IS NULL; the counts show the INNER/LEFT difference.  
+**Expected:** 1 row: 48 towns, 9 with a spot (INNER JOIN, DISTINCT), 36 with no spot, delicacy or festival.  
+**Check:** PASS — the output below matches
 
-```
-+----------+------------+
-| name     | spot_count |
-+----------+------------+
-| Bolinao  |          5 |
-| Lingayen |          2 |
-+----------+------------+
-```
-
-### Q10 — Province population totals per census year
-**Concept:** the province's population is never stored (3NF, handoff §4.2); it
-is always `SUM()`'d from the 48 municipality rows. These three numbers are
-exactly the published PhilAtlas/PSA figures in `docs/DBA/data/README.md`.
-
-```
-+-------------+-----------------+
-| census_year | province_total  |
-+-------------+-----------------+
-|        2015 |         2956726 |
-|        2020 |         3163190 |
-|        2024 |         3188540 |
-+-------------+-----------------+
+```sql
+SELECT
+    (SELECT COUNT(*) FROM municipalities) AS all_towns,
+    (SELECT COUNT(DISTINCT m.municipality_id)
+       FROM municipalities m JOIN tourist_spots ts ON ts.municipality_id = m.municipality_id) AS towns_with_spots,
+    (SELECT COUNT(*)
+       FROM municipalities m
+       LEFT JOIN tourist_spots ts ON ts.municipality_id = m.municipality_id
+       LEFT JOIN delicacies   dl ON dl.municipality_id = m.municipality_id
+       LEFT JOIN festivals    fe ON fe.municipality_id = m.municipality_id
+      WHERE ts.spot_id IS NULL AND dl.delicacy_id IS NULL AND fe.festival_id IS NULL) AS towns_without_content;
 ```
 
----
-
-## `sql/tests/verify.sql` — all 23 checks
-
-Run the same way, against the fully-seeded database:
-
+```text
++-----------+------------------+-----------------------+
+| all_towns | towns_with_spots | towns_without_content |
++-----------+------------------+-----------------------+
+|        48 |                9 |                    36 |
++-----------+------------------+-----------------------+
 ```
-provinces row count                  PASS
-districts row count                  PASS
-municipalities row count             PASS
-municipality_populations row count   PASS
-categories row count                 PASS
-tourist_spots row count              PASS
-delicacies row count                 PASS
-festivals row count                  PASS
-tours row count                      PASS
-users row count                      PASS
-bookings row count                   PASS
-ZIP codes all distinct (48)          PASS
-SUM land_area_km2 = 5450.59          PASS
-SUM barangay_count = 1364            PASS
-SUM population 2015 = 2956726        PASS
-SUM population 2020 = 3163190        PASS
-SUM population 2024 = 3188540        PASS
-Every coordinate inside bounds       PASS
-No orphan municipalities.district_id PASS
-No orphan tourist_spots.municipality_id PASS
-No orphan tourist_spots.category_id  PASS
-No orphan reviews.spot_id            PASS
-No orphan reviews.user_id            PASS
-No orphan bookings.tour_id           PASS
-No orphan tour_spots.spot_id         PASS
-No orphan festivals.featured_delicacy_id PASS
-Every spot has >= 1 image            PASS
-No mojibake in tourist_spots text    PASS
-No mojibake in delicacies/festivals text PASS
-Bookings: cancelled_at matches status PASS
+
+### Q21 — Tours with their stops in order
+
+**Concept:** many-to-many through the junction table tour_spots, ordered by its stop_order column.  
+**Expected:** 16 rows (12 one-stop tours + 2 two-stop tours; festival and food tours have no stops).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT t.name AS tour, tsp.stop_order, sp.name AS spot, m.name AS spot_town
+FROM tours t
+JOIN tour_spots tsp ON tsp.tour_id = t.tour_id
+JOIN tourist_spots sp ON sp.spot_id = tsp.spot_id
+JOIN municipalities m ON m.municipality_id = sp.municipality_id
+ORDER BY t.name, tsp.stop_order;
 ```
+
+```text
++---------------------------------------+------------+-------------------------------+---------------+
+| tour                                  | stop_order | spot                          | spot_town     |
++---------------------------------------+------------+-------------------------------+---------------+
+| Bolinao Church Heritage Walk          |          1 | St. James the Great Parish    | Bolinao       |
+| Bolinao Falls Adventure               |          1 | Bolinao Falls                 | Bolinao       |
+| Cabongaoan Beach & Death Pool Tour    |          1 | Cabongaoan Beach              | Burgos        |
+| Cape Bolinao Lighthouse Trek          |          1 | Cape Bolinao Lighthouse       | Bolinao       |
+| Enchanted Cave & Falls Combo          |          1 | Enchanted Cave                | Bolinao       |
+| Enchanted Cave & Falls Combo          |          2 | Bolinao Falls                 | Bolinao       |
+| Hundred Islands Boat Tour             |          1 | Hundred Islands National Park | Alaminos City |
+| Lingayen Capitol & Gulf Heritage Tour |          1 | Pangasinan Provincial Capitol | Lingayen      |
+| Lingayen Capitol & Gulf Heritage Tour |          2 | Lingayen Gulf Beach           | Lingayen      |
+| Lingayen Gulf Sunrise Tour            |          1 | Lingayen Gulf Beach           | Lingayen      |
+| Manaoag Heritage Pilgrimage           |          1 | Manaoag Church                | Manaoag       |
+| Patar Beach Sunset Experience         |          1 | Patar Beach                   | Bolinao       |
+| Sky Plaza & Cristo Rey Trek           |          1 | Sky Plaza                     | Natividad     |
+| Tambobong Island Hopping Tour         |          1 | Tambobong Beach               | Dasol         |
+| Tayug Sunflower Eco Park Tour         |          1 | Tayug Sunflower Eco Park      | Tayug         |
+| Tondol White Sandbar Experience       |          1 | Tondol White Sand Beach       | Anda          |
++---------------------------------------+------------+-------------------------------+---------------+
+```
+
+### Q22 — Tours that visit no spot
+
+**Concept:** anti-join with LEFT JOIN on the junction table.  
+**Expected:** 10 rows (5 festival tours and 5 food tours).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT t.name AS tour, m.name AS town, b.label AS badge
+FROM tours t
+JOIN municipalities m ON m.municipality_id = t.municipality_id
+LEFT JOIN tour_badges b ON b.badge_id = t.badge_id
+LEFT JOIN tour_spots tsp ON tsp.tour_id = t.tour_id
+WHERE tsp.tour_id IS NULL
+ORDER BY t.name;
+```
+
+```text
++-----------------------------------+---------------+----------+
+| tour                              | town          | badge    |
++-----------------------------------+---------------+----------+
+| Alaminos Food Heritage Tour       | Alaminos City | Food     |
+| Calasiao Puto & Delicacies Tour   | Calasiao      | Food     |
+| Calasiao Puto Festival Tour       | Calasiao      | Festival |
+| Dagupan Bangus & Seafood Tour     | Dagupan City  | Food     |
+| Dagupan Bangus Festival Tour      | Dagupan City  | Festival |
+| Dagupan Street Food Night Tour    | Dagupan City  | Food     |
+| Lingayen Bagoong Festival Tour    | Lingayen      | Festival |
+| Pangasinan Rice Cake Trail        | Villasis      | Food     |
+| Pista'y Dayat Festival Experience | Lingayen      | Festival |
+| Villasis Talong Festival Tour     | Villasis      | Festival |
++-----------------------------------+---------------+----------+
+```
+
+### Q23 — Bookings with their add-on names
+
+**Concept:** LEFT JOIN keeps bookings without add-ons; GROUP_CONCAT folds the many side into one column.  
+**Expected:** 15 rows, one per booking.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT b.reference, t.name AS tour, b.status,
+       COALESCE(GROUP_CONCAT(a.name ORDER BY a.name SEPARATOR ', '), '—') AS addons
+FROM bookings b
+JOIN tours t ON t.tour_id = b.tour_id
+LEFT JOIN booking_addons ba ON ba.booking_id = b.booking_id
+LEFT JOIN addons a ON a.addon_id = ba.addon_id
+GROUP BY b.booking_id, b.reference, t.name, b.status
+ORDER BY b.booking_id;
+```
+
+```text
++-----------+---------------------------------------+-----------+-----------------------------------------+
+| reference | tour                                  | status    | addons                                  |
++-----------+---------------------------------------+-----------+-----------------------------------------+
+| TPGA1B2C3 | Hundred Islands Boat Tour             | completed | —                                       |
+| TPGD4E5F6 | Patar Beach Sunset Experience         | completed | —                                       |
+| TPGG7H8I9 | Enchanted Cave & Falls Combo          | completed | —                                       |
+| TPGJ1K2L3 | Cape Bolinao Lighthouse Trek          | completed | —                                       |
+| TPGM4N5O6 | Dagupan Bangus & Seafood Tour         | completed | —                                       |
+| TPGP7Q8R9 | Lingayen Gulf Sunrise Tour            | completed | —                                       |
+| TPGS1T2U3 | Hundred Islands Boat Tour             | upcoming  | Round-trip Transport                    |
+| TPGV4W5X6 | Manaoag Heritage Pilgrimage           | upcoming  | —                                       |
+| TPGY7Z8A9 | Bolinao Falls Adventure               | upcoming  | —                                       |
+| TPGB1C2D3 | Tondol White Sandbar Experience       | upcoming  | Private Guide Upgrade                   |
+| TPGE4F5G6 | Cabongaoan Beach & Death Pool Tour    | upcoming  | —                                       |
+| TPGH7I8J9 | Tambobong Island Hopping Tour         | upcoming  | —                                       |
+| TPGK1L2M3 | Sky Plaza & Cristo Rey Trek           | cancelled | —                                       |
+| TPGN4O5P6 | Tayug Sunflower Eco Park Tour         | cancelled | —                                       |
+| TPGQ7R8S9 | Lingayen Capitol & Gulf Heritage Tour | upcoming  | Seafood Lunch Pack, Snorkeling Gear Set |
++-----------+---------------------------------------+-----------+-----------------------------------------+
+```
+
+### Q24 — Festivals with their featured delicacy
+
+**Concept:** optional FK (featured_delicacy_id, ON DELETE SET NULL) read with LEFT JOIN; same-table join path to two towns.  
+**Expected:** 5 rows; 2 festivals feature a delicacy.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT f.name AS festival, fm.name AS festival_town, d.name AS featured_delicacy, dm.name AS delicacy_town
+FROM festivals f
+JOIN municipalities fm ON fm.municipality_id = f.municipality_id
+LEFT JOIN delicacies d ON d.delicacy_id = f.featured_delicacy_id
+LEFT JOIN municipalities dm ON dm.municipality_id = d.municipality_id
+ORDER BY f.name;
+```
+
+```text
++---------------------------+---------------+-------------------+---------------+
+| festival                  | festival_town | featured_delicacy | delicacy_town |
++---------------------------+---------------+-------------------+---------------+
+| Calasiao Puto Festival    | Calasiao      | Puto Calasiao     | Calasiao      |
+| Dagupan Bangus Festival   | Dagupan City  | Dagupan Bangus    | Dagupan City  |
+| Lingayen Bagoong Festival | Lingayen      | NULL              | NULL          |
+| Pista'y Dayat Festival    | Lingayen      | NULL              | NULL          |
+| Villasis Talong Festival  | Villasis      | NULL              | NULL          |
++---------------------------+---------------+-------------------+---------------+
+```
+
+### Q25 — Self-join: towns in the same district as Bolinao
+
+**Concept:** a table joined to itself under two aliases.  
+**Expected:** 9 rows (the other 1st District towns).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT other.name AS same_district_as_bolinao, other.lgu_type
+FROM municipalities bol
+JOIN municipalities other ON other.district_id = bol.district_id AND other.municipality_id <> bol.municipality_id
+WHERE bol.slug = 'bolinao'
+ORDER BY other.name;
+```
+
+```text
++--------------------------+----------------+
+| same_district_as_bolinao | lgu_type       |
++--------------------------+----------------+
+| Agno                     | Municipality   |
+| Alaminos City            | Component City |
+| Anda                     | Municipality   |
+| Bani                     | Municipality   |
+| Burgos                   | Municipality   |
+| Dasol                    | Municipality   |
+| Infanta                  | Municipality   |
+| Mabini                   | Municipality   |
+| Sual                     | Municipality   |
++--------------------------+----------------+
+```
+
+<a id="03-aggregates"></a>
+## 03 — Aggregates (`sql/queries/03_aggregates.sql`)
+
+GROUP BY / HAVING, and the province totals DERIVED from the towns: the schema never stores a total that can be computed (3NF), so these sums must reproduce the official figures in docs/DBA/data/README.md exactly.
+
+### Q26 — Counts per district
+
+**Concept:** GROUP BY with COUNT(DISTINCT …) across LEFT JOINs (DISTINCT stops the join fan-out from inflating counts).  
+**Expected:** 6 rows, one per district; the columns add up to 48 towns, 14 spots, 5 delicacies, 5 festivals.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT
+    d.district_no,
+    d.name AS district,
+    COUNT(DISTINCT m.municipality_id) AS towns,
+    COUNT(DISTINCT ts.spot_id) AS spots,
+    COUNT(DISTINCT dl.delicacy_id) AS delicacies,
+    COUNT(DISTINCT fe.festival_id) AS festivals
+FROM districts d
+JOIN municipalities m ON m.district_id = d.district_id
+LEFT JOIN tourist_spots ts ON ts.municipality_id = m.municipality_id
+LEFT JOIN delicacies dl ON dl.municipality_id = m.municipality_id
+LEFT JOIN festivals fe ON fe.municipality_id = m.municipality_id
+GROUP BY d.district_id, d.district_no, d.name
+ORDER BY d.district_no;
+```
+
+```text
++-------------+--------------+-------+-------+------------+-----------+
+| district_no | district     | towns | spots | delicacies | festivals |
++-------------+--------------+-------+-------+------------+-----------+
+|           1 | 1st District |    10 |     9 |          1 |         0 |
+|           2 | 2nd District |     8 |     2 |          0 |         2 |
+|           3 | 3rd District |     6 |     0 |          1 |         1 |
+|           4 | 4th District |     5 |     1 |          2 |         1 |
+|           5 | 5th District |     9 |     0 |          1 |         1 |
+|           6 | 6th District |    10 |     2 |          0 |         0 |
++-------------+--------------+-------+-------+------------+-----------+
+```
+
+### Q27 — HAVING: towns with 2 or more spots
+
+**Concept:** HAVING filters groups after aggregation; WHERE filters rows before it.  
+**Expected:** 2 rows (Bolinao 5, Lingayen 2).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT m.name, COUNT(*) AS spots
+FROM municipalities m
+JOIN tourist_spots ts ON ts.municipality_id = m.municipality_id
+GROUP BY m.municipality_id, m.name
+HAVING COUNT(*) >= 2
+ORDER BY spots DESC, m.name;
+```
+
+```text
++----------+-------+
+| name     | spots |
++----------+-------+
+| Bolinao  |     5 |
+| Lingayen |     2 |
++----------+-------+
+```
+
+### Q28 — Province population per census year
+
+**Concept:** SUM() derives the province total from the towns. Must equal 2,956,726 / 3,163,190 / 3,188,540.  
+**Expected:** 3 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT census_year, COUNT(*) AS towns, SUM(population) AS province_total
+FROM municipality_populations
+GROUP BY census_year
+ORDER BY census_year;
+```
+
+```text
++-------------+-------+----------------+
+| census_year | towns | province_total |
++-------------+-------+----------------+
+|        2015 |    48 |        2956726 |
+|        2020 |    48 |        3163190 |
+|        2024 |    48 |        3188540 |
++-------------+-------+----------------+
+```
+
+### Q29 — Province land area and barangays
+
+**Concept:** SUM over the base table; must equal 5,450.59 km² and 1,364 barangays.  
+**Expected:** 1 row.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT COUNT(*) AS towns,
+       SUM(lgu_type <> 'Municipality') AS cities,
+       SUM(land_area_km2) AS land_area_km2,
+       SUM(barangay_count) AS barangays
+FROM municipalities;
+```
+
+```text
++-------+--------+---------------+-----------+
+| towns | cities | land_area_km2 | barangays |
++-------+--------+---------------+-----------+
+|    48 |      4 |       5450.59 |      1364 |
++-------+--------+---------------+-----------+
+```
+
+### Q30 — Average rating per category
+
+**Concept:** AVG over a JOIN; categories without reviews still appear thanks to LEFT JOIN (AVG of no rows is NULL).  
+**Expected:** 4 rows (Religious has no spot, so no reviews).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT c.name AS category,
+       COUNT(DISTINCT ts.spot_id) AS spots,
+       COUNT(r.review_id) AS reviews,
+       ROUND(AVG(r.rating), 2) AS avg_rating
+FROM categories c
+LEFT JOIN tourist_spots ts ON ts.category_id = c.category_id
+LEFT JOIN reviews r ON r.spot_id = ts.spot_id
+GROUP BY c.category_id, c.name
+ORDER BY avg_rating DESC, c.name;
+```
+
+```text
++------------+-------+---------+------------+
+| category   | spots | reviews | avg_rating |
++------------+-------+---------+------------+
+| Beach      |     5 |      18 |       4.39 |
+| Nature     |     5 |      13 |       4.31 |
+| Historical |     4 |       9 |       4.11 |
+| Religious  |     0 |       0 |       NULL |
++------------+-------+---------+------------+
+```
+
+### Q31 — Revenue per tour, cancelled bookings excluded
+
+**Concept:** conditional filtering before aggregation; SUM / COUNT / AVG on money columns.  
+**Expected:** 12 rows (13 non-cancelled bookings over 12 tours).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT t.name AS tour,
+       COUNT(*) AS bookings,
+       SUM(b.adults + b.children) AS paying_guests,
+       SUM(b.total) AS revenue
+FROM bookings b
+JOIN tours t ON t.tour_id = b.tour_id
+WHERE b.status <> 'cancelled'
+GROUP BY t.tour_id, t.name
+ORDER BY revenue DESC, t.name;
+```
+
+```text
++---------------------------------------+----------+---------------+---------+
+| tour                                  | bookings | paying_guests | revenue |
++---------------------------------------+----------+---------------+---------+
+| Hundred Islands Boat Tour             |        2 |             6 | 9000.00 |
+| Lingayen Capitol & Gulf Heritage Tour |        1 |             3 | 3300.00 |
+| Enchanted Cave & Falls Combo          |        1 |             2 | 3000.00 |
+| Lingayen Gulf Sunrise Tour            |        1 |             4 | 2000.00 |
+| Bolinao Falls Adventure               |        1 |             3 | 1800.00 |
+| Tondol White Sandbar Experience       |        1 |             2 | 1530.00 |
+| Patar Beach Sunset Experience         |        1 |             2 | 1440.00 |
+| Cape Bolinao Lighthouse Trek          |        1 |             2 | 1400.00 |
+| Tambobong Island Hopping Tour         |        1 |             2 | 1300.00 |
+| Cabongaoan Beach & Death Pool Tour    |        1 |             2 |  900.00 |
+| Dagupan Bangus & Seafood Tour         |        1 |             2 |  900.00 |
+| Manaoag Heritage Pilgrimage           |        1 |             2 |  800.00 |
++---------------------------------------+----------+---------------+---------+
+```
+
+### Q32 — Revenue by booking status
+
+**Concept:** GROUP BY with ROLLUP adds a grand-total row (status NULL).  
+**Expected:** 4 rows (completed, upcoming, cancelled, and the ROLLUP total).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT status, COUNT(*) AS bookings, SUM(total) AS amount
+FROM bookings
+GROUP BY status WITH ROLLUP;
+```
+
+```text
++-----------+----------+----------+
+| status    | bookings | amount   |
++-----------+----------+----------+
+| upcoming  |        7 | 15030.00 |
+| completed |        6 | 12340.00 |
+| cancelled |        2 |  1800.00 |
+| NULL      |       15 | 29170.00 |
++-----------+----------+----------+
+```
+
+### Q33 — Most-saved spots
+
+**Concept:** COUNT per group, then ORDER BY the aggregate and LIMIT.  
+**Expected:** 5 rows (top 5; Lingayen Gulf first with 3 saves).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT ts.name AS spot, COUNT(*) AS saves
+FROM saved_spots ss
+JOIN tourist_spots ts ON ts.spot_id = ss.spot_id
+GROUP BY ts.spot_id, ts.name
+ORDER BY saves DESC, ts.name
+LIMIT 5;
+```
+
+```text
++-------------------------------+-------+
+| spot                          | saves |
++-------------------------------+-------+
+| Lingayen Gulf Beach           |     3 |
+| Bolinao Falls                 |     2 |
+| Hundred Islands National Park |     2 |
+| Manaoag Church                |     2 |
+| Patar Beach                   |     2 |
++-------------------------------+-------+
+```
+
+### Q34 — Population density per town (top 10)
+
+**Concept:** arithmetic on aggregated / joined columns: 2024 population ÷ land area.  
+**Expected:** 10 rows (Dagupan City is the densest).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT m.name, mp.population, m.land_area_km2,
+       ROUND(mp.population / m.land_area_km2, 1) AS people_per_km2
+FROM municipalities m
+JOIN municipality_populations mp ON mp.municipality_id = m.municipality_id AND mp.census_year = 2024
+ORDER BY people_per_km2 DESC
+LIMIT 10;
+```
+
+```text
++-----------------+------------+---------------+----------------+
+| name            | population | land_area_km2 | people_per_km2 |
++-----------------+------------+---------------+----------------+
+| Dagupan City    |     174777 |         37.23 |         4694.5 |
+| Mangaldan       |     113302 |         48.17 |         2352.1 |
+| Calasiao        |     100686 |         48.36 |         2082.0 |
+| Mapandan        |      38228 |         21.01 |         1819.5 |
+| Lingayen        |     108510 |         62.76 |         1729.0 |
+| Basista         |      37840 |         24.00 |         1576.7 |
+| Santa Barbara   |      92420 |         61.37 |         1505.9 |
+| Urdaneta City   |     145935 |         98.21 |         1485.9 |
+| Manaoag         |      76606 |         55.95 |         1369.2 |
+| San Carlos City |     208330 |        169.03 |         1232.5 |
++-----------------+------------+---------------+----------------+
+```
+
+### Q35 — Most populous town per district
+
+**Concept:** "greatest per group" with a derived table of MAX() joined back to the rows.  
+**Expected:** 6 rows, one per district.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT d.district_no, d.name AS district, m.name AS most_populous, mp.population
+FROM municipality_populations mp
+JOIN municipalities m ON m.municipality_id = mp.municipality_id
+JOIN districts d ON d.district_id = m.district_id
+JOIN (SELECT m2.district_id, MAX(mp2.population) AS max_pop
+        FROM municipality_populations mp2
+        JOIN municipalities m2 ON m2.municipality_id = mp2.municipality_id
+       WHERE mp2.census_year = 2024
+       GROUP BY m2.district_id) top ON top.district_id = m.district_id AND top.max_pop = mp.population
+WHERE mp.census_year = 2024
+ORDER BY d.district_no;
+```
+
+```text
++-------------+--------------+-----------------+------------+
+| district_no | district     | most_populous   | population |
++-------------+--------------+-----------------+------------+
+|           1 | 1st District | Alaminos City   |     100430 |
+|           2 | 2nd District | Lingayen        |     108510 |
+|           3 | 3rd District | San Carlos City |     208330 |
+|           4 | 4th District | Dagupan City    |     174777 |
+|           5 | 5th District | Urdaneta City   |     145935 |
+|           6 | 6th District | Umingan         |      78940 |
++-------------+--------------+-----------------+------------+
+```
+
+### Q36 — Largest town by land area per district
+
+**Concept:** the same question answered with a correlated subquery instead of a derived table.  
+**Expected:** 6 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT d.district_no, m.name AS largest_town, m.land_area_km2
+FROM municipalities m
+JOIN districts d ON d.district_id = m.district_id
+WHERE m.land_area_km2 = (SELECT MAX(m2.land_area_km2) FROM municipalities m2 WHERE m2.district_id = m.district_id)
+ORDER BY d.district_no;
+```
+
+```text
++-------------+-----------------+---------------+
+| district_no | largest_town    | land_area_km2 |
++-------------+-----------------+---------------+
+|           1 | Mabini          |        291.01 |
+|           2 | Mangatarem      |        317.50 |
+|           3 | San Carlos City |        169.03 |
+|           4 | San Fabian      |         81.28 |
+|           5 | Pozorrubio      |        134.60 |
+|           6 | Umingan         |        258.43 |
++-------------+-----------------+---------------+
+```
+
+<a id="04-subqueries"></a>
+## 04 — Subqueries (`sql/queries/04_subqueries.sql`)
+
+Scalar, IN, EXISTS / NOT EXISTS, ALL, correlated and derived-table subqueries, each answering a question a tourism admin would ask.
+
+### Q37 — Spots rated above the province average
+
+**Concept:** scalar subquery in WHERE (computed once, compared with every row).  
+**Expected:** 8 rows (the province average over all 40 reviews is 4.30).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT name, municipality_name AS town, avg_rating, review_count,
+       (SELECT ROUND(AVG(rating), 2) FROM reviews) AS province_avg
+FROM v_spot_cards
+WHERE avg_rating > (SELECT AVG(rating) FROM reviews)
+ORDER BY avg_rating DESC, name;
+```
+
+```text
++-------------------------------+---------------+------------+--------------+--------------+
+| name                          | town          | avg_rating | review_count | province_avg |
++-------------------------------+---------------+------------+--------------+--------------+
+| Cabongaoan Beach              | Burgos        |       4.67 |            3 |         4.30 |
+| Patar Beach                   | Bolinao       |       4.50 |            4 |         4.30 |
+| Tondol White Sand Beach       | Anda          |       4.50 |            4 |         4.30 |
+| Cape Bolinao Lighthouse       | Bolinao       |       4.33 |            3 |         4.30 |
+| Enchanted Cave                | Bolinao       |       4.33 |            3 |         4.30 |
+| Hundred Islands National Park | Alaminos City |       4.33 |            6 |         4.30 |
+| Manaoag Church                | Manaoag       |       4.33 |            3 |         4.30 |
+| Tambobong Beach               | Dasol         |       4.33 |            3 |         4.30 |
++-------------------------------+---------------+------------+--------------+--------------+
+```
+
+### Q38 — EXISTS / NOT EXISTS: users who booked but never wrote a review
+
+**Concept:** semi-join (EXISTS) and anti-join (NOT EXISTS) — stop at the first matching row.  
+**Expected:** 1 row showing 0 — every user who booked has also written a review.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT COUNT(*) AS booked_but_never_reviewed
+FROM users u
+WHERE EXISTS (SELECT 1 FROM bookings b WHERE b.user_id = u.user_id)
+  AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.user_id = u.user_id);
+```
+
+```text
++---------------------------+
+| booked_but_never_reviewed |
++---------------------------+
+|                         0 |
++---------------------------+
+```
+
+### Q39 — NOT EXISTS: spots nobody has saved yet
+
+**Concept:** anti-join with a correlated NOT EXISTS.  
+**Expected:** 5 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT ts.name, m.name AS town
+FROM tourist_spots ts
+JOIN municipalities m ON m.municipality_id = ts.municipality_id
+WHERE NOT EXISTS (SELECT 1 FROM saved_spots ss WHERE ss.spot_id = ts.spot_id)
+ORDER BY ts.name;
+```
+
+```text
++----------------------------+-----------+
+| name                       | town      |
++----------------------------+-----------+
+| Enchanted Cave             | Bolinao   |
+| Sky Plaza                  | Natividad |
+| St. James the Great Parish | Bolinao   |
+| Tambobong Beach            | Dasol     |
+| Tayug Sunflower Eco Park   | Tayug     |
++----------------------------+-----------+
+```
+
+### Q40 — Correlated subquery: each town's best-rated spot
+
+**Concept:** the inner query re-runs per outer row (per town) and returns that town's top rating.  
+**Expected:** 7 rows, one per town with a reviewed spot (a tie would show both spots).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT c.municipality_name AS town, c.name AS best_spot, c.avg_rating
+FROM v_spot_cards c
+WHERE c.avg_rating = (SELECT MAX(c2.avg_rating) FROM v_spot_cards c2
+                       WHERE c2.municipality_id = c.municipality_id)
+ORDER BY c.avg_rating DESC, town;
+```
+
+```text
++---------------+-------------------------------+------------+
+| town          | best_spot                     | avg_rating |
++---------------+-------------------------------+------------+
+| Burgos        | Cabongaoan Beach              |       4.67 |
+| Anda          | Tondol White Sand Beach       |       4.50 |
+| Bolinao       | Patar Beach                   |       4.50 |
+| Alaminos City | Hundred Islands National Park |       4.33 |
+| Dasol         | Tambobong Beach               |       4.33 |
+| Manaoag       | Manaoag Church                |       4.33 |
+| Lingayen      | Lingayen Gulf Beach           |       4.00 |
++---------------+-------------------------------+------------+
+```
+
+### Q41 — IN: festivals held in towns that also have a beach
+
+**Concept:** IN (subquery) returning a set of keys.  
+**Expected:** 2 rows (both in Lingayen).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT f.name AS festival, m.name AS town
+FROM festivals f
+JOIN municipalities m ON m.municipality_id = f.municipality_id
+WHERE f.municipality_id IN (SELECT ts.municipality_id
+                              FROM tourist_spots ts
+                              JOIN categories c ON c.category_id = ts.category_id
+                             WHERE c.slug = 'beach')
+ORDER BY f.name;
+```
+
+```text
++---------------------------+----------+
+| festival                  | town     |
++---------------------------+----------+
+| Lingayen Bagoong Festival | Lingayen |
+| Pista'y Dayat Festival    | Lingayen |
++---------------------------+----------+
+```
+
+### Q42 — ALL: tours that cost more than every festival tour
+
+**Concept:** comparison with ALL (subquery) — greater than the subquery's maximum.  
+**Expected:** 5 rows (festival tours cost at most ₱600).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT t.name AS tour, t.price_per_guest
+FROM tours t
+WHERE t.price_per_guest > ALL (SELECT t2.price_per_guest
+                                 FROM tours t2
+                                 JOIN tour_badges b ON b.badge_id = t2.badge_id
+                                WHERE b.label = 'Festival')
+ORDER BY t.price_per_guest DESC;
+```
+
+```text
++-------------------------------+-----------------+
+| tour                          | price_per_guest |
++-------------------------------+-----------------+
+| Enchanted Cave & Falls Combo  |         1500.00 |
+| Hundred Islands Boat Tour     |         1200.00 |
+| Patar Beach Sunset Experience |          800.00 |
+| Cape Bolinao Lighthouse Trek  |          700.00 |
+| Tambobong Island Hopping Tour |          650.00 |
++-------------------------------+-----------------+
+```
+
+### Q43 — Scalar subquery in SELECT: each district's share of the province
+
+**Concept:** subquery in the SELECT list for a denominator; percentages that add up to 100.  
+**Expected:** 6 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT district_no, district_name, total_population,
+       ROUND(100 * total_population / (SELECT SUM(total_population) FROM v_district_summary), 2) AS pct_of_province
+FROM v_district_summary
+ORDER BY district_no;
+```
+
+```text
++-------------+---------------+------------------+-----------------+
+| district_no | district_name | total_population | pct_of_province |
++-------------+---------------+------------------+-----------------+
+|           1 | 1st District  |           456894 |           14.33 |
+|           2 | 2nd District  |           518738 |           16.27 |
+|           3 | 3rd District  |           713514 |           22.38 |
+|           4 | 4th District  |           497112 |           15.59 |
+|           5 | 5th District  |           528814 |           16.58 |
+|           6 | 6th District  |           473468 |           14.85 |
++-------------+---------------+------------------+-----------------+
+```
+
+### Q44 — Derived table: users who spent more than the average customer
+
+**Concept:** subquery in FROM (derived table) aggregated first, then compared with another aggregate.  
+**Expected:** 4 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT u.first_name, u.last_name, spent.bookings, spent.total_spent
+FROM (SELECT user_id, COUNT(*) AS bookings, SUM(total) AS total_spent
+        FROM bookings
+       WHERE status <> 'cancelled' AND user_id IS NOT NULL
+       GROUP BY user_id) spent
+JOIN users u ON u.user_id = spent.user_id
+WHERE spent.total_spent > (SELECT AVG(per_user) FROM (SELECT SUM(total) AS per_user
+                                                        FROM bookings
+                                                       WHERE status <> 'cancelled' AND user_id IS NOT NULL
+                                                       GROUP BY user_id) a)
+ORDER BY spent.total_spent DESC;
+```
+
+```text
++------------+------------+----------+-------------+
+| first_name | last_name  | bookings | total_spent |
++------------+------------+----------+-------------+
+| Mark       | Villanueva |        1 |     5400.00 |
+| Anna       | Reyes      |        2 |     4700.00 |
+| Demo       | User       |        2 |     4500.00 |
+| Juan       | dela Cruz  |        1 |     3000.00 |
++------------+------------+----------+-------------+
+```
+
+<a id="05-advanced"></a>
+## 05 — Advanced SQL (`sql/queries/05_advanced.sql`)
+
+Window functions (LAG, RANK, running SUM), CTEs, CASE, UNION and date functions. MariaDB 10.2+ / MySQL 8.0+ syntax. Dates that would normally be "today" are fixed (@as_of) so the output never changes between runs.
+
+### Q45 — LAG(): towns whose population fell between censuses
+
+**Concept:** LAG() OVER (PARTITION BY town ORDER BY census_year) compares each census with the previous one. population is INT UNSIGNED, so it is CAST to SIGNED before subtracting (a negative result would otherwise be error 1690, out of range).  
+**Expected:** 6 rows — exactly Balungao and Santo Tomas declined 2015→2020; exactly Agno, Burgos, Sison and Sual declined 2020→2024.  
+**Check:** PASS — the output below matches
+
+```sql
+WITH growth AS (
+    SELECT m.name, mp.census_year, CAST(mp.population AS SIGNED) AS population,
+           LAG(mp.census_year) OVER w AS prev_year,
+           CAST(LAG(mp.population) OVER w AS SIGNED) AS prev_population
+    FROM municipality_populations mp
+    JOIN municipalities m ON m.municipality_id = mp.municipality_id
+    WINDOW w AS (PARTITION BY mp.municipality_id ORDER BY mp.census_year)
+)
+SELECT CONCAT(prev_year, '→', census_year) AS period, name, prev_population, population,
+       population - prev_population AS change_people
+FROM growth
+WHERE population < prev_population
+ORDER BY census_year, name;
+```
+
+```text
++-------------+-------------+-----------------+------------+---------------+
+| period      | name        | prev_population | population | change_people |
++-------------+-------------+-----------------+------------+---------------+
+| 2015→2020   | Balungao    |           31106 |      30004 |         -1102 |
+| 2015→2020   | Santo Tomas |           15022 |      14878 |          -144 |
+| 2020→2024   | Agno        |           29947 |      29270 |          -677 |
+| 2020→2024   | Burgos      |           23749 |      23240 |          -509 |
+| 2020→2024   | Sison       |           52320 |      51439 |          -881 |
+| 2020→2024   | Sual        |           39091 |      38625 |          -466 |
++-------------+-------------+-----------------+------------+---------------+
+```
+
+### Q46 — Fastest-growing towns 2020→2024
+
+**Concept:** LAG() inside a CTE, then a percentage and ORDER BY … LIMIT on the result.  
+**Expected:** 5 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+WITH growth AS (
+    SELECT m.name, mp.census_year, CAST(mp.population AS SIGNED) AS population,
+           CAST(LAG(mp.population) OVER (PARTITION BY mp.municipality_id ORDER BY mp.census_year) AS SIGNED) AS prev_population
+    FROM municipality_populations mp
+    JOIN municipalities m ON m.municipality_id = mp.municipality_id
+)
+SELECT name, prev_population AS pop_2020, population AS pop_2024,
+       ROUND(100 * (population - prev_population) / prev_population, 2) AS growth_pct
+FROM growth
+WHERE census_year = 2024
+ORDER BY growth_pct DESC, name
+LIMIT 5;
+```
+
+```text
++------------+----------+----------+------------+
+| name       | pop_2020 | pop_2024 | growth_pct |
++------------+----------+----------+------------+
+| San Manuel |    54271 |    56876 |       4.80 |
+| Natividad  |    25771 |    26721 |       3.69 |
+| Anda       |    41548 |    42688 |       2.74 |
+| Umingan    |    77074 |    78940 |       2.42 |
+| Infanta    |    26242 |    26837 |       2.27 |
++------------+----------+----------+------------+
+```
+
+### Q47 — CTE + RANK(): top-rated spot in each district
+
+**Concept:** RANK() OVER (PARTITION BY district ORDER BY rating DESC); ties share a rank.  
+**Expected:** 3 rows (districts 1, 2 and 4; district 6's two spots have no reviews yet, so they are not ranked).  
+**Check:** PASS — the output below matches
+
+```sql
+WITH ranked AS (
+    SELECT district_no, district_name, name, avg_rating, review_count,
+           RANK() OVER (PARTITION BY district_no ORDER BY avg_rating DESC) AS rnk
+    FROM v_spot_cards
+    WHERE review_count > 0
+)
+SELECT district_no, district_name, name AS top_spot, avg_rating, review_count
+FROM ranked
+WHERE rnk = 1
+ORDER BY district_no, name;
+```
+
+```text
++-------------+---------------+---------------------+------------+--------------+
+| district_no | district_name | top_spot            | avg_rating | review_count |
++-------------+---------------+---------------------+------------+--------------+
+|           1 | 1st District  | Cabongaoan Beach    |       4.67 |            3 |
+|           2 | 2nd District  | Lingayen Gulf Beach |       4.00 |            4 |
+|           4 | 4th District  | Manaoag Church      |       4.33 |            3 |
++-------------+---------------+---------------------+------------+--------------+
+```
+
+### Q48 — Running revenue by month (2026, cancelled excluded)
+
+**Concept:** SUM() OVER (ORDER BY …) — a running total on top of a GROUP BY.  
+**Expected:** 6 rows; the last running total equals the year's revenue from sp_sales_report.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT DATE_FORMAT(tour_date, '%Y-%m') AS month,
+       COUNT(*) AS bookings,
+       SUM(total) AS revenue,
+       SUM(SUM(total)) OVER (ORDER BY DATE_FORMAT(tour_date, '%Y-%m')) AS running_revenue
+FROM bookings
+WHERE status <> 'cancelled' AND YEAR(tour_date) = 2026
+GROUP BY DATE_FORMAT(tour_date, '%Y-%m')
+ORDER BY month;
+```
+
+```text
++---------+----------+---------+-----------------+
+| month   | bookings | revenue | running_revenue |
++---------+----------+---------+-----------------+
+| 2026-02 |        1 | 3600.00 |         3600.00 |
+| 2026-03 |        1 | 1440.00 |         5040.00 |
+| 2026-05 |        1 | 3000.00 |         8040.00 |
+| 2026-06 |        1 | 1400.00 |         9440.00 |
+| 2026-08 |        1 |  900.00 |        10340.00 |
+| 2026-09 |        1 | 2000.00 |        12340.00 |
++---------+----------+---------+-----------------+
+```
+
+### Q49 — CASE: tours grouped into price bands
+
+**Concept:** CASE expression used as a GROUP BY key.  
+**Expected:** 3 rows (Budget, Standard, Premium).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT CASE
+           WHEN price_per_guest < 400 THEN '1 Budget (under ₱400)'
+           WHEN price_per_guest < 800 THEN '2 Standard (₱400–799)'
+           ELSE '3 Premium (₱800 and up)'
+       END AS price_band,
+       COUNT(*) AS tours,
+       MIN(price_per_guest) AS cheapest,
+       MAX(price_per_guest) AS dearest
+FROM tours
+GROUP BY price_band
+ORDER BY price_band;
+```
+
+```text
++---------------------------+-------+----------+---------+
+| price_band                | tours | cheapest | dearest |
++---------------------------+-------+----------+---------+
+| 1 Budget (under ₱400)     |     6 |   300.00 |  350.00 |
+| 2 Standard (₱400–799)     |    15 |   400.00 |  700.00 |
+| 3 Premium (₱800 and up)   |     3 |   800.00 | 1500.00 |
++---------------------------+-------+----------+---------+
+```
+
+### Q50 — UNION: everything to see and do in Bolinao
+
+**Concept:** UNION ALL stacks spots, tours and activities into one list; the activity branch uses DISTINCT itself.  
+**Expected:** 21 rows (5 spots, 5 tours, 11 activities).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT 'Spot' AS kind, ts.name
+FROM tourist_spots ts JOIN municipalities m ON m.municipality_id = ts.municipality_id
+WHERE m.slug = 'bolinao'
+UNION ALL
+SELECT 'Tour', t.name
+FROM tours t JOIN municipalities m ON m.municipality_id = t.municipality_id
+WHERE m.slug = 'bolinao'
+UNION ALL
+SELECT DISTINCT 'Activity', a.name
+FROM spot_activities sa
+JOIN activities a ON a.activity_id = sa.activity_id
+JOIN tourist_spots ts ON ts.spot_id = sa.spot_id
+JOIN municipalities m ON m.municipality_id = ts.municipality_id
+WHERE m.slug = 'bolinao'
+ORDER BY kind, name;
+```
+
+```text
++----------+-------------------------------+
+| kind     | name                          |
++----------+-------------------------------+
+| Activity | Cave Swimming                 |
+| Activity | Church Visit                  |
+| Activity | Cliff Jumping                 |
+| Activity | Nature Walk                   |
+| Activity | Photography                   |
+| Activity | Picnic                        |
+| Activity | Sightseeing                   |
+| Activity | Spelunking                    |
+| Activity | Sunbathing                    |
+| Activity | Sunset Watching               |
+| Activity | Swimming                      |
+| Spot     | Bolinao Falls                 |
+| Spot     | Cape Bolinao Lighthouse       |
+| Spot     | Enchanted Cave                |
+| Spot     | Patar Beach                   |
+| Spot     | St. James the Great Parish    |
+| Tour     | Bolinao Church Heritage Walk  |
+| Tour     | Bolinao Falls Adventure       |
+| Tour     | Cape Bolinao Lighthouse Trek  |
+| Tour     | Enchanted Cave & Falls Combo  |
+| Tour     | Patar Beach Sunset Experience |
++----------+-------------------------------+
+```
+
+### Q51 — UNION vs UNION ALL
+
+**Concept:** UNION removes duplicates, UNION ALL keeps them — the same two lists counted both ways.  
+**Expected:** 1 row (towns with a spot or a festival: 12 distinct, 13 listed — Lingayen has both).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT
+    (SELECT COUNT(*) FROM (SELECT municipality_id FROM tourist_spots
+                           UNION
+                           SELECT municipality_id FROM festivals) u) AS with_union,
+    (SELECT COUNT(*) FROM (SELECT DISTINCT municipality_id FROM tourist_spots
+                           UNION ALL
+                           SELECT DISTINCT municipality_id FROM festivals) ua) AS with_union_all;
+```
+
+```text
++------------+----------------+
+| with_union | with_union_all |
++------------+----------------+
+|         12 |             13 |
++------------+----------------+
+```
+
+### Q52 — Date logic: festivals happening in May
+
+**Concept:** month range test that also handles a one-month festival (month_end NULL).  
+**Expected:** 2 rows (Bangus Festival, Pista'y Dayat).  
+**Check:** PASS — the output below matches
+
+```sql
+SET @month := 5;
+SELECT name, municipality_name AS town, when_label
+FROM v_festival_calendar
+WHERE @month BETWEEN month_start AND COALESCE(month_end, month_start)
+ORDER BY name;
+```
+
+```text
++-------------------------+--------------+---------------+
+| name                    | town         | when_label    |
++-------------------------+--------------+---------------+
+| Dagupan Bangus Festival | Dagupan City | April – May   |
+| Pista'y Dayat Festival  | Lingayen     | May 1         |
++-------------------------+--------------+---------------+
+```
+
+### Q53 — Date functions: upcoming bookings within 30 days of a fixed date
+
+**Concept:** DATE_ADD, DATEDIFF, DAYNAME on a fixed "as of" date instead of CURDATE(), so the result is repeatable.  
+**Expected:** 2 rows (as of 2027-03-01; the 25 March booking is cancelled).  
+**Check:** PASS — the output below matches
+
+```sql
+SET @as_of := DATE('2027-03-01');
+SELECT reference, tour_name, tour_date, DAYNAME(tour_date) AS weekday,
+       DATEDIFF(tour_date, @as_of) AS days_away
+FROM v_booking_details
+WHERE status = 'upcoming'
+  AND tour_date BETWEEN @as_of AND DATE_ADD(@as_of, INTERVAL 30 DAY)
+ORDER BY tour_date;
+```
+
+```text
++-----------+-----------------------------+------------+----------+-----------+
+| reference | tour_name                   | tour_date  | weekday  | days_away |
++-----------+-----------------------------+------------+----------+-----------+
+| TPGS1T2U3 | Hundred Islands Boat Tour   | 2027-03-05 | Friday   |         4 |
+| TPGV4W5X6 | Manaoag Heritage Pilgrimage | 2027-03-20 | Saturday |        19 |
++-----------+-----------------------------+------------+----------+-----------+
+```
+
+### Q54 — Date functions: bookings made per month, with lead time
+
+**Concept:** grouping by a formatted DATETIME; AVG(DATEDIFF()) = average days booked in advance.  
+**Expected:** 9 rows (the nine months between January and November 2026 in which bookings were made).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT DATE_FORMAT(booked_at, '%Y-%m') AS booked_in,
+       COUNT(*) AS bookings,
+       ROUND(AVG(DATEDIFF(tour_date, booked_at)), 1) AS avg_days_ahead
+FROM bookings
+GROUP BY DATE_FORMAT(booked_at, '%Y-%m')
+ORDER BY booked_in;
+```
+
+```text
++-----------+----------+----------------+
+| booked_in | bookings | avg_days_ahead |
++-----------+----------+----------------+
+| 2026-01   |        1 |           25.0 |
+| 2026-02   |        1 |           23.0 |
+| 2026-04   |        1 |           21.0 |
+| 2026-05   |        1 |           26.0 |
+| 2026-07   |        1 |           26.0 |
+| 2026-08   |        1 |           23.0 |
+| 2026-09   |        1 |          186.0 |
+| 2026-10   |        1 |          182.0 |
+| 2026-11   |        7 |          158.7 |
++-----------+----------+----------------+
+```
+
+<a id="06-views-routines"></a>
+## 06 — Views, stored routines and triggers (`sql/queries/06_views_routines.sql`)
+
+Every view in 06_views.sql is queried; every routine in 07_routines.sql is called, including the error paths the API maps to HTTP 404 / 409 / 422.
+
+### Q55 — The database objects: views, routines and triggers
+
+**Concept:** the data dictionary (information_schema) describes the schema itself.  
+**Expected:** 1 row: 8 views, 1 function, 3 procedures, 12 triggers.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT
+    (SELECT COUNT(*) FROM information_schema.VIEWS    WHERE TABLE_SCHEMA = 'tara_pangasinan') AS views,
+    (SELECT COUNT(*) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = 'tara_pangasinan' AND ROUTINE_TYPE = 'FUNCTION') AS functions,
+    (SELECT COUNT(*) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = 'tara_pangasinan' AND ROUTINE_TYPE = 'PROCEDURE') AS procedures,
+    (SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = 'tara_pangasinan') AS triggers;
+```
+
+```text
++-------+-----------+------------+----------+
+| views | functions | procedures | triggers |
++-------+-----------+------------+----------+
+|     8 |         1 |          3 |       12 |
++-------+-----------+------------+----------+
+```
+
+### Q56 — Triggers and the events they fire on
+
+**Concept:** BEFORE triggers validate, AFTER triggers audit.  
+**Expected:** 12 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT EVENT_OBJECT_TABLE AS on_table, ACTION_TIMING AS timing, EVENT_MANIPULATION AS event, TRIGGER_NAME
+FROM information_schema.TRIGGERS
+WHERE TRIGGER_SCHEMA = 'tara_pangasinan'
+ORDER BY on_table, FIELD(ACTION_TIMING, 'BEFORE', 'AFTER'), FIELD(EVENT_MANIPULATION, 'INSERT', 'UPDATE', 'DELETE');
+```
+
+```text
++----------+--------+--------+----------------------------+
+| on_table | timing | event  | TRIGGER_NAME               |
++----------+--------+--------+----------------------------+
+| bookings | BEFORE | INSERT | trg_bookings_bi_validate   |
+| bookings | BEFORE | UPDATE | trg_bookings_bu_status     |
+| bookings | AFTER  | INSERT | trg_bookings_ai_audit      |
+| bookings | AFTER  | UPDATE | trg_bookings_au_audit      |
+| bookings | AFTER  | DELETE | trg_bookings_ad_audit      |
+| reviews  | BEFORE | INSERT | trg_reviews_bi_active_spot |
+| reviews  | AFTER  | INSERT | trg_reviews_ai_audit       |
+| reviews  | AFTER  | UPDATE | trg_reviews_au_audit       |
+| reviews  | AFTER  | DELETE | trg_reviews_ad_audit       |
+| users    | AFTER  | INSERT | trg_users_ai_audit         |
+| users    | AFTER  | UPDATE | trg_users_au_audit         |
+| users    | AFTER  | DELETE | trg_users_ad_audit         |
++----------+--------+--------+----------------------------+
+```
+
+### Q57 — v_spot_cards: top-rated spots
+
+**Concept:** view hiding a 6-table join; rating and counts are computed, never stored.  
+**Expected:** 5 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT name, category_name, municipality_name, district_no, avg_rating, review_count, save_count, min_fee, max_fee
+FROM v_spot_cards
+ORDER BY avg_rating DESC, review_count DESC, name
+LIMIT 5;
+```
+
+```text
++-------------------------------+---------------+-------------------+-------------+------------+--------------+------------+---------+---------+
+| name                          | category_name | municipality_name | district_no | avg_rating | review_count | save_count | min_fee | max_fee |
++-------------------------------+---------------+-------------------+-------------+------------+--------------+------------+---------+---------+
+| Cabongaoan Beach              | Beach         | Burgos            |           1 |       4.67 |            3 |          1 |  150.00 |  150.00 |
+| Patar Beach                   | Beach         | Bolinao           |           1 |       4.50 |            4 |          2 |   20.00 |   20.00 |
+| Tondol White Sand Beach       | Beach         | Anda              |           1 |       4.50 |            4 |          2 |   50.00 |   50.00 |
+| Hundred Islands National Park | Nature        | Alaminos City     |           1 |       4.33 |            6 |          2 |  100.00 |  200.00 |
+| Cape Bolinao Lighthouse       | Historical    | Bolinao           |           1 |       4.33 |            3 |          1 |    0.00 |   20.00 |
++-------------------------------+---------------+-------------------+-------------+------------+--------------+------------+---------+---------+
+```
+
+### Q58 — v_municipality_directory: the 1st District
+
+**Concept:** view that picks each town's LATEST census row and derives density.  
+**Expected:** 10 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT name, lgu_type, population_year, population, land_area_km2, density_per_km2, spot_count
+FROM v_municipality_directory
+WHERE district_no = 1
+ORDER BY name;
+```
+
+```text
++---------------+----------------+-----------------+------------+---------------+-----------------+------------+
+| name          | lgu_type       | population_year | population | land_area_km2 | density_per_km2 | spot_count |
++---------------+----------------+-----------------+------------+---------------+-----------------+------------+
+| Agno          | Municipality   |            2024 |      29270 |        169.75 |           172.4 |          0 |
+| Alaminos City | Component City |            2024 |     100430 |        164.26 |           611.4 |          1 |
+| Anda          | Municipality   |            2024 |      42688 |         74.55 |           572.6 |          1 |
+| Bani          | Municipality   |            2024 |      52715 |        179.65 |           293.4 |          0 |
+| Bolinao       | Municipality   |            2024 |      84658 |        197.22 |           429.3 |          5 |
+| Burgos        | Municipality   |            2024 |      23240 |        131.32 |           177.0 |          1 |
+| Dasol         | Municipality   |            2024 |      31842 |        166.60 |           191.1 |          1 |
+| Infanta       | Municipality   |            2024 |      26837 |        254.29 |           105.5 |          0 |
+| Mabini        | Municipality   |            2024 |      26589 |        291.01 |            91.4 |          0 |
+| Sual          | Municipality   |            2024 |      38625 |        130.16 |           296.8 |          0 |
++---------------+----------------+-----------------+------------+---------------+-----------------+------------+
+```
+
+### Q59 — v_district_summary
+
+**Concept:** a view built on another view; province totals roll up from towns.  
+**Expected:** 6 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT district_no, district_name, municipality_count, city_count, total_population,
+       total_land_area_km2, total_barangays, spot_count, avg_spot_rating
+FROM v_district_summary
+ORDER BY district_no;
+```
+
+```text
++-------------+---------------+--------------------+------------+------------------+---------------------+-----------------+------------+-----------------+
+| district_no | district_name | municipality_count | city_count | total_population | total_land_area_km2 | total_barangays | spot_count | avg_spot_rating |
++-------------+---------------+--------------------+------------+------------------+---------------------+-----------------+------------+-----------------+
+|           1 | 1st District  |                 10 |          1 |           456894 |             1758.81 |             211 |          9 |            4.40 |
+|           2 | 2nd District  |                  8 |          0 |           518738 |             1080.26 |             231 |          2 |            3.86 |
+|           3 | 3rd District  |                  6 |          1 |           713514 |              575.08 |             304 |          0 |            NULL |
+|           4 | 4th District  |                  5 |          1 |           497112 |              266.81 |             140 |          1 |            4.33 |
+|           5 | 5th District  |                  9 |          1 |           528814 |              594.54 |             212 |          0 |            NULL |
+|           6 | 6th District  |                 10 |          0 |           473468 |             1175.09 |             266 |          2 |            NULL |
++-------------+---------------+--------------------+------------+------------------+---------------------+-----------------+------------+-----------------+
+```
+
+### Q60 — v_tour_cards: the five most expensive tours
+
+**Concept:** GROUP_CONCAT('||') lists (MariaDB 10.4 has no JSON_ARRAYAGG) and a rating derived from the stops' reviews.  
+**Expected:** 5 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT name, municipality_name, price_per_guest, badge_label, stop_count, stop_slugs, avg_rating
+FROM v_tour_cards
+ORDER BY price_per_guest DESC, name
+LIMIT 5;
+```
+
+```text
++-------------------------------+-------------------+-----------------+--------------+------------+-------------------------------+------------+
+| name                          | municipality_name | price_per_guest | badge_label  | stop_count | stop_slugs                    | avg_rating |
++-------------------------------+-------------------+-----------------+--------------+------------+-------------------------------+------------+
+| Enchanted Cave & Falls Combo  | Bolinao           |         1500.00 | Adventure    |          2 | enchanted-cave||bolinao-falls |       4.29 |
+| Hundred Islands Boat Tour     | Alaminos City     |         1200.00 | Most Popular |          1 | hundred-islands               |       4.33 |
+| Patar Beach Sunset Experience | Bolinao           |          800.00 | Beach        |          1 | patar-beach                   |       4.50 |
+| Cape Bolinao Lighthouse Trek  | Bolinao           |          700.00 | Historical   |          1 | cape-bolinao                  |       4.33 |
+| Tambobong Island Hopping Tour | Dasol             |          650.00 | Beach        |          1 | tambobong-beach               |       4.33 |
++-------------------------------+-------------------+-----------------+--------------+------------+-------------------------------+------------+
+```
+
+### Q61 — v_festival_calendar
+
+**Concept:** CASE builds a readable "when" label from month_start / month_end / fixed_day.  
+**Expected:** 5 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT name, municipality_name, month_start, month_end, fixed_day, when_label, featured_delicacy_name
+FROM v_festival_calendar
+ORDER BY COALESCE(month_start, 13), name;
+```
+
+```text
++---------------------------+-------------------+-------------+-----------+-----------+--------------------+------------------------+
+| name                      | municipality_name | month_start | month_end | fixed_day | when_label         | featured_delicacy_name |
++---------------------------+-------------------+-------------+-----------+-----------+--------------------+------------------------+
+| Villasis Talong Festival  | Villasis          |           1 |      NULL |      NULL | January            | NULL                   |
+| Dagupan Bangus Festival   | Dagupan City      |           4 |         5 |      NULL | April – May        | Dagupan Bangus         |
+| Pista'y Dayat Festival    | Lingayen          |           5 |      NULL |         1 | May 1              | NULL                   |
+| Calasiao Puto Festival    | Calasiao          |          12 |      NULL |      NULL | December           | Puto Calasiao          |
+| Lingayen Bagoong Festival | Lingayen          |        NULL |      NULL |      NULL | Date varies yearly | NULL                   |
++---------------------------+-------------------+-------------+-----------+-----------+--------------------+------------------------+
+```
+
+### Q62 — v_municipality_activities: things to do in Lingayen
+
+**Concept:** a view defined as a UNION (spot activities + festival activities).  
+**Expected:** 12 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT activity_name, source_type, source_name
+FROM v_municipality_activities
+WHERE municipality_slug = 'lingayen'
+ORDER BY activity_name, source_type, source_name;
+```
+
+```text
++-------------------------+-------------+-------------------------------+
+| activity_name           | source_type | source_name                   |
++-------------------------+-------------+-------------------------------+
+| Architecture Tour       | spot        | Pangasinan Provincial Capitol |
+| Beach Party             | festival    | Pista'y Dayat Festival        |
+| Beach Walking           | spot        | Lingayen Gulf Beach           |
+| Food Tasting            | festival    | Lingayen Bagoong Festival     |
+| History Tour            | spot        | Lingayen Gulf Beach           |
+| Pageants                | festival    | Pista'y Dayat Festival        |
+| Parade                  | festival    | Lingayen Bagoong Festival     |
+| Park Walking            | spot        | Pangasinan Provincial Capitol |
+| Photography             | spot        | Pangasinan Provincial Capitol |
+| Sandcastle Competitions | festival    | Pista'y Dayat Festival        |
+| Street Dancing          | festival    | Lingayen Bagoong Festival     |
+| Swimming                | spot        | Lingayen Gulf Beach           |
++-------------------------+-------------+-------------------------------+
+```
+
+### Q63 — v_booking_details: upcoming bookings
+
+**Concept:** view joining bookings, tours, slots, users and add-ons for the "My bookings" page.  
+**Expected:** 7 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT reference, user_name, tour_name, tour_date, slot_time_label, paying_guests, addon_names, total
+FROM v_booking_details
+WHERE status = 'upcoming'
+ORDER BY tour_date, reference;
+```
+
+```text
++-----------+-----------------+---------------------------------------+------------+-----------------+---------------+-----------------------------------------+---------+
+| reference | user_name       | tour_name                             | tour_date  | slot_time_label | paying_guests | addon_names                             | total   |
++-----------+-----------------+---------------------------------------+------------+-----------------+---------------+-----------------------------------------+---------+
+| TPGS1T2U3 | Mark Villanueva | Hundred Islands Boat Tour             | 2027-03-05 | 8:00 AM         |             3 | Round-trip Transport                    | 5400.00 |
+| TPGV4W5X6 | Grace Tamayo    | Manaoag Heritage Pilgrimage           | 2027-03-20 | 8:00 AM         |             2 | NULL                                    |  800.00 |
+| TPGY7Z8A9 | Paolo Ramos     | Bolinao Falls Adventure               | 2027-04-10 | 1:00 PM         |             3 | NULL                                    | 1800.00 |
+| TPGB1C2D3 | Jenny Castro    | Tondol White Sandbar Experience       | 2027-05-01 | 6:00 AM         |             2 | Private Guide Upgrade                   | 1530.00 |
+| TPGE4F5G6 | Demo User       | Cabongaoan Beach & Death Pool Tour    | 2027-05-20 | 8:00 AM         |             2 | NULL                                    |  900.00 |
+| TPGQ7R8S9 | Anna Reyes      | Lingayen Capitol & Gulf Heritage Tour | 2027-06-01 | 6:00 AM         |             3 | Snorkeling Gear Set||Seafood Lunch Pack | 3300.00 |
+| TPGH7I8J9 | NULL            | Tambobong Island Hopping Tour         | 2027-06-15 | 1:00 PM         |             2 | NULL                                    | 1300.00 |
++-----------+-----------------+---------------------------------------+------------+-----------------+---------------+-----------------------------------------+---------+
+```
+
+### Q64 — v_public_reviews: reviewer names shortened for a public page
+
+**Concept:** a view as a privacy layer ("Maria S.", no e-mail, no full surname).  
+**Expected:** 6 rows (Hundred Islands).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT reviewer_name, rating, LEFT(body, 50) AS review, created_at
+FROM v_public_reviews
+WHERE spot_slug = 'hundred-islands'
+ORDER BY created_at, review_id;
+```
+
+```text
++---------------+--------+----------------------------------------------------+---------------------+
+| reviewer_name | rating | review                                             | created_at          |
++---------------+--------+----------------------------------------------------+---------------------+
+| Demo U.       |      5 | Absolutely breathtaking! The island hopping tour w | 2026-02-01 10:00:00 |
+| Maria S.      |      4 | Beautiful place, worth every peso. The kayaking ar | 2026-02-05 09:30:00 |
+| Juan d.       |      5 | One of the best national parks in the Philippines. | 2026-02-10 14:00:00 |
+| Anna R.       |      5 | Went for the sunrise boat ride and it did not disa | 2026-02-18 07:15:00 |
+| Carlo G.      |      4 | Great day trip from Dagupan. Boat fare felt a bit  | 2026-03-02 11:45:00 |
+| Liza F.       |      3 | Nice but very crowded when we went. Would recommen | 2026-03-10 16:20:00 |
++---------------+--------+----------------------------------------------------+---------------------+
+```
+
+### Q65 — fn_distance_km(): straight-line distance between two places
+
+**Concept:** deterministic stored FUNCTION (haversine) usable inside SELECT.  
+**Expected:** 1 row.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT a.name AS from_spot, b.name AS to_spot,
+       ROUND(fn_distance_km(a.lat, a.lng, b.lat, b.lng), 2) AS km
+FROM tourist_spots a, tourist_spots b
+WHERE a.slug = 'pangasinan-capitol' AND b.slug = 'hundred-islands';
+```
+
+```text
++-------------------------------+-------------------------------+-------+
+| from_spot                     | to_spot                       | km    |
++-------------------------------+-------------------------------+-------+
+| Pangasinan Provincial Capitol | Hundred Islands National Park | 32.35 |
++-------------------------------+-------------------------------+-------+
+```
+
+### Q66 — sp_nearby_spots(): spots within 30 km of Hundred Islands
+
+**Concept:** stored PROCEDURE returning a result set; the API's "Nearby" list.  
+**Expected:** 5 rows, nearest first.  
+**Check:** PASS — the output below matches
+
+```sql
+CALL sp_nearby_spots('hundred-islands', 30);
+```
+
+```text
++---------------------+----------------------------+-------------------+-------------------+---------------+-----------------------------------------------------------+-----------------------------------------------------------------------------------+------------+--------------+-------------+
+| slug                | name                       | municipality_slug | municipality_name | category_name | image                                                     | short_desc                                                                        | avg_rating | review_count | distance_km |
++---------------------+----------------------------+-------------------+-------------------+---------------+-----------------------------------------------------------+-----------------------------------------------------------------------------------+------------+--------------+-------------+
+| tondol-beach        | Tondol White Sand Beach    | anda              | Anda              | Beach         | assets/images/beaches/tondol-whitesand.jpg                | Known for having one of the longest shallow sandbars in the region.               |       4.50 |            4 |       10.91 |
+| bolinao-falls       | Bolinao Falls              | bolinao           | Bolinao           | Nature        | assets/images/nature/bolinao-falls-1.jpg                  | Stunning cascading waterfalls perfect for swimming in cool refreshing waters.     |       4.25 |            4 |       21.36 |
+| saint-james-bolinao | St. James the Great Parish | bolinao           | Bolinao           | Historical    | assets/images/historical/saint-james-bolinao-church-2.jpg | A centuries-old stone church built out of black coral stones.                     |       NULL |            0 |       23.95 |
+| enchanted-cave      | Enchanted Cave             | bolinao           | Bolinao           | Nature        | assets/images/nature/enchanted-cave.jpg                   | Underground pool with crystal clear waters hidden deep inside a natural cave.     |       4.33 |            3 |       24.00 |
+| patar-beach         | Patar Beach                | bolinao           | Bolinao           | Beach         | assets/images/beaches/bolinao-patar-beach-1.jpg           | Famous golden sand beach renowned for its stunning sunsets and clear blue waters. |       4.50 |            4 |       28.78 |
++---------------------+----------------------------+-------------------+-------------------+---------------+-----------------------------------------------------------+-----------------------------------------------------------------------------------+------------+--------------+-------------+
+```
+
+### Q67 — sp_nearby_spots(): rejected input
+
+**Concept:** SIGNAL with custom error numbers — 50422 (bad radius) and 50404 (unknown spot), mapped by the API to 422 / 404.  
+**Expected:** error 50422 and error 50404.  
+**Check:** PASS — the output below matches
+
+```sql
+CALL sp_nearby_spots('hundred-islands', 500);
+CALL sp_nearby_spots('no-such-spot', 30);
+```
+
+```text
+ERROR 50422 (45000): Radius must be between 0 and 200 km.
+ERROR 50404 (45000): Spot not found.
+```
+
+### Q68 — sp_sales_report(): monthly revenue for 2026
+
+**Concept:** reporting procedure (the only booking data the read-only report account may see).  
+**Expected:** 6 rows (February–September; cancelled bookings excluded).  
+**Check:** PASS — the output below matches
+
+```sql
+CALL sp_sales_report(2026);
+```
+
+```text
++----------+------------+-------------------+-------------------------------+----------+---------------+---------+
+| month_no | month_name | tour_slug         | tour_name                     | bookings | paying_guests | revenue |
++----------+------------+-------------------+-------------------------------+----------+---------------+---------+
+|        2 | February   | hundred-islands   | Hundred Islands Boat Tour     |        1 |             3 | 3600.00 |
+|        3 | March      | patar-beach       | Patar Beach Sunset Experience |        1 |             2 | 1440.00 |
+|        5 | May        | enchanted-cave    | Enchanted Cave & Falls Combo  |        1 |             2 | 3000.00 |
+|        6 | June       | cape-bolinao      | Cape Bolinao Lighthouse Trek  |        1 |             2 | 1400.00 |
+|        8 | August     | pangasinan-bangus | Dagupan Bangus & Seafood Tour |        1 |             2 |  900.00 |
+|        9 | September  | lingayen-gulf     | Lingayen Gulf Sunrise Tour    |        1 |             4 | 2000.00 |
++----------+------------+-------------------+-------------------------------+----------+---------------+---------+
+```
+
+### Q69 — sp_cancel_booking(): owner cancels, then the error paths
+
+**Concept:** procedure enforcing ownership (50404) and state (50409); the status trigger stamps cancelled_at. Rolled back.  
+**Expected:** the booking becomes cancelled with cancelled_at set (1 row); a second cancel is error 50409; another user's attempt is error 50404.  
+**Check:** PASS — the output below matches
+
+```sql
+START TRANSACTION;
+SET @b := (SELECT booking_id FROM bookings WHERE reference = 'TPGS1T2U3');
+CALL sp_cancel_booking(@b, 7);
+SELECT reference, status, cancelled_at IS NOT NULL AS cancelled_at_set FROM bookings WHERE booking_id = @b;
+CALL sp_cancel_booking(@b, 7);
+SET @other := (SELECT booking_id FROM bookings WHERE reference = 'TPGV4W5X6');  -- Grace's booking
+CALL sp_cancel_booking(@other, 7);
+ROLLBACK;
+```
+
+```text
++-----------+-----------+------------------+
+| reference | status    | cancelled_at_set |
++-----------+-----------+------------------+
+| TPGS1T2U3 | cancelled |                1 |
++-----------+-----------+------------------+
+ERROR 50409 (45000): Booking already cancelled.
+ERROR 50404 (45000): Booking not found.
+```
+
+<a id="07-transactions"></a>
+## 07 — Transactions, isolation and locking (ACID) (`sql/queries/07_transactions.sql`)
+
+Q73–Q75 need TWO connections at the same time. scripts/run-queries.ps1 runs "-- @session A" in the background and "-- @session B" one second later. By hand: open two phpMyAdmin SQL tabs (or two mysql windows) and run A's statements in the first tab, B's in the second, in the order shown.
+
+### Q70 — Isolation level and autocommit
+
+**Concept:** InnoDB's default isolation is REPEATABLE READ; autocommit = 1 makes every statement its own transaction.  
+**Expected:** 1 row.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT @@tx_isolation AS isolation_level, @@autocommit AS autocommit, @@innodb_lock_wait_timeout AS lock_wait_timeout_s;
+```
+
+```text
++-----------------+------------+---------------------+
+| isolation_level | autocommit | lock_wait_timeout_s |
++-----------------+------------+---------------------+
+| REPEATABLE-READ |          1 |                  50 |
++-----------------+------------+---------------------+
+```
+
+### Q71 — Savepoints: undo part of a transaction
+
+**Concept:** START TRANSACTION → booking → SAVEPOINT → add-ons → ROLLBACK TO SAVEPOINT → only the add-ons are undone.  
+**Expected:** 2 add-ons before the partial rollback, 0 after, the booking still there; nothing left after the final ROLLBACK (1 row).  
+**Check:** PASS — the output below matches
+
+```sql
+START TRANSACTION;
+INSERT INTO bookings
+    (reference, user_id, tour_id, slot_id, tour_date, adults, unit_price, total,
+     contact_name, contact_email, contact_phone, booked_at)
+SELECT 'TPGDEMO07', 1, tour_id, 1, '2030-02-01', 2, price_per_guest, price_per_guest * 2,
+       'Demo User', 'demo@panel.test', '0917 000 0000', '2026-12-01 10:00:00'
+FROM tours WHERE slug = 'patar-beach';
+SET @booking := LAST_INSERT_ID();
+SAVEPOINT after_booking;
+INSERT INTO booking_addons (booking_id, addon_id, price_charged)
+    SELECT @booking, addon_id, price FROM addons WHERE code IN ('snorkel', 'photo');
+SELECT 'before ROLLBACK TO' AS step,
+       (SELECT COUNT(*) FROM bookings WHERE booking_id = @booking) AS booking_rows,
+       (SELECT COUNT(*) FROM booking_addons WHERE booking_id = @booking) AS addon_rows;
+ROLLBACK TO SAVEPOINT after_booking;
+SELECT 'after ROLLBACK TO' AS step,
+       (SELECT COUNT(*) FROM bookings WHERE booking_id = @booking) AS booking_rows,
+       (SELECT COUNT(*) FROM booking_addons WHERE booking_id = @booking) AS addon_rows;
+ROLLBACK;  -- in the app this would be COMMIT
+SELECT 'after ROLLBACK' AS step, COUNT(*) AS booking_rows FROM bookings WHERE reference = 'TPGDEMO07';
+```
+
+```text
++--------------------+--------------+------------+
+| step               | booking_rows | addon_rows |
++--------------------+--------------+------------+
+| before ROLLBACK TO |            1 |          2 |
++--------------------+--------------+------------+
++-------------------+--------------+------------+
+| step              | booking_rows | addon_rows |
++-------------------+--------------+------------+
+| after ROLLBACK TO |            1 |          0 |
++-------------------+--------------+------------+
++----------------+--------------+
+| step           | booking_rows |
++----------------+--------------+
+| after ROLLBACK |            0 |
++----------------+--------------+
+```
+
+### Q72 — Atomicity: one failed statement, the whole unit is rolled back
+
+**Concept:** the app's pattern — any error inside the transaction → ROLLBACK, so no booking exists without its add-ons.  
+**Expected:** error 1452 for the unknown add-on (id 999); after ROLLBACK there is no half-written booking (count 0, 1 row).  
+**Check:** PASS — the output below matches
+
+```sql
+START TRANSACTION;
+INSERT INTO bookings
+    (reference, user_id, tour_id, slot_id, tour_date, adults, unit_price, total,
+     contact_name, contact_email, contact_phone, booked_at)
+SELECT 'TPGDEMO08', 1, tour_id, 1, '2030-02-01', 2, price_per_guest, price_per_guest * 2,
+       'Demo User', 'demo@panel.test', '0917 000 0000', '2026-12-01 10:00:00'
+FROM tours WHERE slug = 'patar-beach';
+INSERT INTO booking_addons (booking_id, addon_id, price_charged) VALUES (LAST_INSERT_ID(), 999, 100);
+ROLLBACK;
+SELECT COUNT(*) AS half_written_bookings FROM bookings WHERE reference = 'TPGDEMO08';
+```
+
+```text
+ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (`tara_pangasinan`.`booking_addons`, CONSTRAINT `fk_booking_addons_addon` FOREIGN KEY (`addon_id`) REFERENCES `addons` (`addon_id`))
++-----------------------+
+| half_written_bookings |
++-----------------------+
+|                     0 |
++-----------------------+
+```
+
+### Q73 — Isolation: no dirty reads
+
+**Concept:** session B cannot see a row session A has inserted but not committed.  
+**Expected:** B counts 0 saved Sky Plaza rows while A's insert is uncommitted (1 row).  
+**Check:** PASS — the output below matches
+
+```sql
+-- @session A
+START TRANSACTION;
+INSERT INTO saved_spots (user_id, spot_id, saved_at)
+VALUES (1, (SELECT spot_id FROM tourist_spots WHERE slug = 'sky-plaza'), '2026-12-01 10:00:00');
+SELECT 'A: inserted, not committed' AS step, COUNT(*) AS rows_visible_to_A
+FROM saved_spots WHERE spot_id = (SELECT spot_id FROM tourist_spots WHERE slug = 'sky-plaza');
+DO SLEEP(3);
+ROLLBACK;
+-- @session B
+SELECT 'B: reads while A is open' AS step, COUNT(*) AS rows_visible_to_B
+FROM saved_spots WHERE spot_id = (SELECT spot_id FROM tourist_spots WHERE slug = 'sky-plaza');
+```
+
+```text
+-- session A
++----------------------------+-------------------+
+| step                       | rows_visible_to_A |
++----------------------------+-------------------+
+| A: inserted, not committed |                 1 |
++----------------------------+-------------------+
+-- session B
++--------------------------+-------------------+
+| step                     | rows_visible_to_B |
++--------------------------+-------------------+
+| B: reads while A is open |                 0 |
++--------------------------+-------------------+
+```
+
+### Q74 — Locking: SELECT … FOR UPDATE makes a second writer wait
+
+**Concept:** the booking capacity check locks the tour row; B's plain read is not blocked (MVCC), B's locking read times out (1205), and succeeds once A ends.  
+**Expected:** B reads the row at once, gets error 1205 while A holds the lock, then locks it after A finishes (1 row).  
+**Check:** PASS — the output below matches
+
+```sql
+-- @session A
+START TRANSACTION;
+SELECT 'A: locked' AS step, slug, max_guests_per_slot FROM tours WHERE slug = 'tondol-beach' FOR UPDATE;
+DO SLEEP(4);
+ROLLBACK;
+-- @session B
+SET SESSION innodb_lock_wait_timeout = 1;
+SELECT 'B: plain read' AS step, slug, max_guests_per_slot FROM tours WHERE slug = 'tondol-beach';
+START TRANSACTION;
+SELECT 'B: locking read' AS step, slug FROM tours WHERE slug = 'tondol-beach' FOR UPDATE;
+ROLLBACK;
+DO SLEEP(4);
+START TRANSACTION;
+SELECT 'B: locking read after A' AS step, slug FROM tours WHERE slug = 'tondol-beach' FOR UPDATE;
+ROLLBACK;
+```
+
+```text
+-- session A
++-----------+--------------+---------------------+
+| step      | slug         | max_guests_per_slot |
++-----------+--------------+---------------------+
+| A: locked | tondol-beach |                  30 |
++-----------+--------------+---------------------+
+-- session B
++---------------+--------------+---------------------+
+| step          | slug         | max_guests_per_slot |
++---------------+--------------+---------------------+
+| B: plain read | tondol-beach |                  30 |
++---------------+--------------+---------------------+
+ERROR 1205 (HY000): Lock wait timeout exceeded; try restarting transaction
++-------------------------+--------------+
+| step                    | slug         |
++-------------------------+--------------+
+| B: locking read after A | tondol-beach |
++-------------------------+--------------+
+```
+
+### Q75 — The capacity check the booking API runs
+
+**Concept:** inside one transaction, lock the tour, sum the guests already booked for the slot, compare with the limit.  
+**Expected:** 1 row (Tondol Beach, 10 May 2027, 1 PM: 30-guest limit, 0 booked).  
+**Check:** PASS — the output below matches
+
+```sql
+START TRANSACTION;
+SELECT max_guests_per_slot INTO @cap FROM tours WHERE slug = 'tondol-beach' FOR UPDATE;
+SELECT @cap AS slot_limit,
+       COALESCE(SUM(b.adults + b.children), 0) AS already_booked,
+       @cap - COALESCE(SUM(b.adults + b.children), 0) AS places_left,
+       IF(@cap - COALESCE(SUM(b.adults + b.children), 0) >= 3, 'accept 3 guests', 'reject: slot full') AS decision
+FROM bookings b
+JOIN tours t ON t.tour_id = b.tour_id
+WHERE t.slug = 'tondol-beach' AND b.tour_date = '2027-05-10' AND b.slot_id = 3 AND b.status <> 'cancelled';
+COMMIT;
+```
+
+```text
++------------+----------------+-------------+-----------------+
+| slot_limit | already_booked | places_left | decision        |
++------------+----------------+-------------+-----------------+
+|         30 |              0 |          30 | accept 3 guests |
++------------+----------------+-------------+-----------------+
+```
+
+<a id="08-security"></a>
+## 08 — Security: accounts, roles, least privilege, auditing (`sql/queries/08_security.sql`)
+
+Blocks marked "-- @as <account>" are run by scripts/run-queries.ps1 while logged in as that account (by hand: log in to phpMyAdmin or mysql as it). SHOW GRANTS is shown for the ROLES: for a user, MariaDB also prints the password hash, which does not belong in a document.
+
+### Q76 — The application accounts and their default roles
+
+**Concept:** one account per job (web app, reporting, content admin), each with one role.  
+**Expected:** 3 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT u.User AS account, u.Host AS host, u.default_role, r.Role AS granted_role
+FROM mysql.user u
+JOIN mysql.roles_mapping r ON r.User = u.User AND r.Host = u.Host
+WHERE u.User LIKE 'tara\_%'
+ORDER BY u.User;
+```
+
+```text
++-------------+-----------+------------------+------------------+
+| account     | host      | default_role     | granted_role     |
++-------------+-----------+------------------+------------------+
+| tara_admin  | localhost | role_tara_admin  | role_tara_admin  |
+| tara_app    | localhost | role_tara_app    | role_tara_app    |
+| tara_report | localhost | role_tara_report | role_tara_report |
++-------------+-----------+------------------+------------------+
+```
+
+### Q77 — Privileges of role_tara_app (the web app)
+
+**Concept:** least privilege — SELECT on the catalog, writes only on the tables the API changes, EXECUTE on three routines, nothing on audit_log.  
+**Expected:** 40 rows (USAGE, then one line per table, view or routine).  
+**Check:** PASS — the output below matches
+
+```sql
+SHOW GRANTS FOR role_tara_app;
+```
+
+```text
++-----------------------------------------------------------------------------------------+
+| Grants for role_tara_app                                                                |
++-----------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `role_tara_app`                                                   |
+| GRANT SELECT ON `tara_pangasinan`.`v_municipality_activities` TO `role_tara_app`        |
+| GRANT SELECT ON `tara_pangasinan`.`v_municipality_directory` TO `role_tara_app`         |
+| GRANT SELECT ON `tara_pangasinan`.`v_district_summary` TO `role_tara_app`               |
+| GRANT SELECT ON `tara_pangasinan`.`activities` TO `role_tara_app`                       |
+| GRANT SELECT ON `tara_pangasinan`.`categories` TO `role_tara_app`                       |
+| GRANT SELECT, INSERT, UPDATE ON `tara_pangasinan`.`users` TO `role_tara_app`            |
+| GRANT SELECT ON `tara_pangasinan`.`municipalities` TO `role_tara_app`                   |
+| GRANT SELECT ON `tara_pangasinan`.`spot_activities` TO `role_tara_app`                  |
+| GRANT SELECT, INSERT, UPDATE, DELETE ON `tara_pangasinan`.`bookings` TO `role_tara_app` |
+| GRANT SELECT ON `tara_pangasinan`.`tour_inclusions` TO `role_tara_app`                  |
+| GRANT SELECT ON `tara_pangasinan`.`v_tour_cards` TO `role_tara_app`                     |
+| GRANT SELECT, INSERT, DELETE ON `tara_pangasinan`.`saved_spots` TO `role_tara_app`      |
+| GRANT SELECT ON `tara_pangasinan`.`spot_fees` TO `role_tara_app`                        |
+| GRANT SELECT, INSERT, UPDATE, DELETE ON `tara_pangasinan`.`reviews` TO `role_tara_app`  |
+| GRANT SELECT ON `tara_pangasinan`.`v_booking_details` TO `role_tara_app`                |
+| GRANT SELECT, INSERT, DELETE ON `tara_pangasinan`.`booking_addons` TO `role_tara_app`   |
+| GRANT SELECT ON `tara_pangasinan`.`v_public_reviews` TO `role_tara_app`                 |
+| GRANT SELECT ON `tara_pangasinan`.`tourist_spots` TO `role_tara_app`                    |
+| GRANT SELECT ON `tara_pangasinan`.`tour_badges` TO `role_tara_app`                      |
+| GRANT SELECT ON `tara_pangasinan`.`time_slots` TO `role_tara_app`                       |
+| GRANT SELECT, INSERT ON `tara_pangasinan`.`contact_messages` TO `role_tara_app`         |
+| GRANT SELECT ON `tara_pangasinan`.`spot_images` TO `role_tara_app`                      |
+| GRANT SELECT ON `tara_pangasinan`.`addons` TO `role_tara_app`                           |
+| GRANT SELECT ON `tara_pangasinan`.`provinces` TO `role_tara_app`                        |
+| GRANT SELECT ON `tara_pangasinan`.`festival_activities` TO `role_tara_app`              |
+| GRANT SELECT ON `tara_pangasinan`.`tour_spots` TO `role_tara_app`                       |
+| GRANT SELECT ON `tara_pangasinan`.`municipality_populations` TO `role_tara_app`         |
+| GRANT SELECT, INSERT ON `tara_pangasinan`.`login_attempts` TO `role_tara_app`           |
+| GRANT SELECT ON `tara_pangasinan`.`spot_tips` TO `role_tara_app`                        |
+| GRANT SELECT ON `tara_pangasinan`.`v_spot_cards` TO `role_tara_app`                     |
+| GRANT SELECT ON `tara_pangasinan`.`tours` TO `role_tara_app`                            |
+| GRANT SELECT ON `tara_pangasinan`.`delicacies` TO `role_tara_app`                       |
+| GRANT SELECT ON `tara_pangasinan`.`promos` TO `role_tara_app`                           |
+| GRANT SELECT ON `tara_pangasinan`.`districts` TO `role_tara_app`                        |
+| GRANT SELECT ON `tara_pangasinan`.`festivals` TO `role_tara_app`                        |
+| GRANT SELECT ON `tara_pangasinan`.`v_festival_calendar` TO `role_tara_app`              |
+| GRANT EXECUTE ON PROCEDURE `tara_pangasinan`.`sp_nearby_spots` TO `role_tara_app`       |
+| GRANT EXECUTE ON PROCEDURE `tara_pangasinan`.`sp_cancel_booking` TO `role_tara_app`     |
+| GRANT EXECUTE ON FUNCTION `tara_pangasinan`.`fn_distance_km` TO `role_tara_app`         |
++-----------------------------------------------------------------------------------------+
+```
+
+### Q78 — Privileges of role_tara_report (read-only reporting)
+
+**Concept:** views instead of tables, a COLUMN-level grant on users (no e-mail, no password hash), one reporting procedure.  
+**Expected:** 10 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SHOW GRANTS FOR role_tara_report;
+```
+
+```text
++------------------------------------------------------------------------------------------------------------------------------+
+| Grants for role_tara_report                                                                                                  |
++------------------------------------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `role_tara_report`                                                                                     |
+| GRANT SELECT (`first_name`, `city`, `user_id`, `created_at`, `last_name`) ON `tara_pangasinan`.`users` TO `role_tara_report` |
+| GRANT SELECT ON `tara_pangasinan`.`v_tour_cards` TO `role_tara_report`                                                       |
+| GRANT SELECT ON `tara_pangasinan`.`v_spot_cards` TO `role_tara_report`                                                       |
+| GRANT SELECT ON `tara_pangasinan`.`v_district_summary` TO `role_tara_report`                                                 |
+| GRANT SELECT ON `tara_pangasinan`.`v_municipality_directory` TO `role_tara_report`                                           |
+| GRANT SELECT ON `tara_pangasinan`.`v_municipality_activities` TO `role_tara_report`                                          |
+| GRANT SELECT ON `tara_pangasinan`.`v_public_reviews` TO `role_tara_report`                                                   |
+| GRANT SELECT ON `tara_pangasinan`.`v_festival_calendar` TO `role_tara_report`                                                |
+| GRANT EXECUTE ON PROCEDURE `tara_pangasinan`.`sp_sales_report` TO `role_tara_report`                                         |
++------------------------------------------------------------------------------------------------------------------------------+
+```
+
+### Q79 — Privileges of role_tara_admin (content manager)
+
+**Concept:** full rights on this one database only — no global privileges, no other databases.  
+**Expected:** 2 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SHOW GRANTS FOR role_tara_admin;
+```
+
+```text
++------------------------------------------------------------------+
+| Grants for role_tara_admin                                       |
++------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `role_tara_admin`                          |
+| GRANT ALL PRIVILEGES ON `tara_pangasinan`.* TO `role_tara_admin` |
++------------------------------------------------------------------+
+```
+
+### Q80 — Table-level privileges per role, summarised
+
+**Concept:** information_schema.TABLE_PRIVILEGES is the queryable form of the grants above.  
+**Expected:** 2 rows, both role_tara_app (role_tara_report never writes; role_tara_admin's rights are database-level, so neither has table rows here).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT GRANTEE AS role, PRIVILEGE_TYPE AS privilege, COUNT(*) AS tables
+FROM information_schema.TABLE_PRIVILEGES
+WHERE TABLE_SCHEMA = 'tara_pangasinan' AND PRIVILEGE_TYPE IN ('INSERT', 'DELETE') AND GRANTEE LIKE '%role_tara%'
+GROUP BY GRANTEE, PRIVILEGE_TYPE
+ORDER BY role, privilege;
+```
+
+```text
++--------------------+-----------+--------+
+| role               | privilege | tables |
++--------------------+-----------+--------+
+| 'role_tara_app'@'' | DELETE    |      4 |
+| 'role_tara_app'@'' | INSERT    |      7 |
++--------------------+-----------+--------+
+```
+
+### Q81 — As tara_app: what the web app may and may not do
+
+**Concept:** the app can read views and catalog tables but cannot delete catalog rows, read the audit log or run DDL (1142).  
+**Expected:** 1 row read, then error 1142 three times.  
+**Runs as:** `tara_app`  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT CURRENT_USER() AS logged_in_as, CURRENT_ROLE() AS active_role, COUNT(*) AS spots_visible FROM v_spot_cards;
+DELETE FROM tourist_spots WHERE slug = 'hundred-islands';
+SELECT COUNT(*) FROM audit_log;
+DROP TABLE reviews;
+```
+
+```text
++--------------------+---------------+---------------+
+| logged_in_as       | active_role   | spots_visible |
++--------------------+---------------+---------------+
+| tara_app@localhost | role_tara_app |            14 |
++--------------------+---------------+---------------+
+ERROR 1142 (42000): DELETE command denied to user 'tara_app'@'localhost' for table `tara_pangasinan`.`tourist_spots`
+ERROR 1142 (42000): SELECT command denied to user 'tara_app'@'localhost' for table `tara_pangasinan`.`audit_log`
+ERROR 1142 (42000): DROP command denied to user 'tara_app'@'localhost' for table `tara_pangasinan`.`reviews`
+```
+
+### Q82 — As tara_report: column privileges
+
+**Concept:** granted columns can be read; password_hash and email cannot (1143), base tables cannot (1142).  
+**Expected:** 3 rows of names, then error 1143 twice and error 1142.  
+**Runs as:** `tara_report`  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT user_id, first_name, city FROM users WHERE user_id <= 3 ORDER BY user_id;
+SELECT password_hash FROM users;
+SELECT email FROM users;
+SELECT * FROM bookings;
+```
+
+```text
++---------+------------+---------------------------+
+| user_id | first_name | city                      |
++---------+------------+---------------------------+
+|       1 | Demo       | Dagupan City, Pangasinan  |
+|       2 | Maria      | Alaminos City, Pangasinan |
+|       3 | Juan       | Lingayen, Pangasinan      |
++---------+------------+---------------------------+
+ERROR 1143 (42000): SELECT command denied to user 'tara_report'@'localhost' for column 'password_hash' in table 'users'
+ERROR 1143 (42000): SELECT command denied to user 'tara_report'@'localhost' for column 'email' in table 'users'
+ERROR 1142 (42000): SELECT command denied to user 'tara_report'@'localhost' for table `tara_pangasinan`.`bookings`
+```
+
+### Q83 — As tara_admin: inside its database only
+
+**Concept:** database-scoped ALL PRIVILEGES — it can read the audit log but cannot read mysql.user (1142) or create a database (1044).  
+**Expected:** 1 row, then error 1142 and error 1044.  
+**Runs as:** `tara_admin`  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT CURRENT_USER() AS logged_in_as, COUNT(*) AS audit_rows_readable FROM audit_log;
+SELECT COUNT(*) FROM mysql.user;
+CREATE DATABASE tara_probe;
+```
+
+```text
++----------------------+---------------------+
+| logged_in_as         | audit_rows_readable |
++----------------------+---------------------+
+| tara_admin@localhost |                   0 |
++----------------------+---------------------+
+ERROR 1142 (42000): SELECT command denied to user 'tara_admin'@'localhost' for table `mysql`.`user`
+ERROR 1044 (42000): Access denied for user 'tara_admin'@'localhost' to database 'tara_probe'
+```
+
+### Q84 — Audit trail of a cancellation
+
+**Concept:** AFTER UPDATE trigger writes who (app user + DB account), what and before/after values as JSON. Rolled back.  
+**Expected:** 1 row: the cancellation, status upcoming → cancelled, app user 7, DB account root@localhost.  
+**Check:** PASS — the output below matches
+
+```sql
+START TRANSACTION;
+SET @app_user_id := 7;
+SET @b := (SELECT booking_id FROM bookings WHERE reference = 'TPGS1T2U3');
+CALL sp_cancel_booking(@b, 7);
+SELECT table_name, record_id = @b AS is_this_booking, action, app_user_id, db_user,
+       JSON_VALUE(old_values, '$.status') AS old_status,
+       JSON_VALUE(new_values, '$.status') AS new_status
+FROM audit_log
+WHERE table_name = 'bookings' AND record_id = @b
+ORDER BY audit_id;
+ROLLBACK;
+```
+
+```text
++------------+-----------------+--------+-------------+----------------+------------+------------+
+| table_name | is_this_booking | action | app_user_id | db_user        | old_status | new_status |
++------------+-----------------+--------+-------------+----------------+------------+------------+
+| bookings   |               1 | UPDATE |           7 | root@localhost | upcoming   | cancelled  |
++------------+-----------------+--------+-------------+----------------+------------+------------+
+```
+
+### Q85 — Password changes are audited without the hash
+
+**Concept:** the users audit trigger records a password_changed flag; password_hash never reaches audit_log.  
+**Expected:** 1 row (password_changed true, no "password_hash" text anywhere in the JSON).  
+**Check:** PASS — the output below matches
+
+```sql
+START TRANSACTION;
+SET @app_user_id := 1;
+UPDATE users SET password_hash = '$2y$12$another.placeholder.hash.for.the.audit.demo.only.xxxxxx' WHERE user_id = 1;
+SELECT action, app_user_id,
+       JSON_VALUE(new_values, '$.password_changed') AS password_changed,
+       (old_values LIKE '%password_hash%' OR new_values LIKE '%password_hash%') AS hash_in_log
+FROM audit_log
+WHERE table_name = 'users' AND record_id = 1
+ORDER BY audit_id;
+ROLLBACK;
+```
+
+```text
++--------+-------------+------------------+-------------+
+| action | app_user_id | password_changed | hash_in_log |
++--------+-------------+------------------+-------------+
+| UPDATE |           1 | 1                |           0 |
++--------+-------------+------------------+-------------+
+```
+
+<a id="09-performance"></a>
+## 09 — Indexes, EXPLAIN, full-text search, character set (`sql/queries/09_performance.sql`)
+
+Honest caveat: with 14 spots and 15 bookings every table fits in one page, so the optimizer may prefer a full scan even when an index exists. Read possible_keys (what COULD be used) as well as key (what WAS used); the difference grows with the data.
+
+### Q86 — Indexes per table
+
+**Concept:** PRIMARY / UNIQUE / secondary / FULLTEXT indexes; InnoDB adds one for every FK that has none.  
+**Expected:** 10 rows (the ten tables with the most indexes).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT TABLE_NAME AS table_name,
+       COUNT(DISTINCT INDEX_NAME) AS indexes,
+       GROUP_CONCAT(DISTINCT INDEX_NAME ORDER BY INDEX_NAME SEPARATOR ', ') AS index_names
+FROM information_schema.STATISTICS
+WHERE TABLE_SCHEMA = 'tara_pangasinan'
+GROUP BY TABLE_NAME
+ORDER BY indexes DESC, table_name
+LIMIT 10;
+```
+
+```text
++------------------+---------+------------------------------------------------------------------------------------------------------------------------------+
+| table_name       | indexes | index_names                                                                                                                  |
++------------------+---------+------------------------------------------------------------------------------------------------------------------------------+
+| bookings         |       6 | fk_bookings_promo, fk_bookings_slot, idx_bookings_tour_date_slot, idx_bookings_user_status, PRIMARY, uq_bookings_reference   |
+| festivals        |       5 | fk_festivals_delicacy, idx_festivals_month, idx_festivals_municipality, PRIMARY, uq_festivals_slug                           |
+| municipalities   |       5 | fk_municipalities_district, PRIMARY, uq_municipalities_name, uq_municipalities_slug, uq_municipalities_zip                   |
+| tourist_spots    |       5 | ft_tourist_spots_search, idx_tourist_spots_category, idx_tourist_spots_municipality_category, PRIMARY, uq_tourist_spots_slug |
+| contact_messages |       4 | fk_contact_messages_user, idx_contact_messages_ip_submitted, idx_contact_messages_submitted, PRIMARY                         |
+| tours            |       4 | fk_tours_badge, fk_tours_municipality, PRIMARY, uq_tours_slug                                                                |
+| activities       |       3 | PRIMARY, uq_activities_name, uq_activities_slug                                                                              |
+| audit_log        |       3 | idx_audit_log_changed_at, idx_audit_log_table_record, PRIMARY                                                                |
+| categories       |       3 | PRIMARY, uq_categories_name, uq_categories_slug                                                                              |
+| delicacies       |       3 | idx_delicacies_municipality, PRIMARY, uq_delicacies_slug                                                                     |
++------------------+---------+------------------------------------------------------------------------------------------------------------------------------+
+```
+
+### Q87 — EXPLAIN: spots in a town and category
+
+**Concept:** composite index idx_tourist_spots_municipality_category (municipality_id, category_id) — leftmost-prefix rule.  
+**Expected:** 1 row (type ref on the composite index).  
+**Check:** PASS — the output below matches
+
+```sql
+EXPLAIN SELECT spot_id, name FROM tourist_spots WHERE municipality_id = 5 AND category_id = 2;
+```
+
+```text
++------+-------------+---------------+------+--------------------------------------------------------------------+-----------------------------------------+---------+-------------+------+-------+
+| id   | select_type | table         | type | possible_keys                                                      | key                                     | key_len | ref         | rows | Extra |
++------+-------------+---------------+------+--------------------------------------------------------------------+-----------------------------------------+---------+-------------+------+-------+
+|    1 | SIMPLE      | tourist_spots | ref  | idx_tourist_spots_municipality_category,idx_tourist_spots_category | idx_tourist_spots_municipality_category | 3       | const,const | 1    |       |
++------+-------------+---------------+------+--------------------------------------------------------------------+-----------------------------------------+---------+-------------+------+-------+
+```
+
+### Q88 — EXPLAIN: the same index used by its leftmost column only
+
+**Concept:** an index on (a, b) also serves WHERE a = ?; a WHERE on b alone cannot use it.  
+**Expected:** two plans of 1 row each (municipality only → composite index; category only → its own index).  
+**Check:** PASS — the output below matches
+
+```sql
+EXPLAIN SELECT spot_id FROM tourist_spots WHERE municipality_id = 5;
+EXPLAIN SELECT spot_id FROM tourist_spots WHERE category_id = 2;
+```
+
+```text
++------+-------------+---------------+------+-----------------------------------------+-----------------------------------------+---------+-------+------+-------------+
+| id   | select_type | table         | type | possible_keys                           | key                                     | key_len | ref   | rows | Extra       |
++------+-------------+---------------+------+-----------------------------------------+-----------------------------------------+---------+-------+------+-------------+
+|    1 | SIMPLE      | tourist_spots | ref  | idx_tourist_spots_municipality_category | idx_tourist_spots_municipality_category | 2       | const | 5    | Using index |
++------+-------------+---------------+------+-----------------------------------------+-----------------------------------------+---------+-------+------+-------------+
++------+-------------+---------------+------+----------------------------+----------------------------+---------+-------+------+-------------+
+| id   | select_type | table         | type | possible_keys              | key                        | key_len | ref   | rows | Extra       |
++------+-------------+---------------+------+----------------------------+----------------------------+---------+-------+------+-------------+
+|    1 | SIMPLE      | tourist_spots | ref  | idx_tourist_spots_category | idx_tourist_spots_category | 1       | const | 5    | Using index |
++------+-------------+---------------+------+----------------------------+----------------------------+---------+-------+------+-------------+
+```
+
+### Q89 — EXPLAIN: bookings for a tour, date and slot (the capacity check)
+
+**Concept:** idx_bookings_tour_date_slot matches the WHERE exactly, so the capacity SUM reads only that slot's rows.  
+**Expected:** 2 rows (tours by unique slug → const; bookings → ref on the composite index).  
+**Check:** PASS — the output below matches
+
+```sql
+EXPLAIN SELECT SUM(b.adults + b.children)
+FROM bookings b JOIN tours t ON t.tour_id = b.tour_id
+WHERE t.slug = 'tondol-beach' AND b.tour_date = '2027-05-10' AND b.slot_id = 3;
+```
+
+```text
++------+-------------+-------+-------+----------------------------------------------+-----------------------------+---------+-------------------+------+-------------+
+| id   | select_type | table | type  | possible_keys                                | key                         | key_len | ref               | rows | Extra       |
++------+-------------+-------+-------+----------------------------------------------+-----------------------------+---------+-------------------+------+-------------+
+|    1 | SIMPLE      | t     | const | PRIMARY,uq_tours_slug                        | uq_tours_slug               | 322     | const             | 1    | Using index |
+|    1 | SIMPLE      | b     | ref   | fk_bookings_slot,idx_bookings_tour_date_slot | idx_bookings_tour_date_slot | 6       | const,const,const | 1    |             |
++------+-------------+-------+-------+----------------------------------------------+-----------------------------+---------+-------------------+------+-------------+
+```
+
+### Q90 — EXPLAIN: newest reviews of a spot
+
+**Concept:** idx_reviews_spot_created (spot_id, created_at) filters AND sorts — no filesort needed.  
+**Expected:** 1 row.  
+**Check:** PASS — the output below matches
+
+```sql
+EXPLAIN SELECT review_id, rating FROM reviews WHERE spot_id = 1 ORDER BY created_at DESC LIMIT 5;
+```
+
+```text
++------+-------------+---------+------+--------------------------+--------------------------+---------+-------+------+-------------+
+| id   | select_type | table   | type | possible_keys            | key                      | key_len | ref   | rows | Extra       |
++------+-------------+---------+------+--------------------------+--------------------------+---------+-------+------+-------------+
+|    1 | SIMPLE      | reviews | ref  | idx_reviews_spot_created | idx_reviews_spot_created | 2       | const | 6    | Using where |
++------+-------------+---------+------+--------------------------+--------------------------+---------+-------+------+-------------+
+```
+
+### Q91 — EXPLAIN: festivals by month
+
+**Concept:** idx_festivals_month turns WHERE month_start = 5 into an index lookup (type ref) instead of reading every festival.  
+**Expected:** 1 row.  
+**Check:** PASS — the output below matches
+
+```sql
+EXPLAIN SELECT name FROM festivals WHERE month_start = 5;
+```
+
+```text
++------+-------------+-----------+------+---------------------+---------------------+---------+-------+------+-------+
+| id   | select_type | table     | type | possible_keys       | key                 | key_len | ref   | rows | Extra |
++------+-------------+-----------+------+---------------------+---------------------+---------+-------+------+-------+
+|    1 | SIMPLE      | festivals | ref  | idx_festivals_month | idx_festivals_month | 2       | const | 1    |       |
++------+-------------+-----------+------+---------------------+---------------------+---------+-------+------+-------+
+```
+
+### Q92 — EXPLAIN: LIKE '%…%' versus FULLTEXT
+
+**Concept:** a leading wildcard cannot use a B-tree index (type ALL); MATCH … AGAINST uses the FULLTEXT index.  
+**Expected:** two plans of 1 row each (type ALL, then type fulltext).  
+**Check:** PASS — the output below matches
+
+```sql
+EXPLAIN SELECT name FROM tourist_spots WHERE description LIKE '%falls%';
+EXPLAIN SELECT name FROM tourist_spots WHERE MATCH(name, short_desc, description) AGAINST ('falls');
+```
+
+```text
++------+-------------+---------------+------+---------------+------+---------+------+------+-------------+
+| id   | select_type | table         | type | possible_keys | key  | key_len | ref  | rows | Extra       |
++------+-------------+---------------+------+---------------+------+---------+------+------+-------------+
+|    1 | SIMPLE      | tourist_spots | ALL  | NULL          | NULL | NULL    | NULL | 14   | Using where |
++------+-------------+---------------+------+---------------+------+---------+------+------+-------------+
++------+-------------+---------------+----------+-------------------------+-------------------------+---------+------+------+-------------+
+| id   | select_type | table         | type     | possible_keys           | key                     | key_len | ref  | rows | Extra       |
++------+-------------+---------------+----------+-------------------------+-------------------------+---------+------+------+-------------+
+|    1 | SIMPLE      | tourist_spots | fulltext | ft_tourist_spots_search | ft_tourist_spots_search | 0       |      | 1    | Using where |
++------+-------------+---------------+----------+-------------------------+-------------------------+---------+------+------+-------------+
+```
+
+### Q93 — FULLTEXT versus LIKE: whole words and relevance
+
+**Concept:** LIKE '%beach%' matches any substring ("beaches" too) and only says yes/no; MATCH … AGAINST matches whole words and ranks them by relevance.  
+**Expected:** 6 rows found by LIKE; Hundred Islands only says "beaches", so its FULLTEXT relevance is 0.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT name,
+       CONCAT_WS(' ', name, short_desc, description) LIKE '%beach%' AS like_match,
+       ROUND(MATCH(name, short_desc, description) AGAINST ('beach'), 4) AS fulltext_relevance
+FROM tourist_spots
+WHERE CONCAT_WS(' ', name, short_desc, description) LIKE '%beach%'
+ORDER BY fulltext_relevance DESC, name;
+```
+
+```text
++-------------------------------+------------+--------------------+
+| name                          | like_match | fulltext_relevance |
++-------------------------------+------------+--------------------+
+| Patar Beach                   |          1 |             0.7998 |
+| Cabongaoan Beach              |          1 |             0.5999 |
+| Lingayen Gulf Beach           |          1 |             0.3999 |
+| Tambobong Beach               |          1 |             0.3999 |
+| Tondol White Sand Beach       |          1 |             0.3999 |
+| Hundred Islands National Park |          1 |             0.0000 |
++-------------------------------+------------+--------------------+
+```
+
+### Q94 — FULLTEXT boolean mode: prefix search as the API uses it
+
+**Concept:** '+hund*' = must contain a word starting with "hund"; tokens under innodb_ft_min_token_size (3) are ignored, so the API keeps a LIKE fallback.  
+**Expected:** 1 row.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT name, @@innodb_ft_min_token_size AS min_token_size
+FROM tourist_spots
+WHERE MATCH(name, short_desc, description) AGAINST ('+hund*' IN BOOLEAN MODE)
+ORDER BY name;
+```
+
+```text
++-------------------------------+----------------+
+| name                          | min_token_size |
++-------------------------------+----------------+
+| Hundred Islands National Park |              3 |
++-------------------------------+----------------+
+```
+
+### Q95 — Character set: utf8mb4 stores 4-byte characters
+
+**Concept:** CHAR_LENGTH counts characters, LENGTH counts bytes. 🌅 is one 4-byte character, which MySQL's old 3-byte "utf8" cannot store; ☀️ and 🌤️ are a symbol plus an invisible variation selector (U+FE0F, 3 bytes), so they count as 2 characters.  
+**Expected:** 3 rows.  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT label, icon, CHAR_LENGTH(icon) AS chars, LENGTH(icon) AS bytes, HEX(icon) AS hex_bytes
+FROM time_slots
+ORDER BY start_time;
+```
+
+```text
++----------------+---------+-------+-------+----------------+
+| label          | icon    | chars | bytes | hex_bytes      |
++----------------+---------+-------+-------+----------------+
+| Sunrise Tour   | 🌅       |     1 |     4 | F09F8C85       |
+| Morning Tour   | ☀️      |     2 |     6 | E29880EFB88F   |
+| Afternoon Tour | 🌤️      |     2 |     7 | F09F8CA4EFB88F |
++----------------+---------+-------+-------+----------------+
+```
+
+### Q96 — One collation for the whole schema
+
+**Concept:** every table uses utf8mb4_unicode_ci, so joins never mix collations (no "illegal mix of collations" error).  
+**Expected:** 1 row (29 tables).  
+**Check:** PASS — the output below matches
+
+```sql
+SELECT TABLE_COLLATION AS collation_name, COUNT(*) AS tables
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'tara_pangasinan' AND TABLE_TYPE = 'BASE TABLE'
+GROUP BY TABLE_COLLATION;
+```
+
+```text
++--------------------+--------+
+| collation_name     | tables |
++--------------------+--------+
+| utf8mb4_unicode_ci |     29 |
++--------------------+--------+
+```
+
+<a id="10-ddl-dcl"></a>
+## 10 — Data definition (DDL) and data control (DCL) (`sql/queries/10_ddl_dcl.sql`)
+
+The real schema is built by sql/01_schema.sql (CREATE TABLE), 06_views.sql, 07_routines.sql, 08_triggers.sql and 09_security.sql (CREATE ROLE, GRANT). These queries show the remaining DDL/DCL statements on scratch copies. DDL commits on its own (it cannot be rolled back), so every query works on a demo_ table or role that it creates and drops itself; the real tables and accounts are never touched, and the pack can run any number of times.
+
+### Q97 — CREATE TABLE … LIKE, then ALTER TABLE ADD COLUMN
+
+**Concept:** DDL. LIKE copies a table's columns, keys and CHECKs (not its data or foreign keys); ALTER TABLE changes the structure afterwards.  
+**Expected:** 3 rows (spot_id, name and the new visitor_note column, in table order).  
+**Check:** PASS — the output below matches
+
+```sql
+DROP TABLE IF EXISTS demo_spots;
+CREATE TABLE demo_spots LIKE tourist_spots;
+ALTER TABLE demo_spots ADD COLUMN visitor_note VARCHAR(100) NULL AFTER name;
+SELECT COLUMN_NAME AS column_name, COLUMN_TYPE AS column_type, IS_NULLABLE AS nullable
+FROM information_schema.COLUMNS
+WHERE TABLE_SCHEMA = 'tara_pangasinan' AND TABLE_NAME = 'demo_spots'
+  AND COLUMN_NAME IN ('spot_id', 'name', 'visitor_note')
+ORDER BY ORDINAL_POSITION;
+DROP TABLE demo_spots;
+```
+
+```text
++--------------+----------------------+----------+
+| column_name  | column_type          | nullable |
++--------------+----------------------+----------+
+| spot_id      | smallint(5) unsigned | NO       |
+| name         | varchar(150)         | NO       |
+| visitor_note | varchar(100)         | YES      |
++--------------+----------------------+----------+
+```
+
+### Q98 — CREATE INDEX and DROP INDEX
+
+**Concept:** CREATE TABLE … AS SELECT copies data but no keys; CREATE INDEX adds one, DROP INDEX removes it.  
+**Expected:** 1 row (the new index is the only one on the copy).  
+**Check:** PASS — the output below matches
+
+```sql
+DROP TABLE IF EXISTS demo_fees;
+CREATE TABLE demo_fees AS SELECT * FROM spot_fees;
+CREATE INDEX idx_demo_fees_amount ON demo_fees (amount_min);
+SELECT INDEX_NAME AS index_name, COLUMN_NAME AS column_name, NON_UNIQUE AS non_unique
+FROM information_schema.STATISTICS
+WHERE TABLE_SCHEMA = 'tara_pangasinan' AND TABLE_NAME = 'demo_fees';
+DROP INDEX idx_demo_fees_amount ON demo_fees;
+DROP TABLE demo_fees;
+```
+
+```text
++----------------------+-------------+------------+
+| index_name           | column_name | non_unique |
++----------------------+-------------+------------+
+| idx_demo_fees_amount | amount_min  |          1 |
++----------------------+-------------+------------+
+```
+
+### Q99 — TRUNCATE TABLE
+
+**Concept:** TRUNCATE empties a table in one step (DDL: commits at once, resets AUTO_INCREMENT, fires no DELETE triggers), unlike DELETE.  
+**Expected:** 1 row (rows_after = 0, while rows_before is the number copied).  
+**Check:** PASS — the output below matches
+
+```sql
+DROP TABLE IF EXISTS demo_messages;
+CREATE TABLE demo_messages AS SELECT * FROM contact_messages;
+SELECT (SELECT COUNT(*) FROM demo_messages) AS rows_before INTO @before;
+TRUNCATE TABLE demo_messages;
+SELECT @before AS rows_before, COUNT(*) AS rows_after FROM demo_messages;
+DROP TABLE demo_messages;
+```
+
+```text
++-------------+------------+
+| rows_before | rows_after |
++-------------+------------+
+|           4 |          0 |
++-------------+------------+
+```
+
+### Q100 — GRANT and REVOKE on a throwaway role
+
+**Concept:** DCL. GRANT gives a privilege and REVOKE takes it back; SHOW GRANTS lists what is left.  
+**Expected:** 2 rows (USAGE, plus SELECT on municipalities; the SELECT on districts was revoked).  
+**Check:** PASS — the output below matches
+
+```sql
+DROP ROLE IF EXISTS role_demo_reader;
+CREATE ROLE role_demo_reader;
+GRANT SELECT ON tara_pangasinan.municipalities TO role_demo_reader;
+GRANT SELECT ON tara_pangasinan.districts TO role_demo_reader;
+REVOKE SELECT ON tara_pangasinan.districts FROM role_demo_reader;
+SHOW GRANTS FOR role_demo_reader;
+DROP ROLE role_demo_reader;
+```
+
+```text
++--------------------------------------------------------------------------+
+| Grants for role_demo_reader                                              |
++--------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `role_demo_reader`                                 |
+| GRANT SELECT ON `tara_pangasinan`.`municipalities` TO `role_demo_reader` |
++--------------------------------------------------------------------------+
+```
+
+<!-- END GENERATED -->

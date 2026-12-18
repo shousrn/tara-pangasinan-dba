@@ -27,7 +27,7 @@
     min-height: 680px;
     display: flex;
     flex-direction: column;
-    color: #fff;
+    color: var(--surface);
     background: url('../../../assets/images/backgrounds/headerbg.jpg') center/cover no-repeat;
     background-attachment: fixed;
     overflow: hidden;
@@ -63,7 +63,7 @@
 }
 
 .ln-logo-text {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.05rem;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.92);
@@ -80,22 +80,22 @@
 .ln-link {
     color: rgba(255, 255, 255, 0.8);
     text-decoration: none;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.92rem;
     font-weight: 500;
     transition: color 0.2s;
 }
-.ln-link:hover { color: #fff; }
+.ln-link:hover { color: var(--surface); }
 
 .ln-signin {
     background: rgba(255, 255, 255, 0.14);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.28);
-    color: #fff;
+    color: var(--surface);
     padding: 9px 22px;
     border-radius: 50px;
     text-decoration: none;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.9rem;
     font-weight: 600;
     transition: background 0.25s, border-color 0.25s;
@@ -128,7 +128,7 @@
     color: rgba(255, 255, 255, 0.88);
     padding: 7px 18px;
     border-radius: 50px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.82rem;
     font-weight: 500;
     letter-spacing: 0.4px;
@@ -136,12 +136,12 @@
 }
 
 .landing-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: clamp(3rem, 7vw, 5.8rem);
     font-weight: 700;
     line-height: 1.08;
     letter-spacing: -1px;
-    color: #fff;
+    color: var(--surface);
     margin-bottom: 20px;
     text-shadow: 0 2px 32px rgba(0, 0, 0, 0.25);
 }
@@ -152,7 +152,7 @@
 }
 
 .landing-subtitle {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: clamp(1rem, 2vw, 1.18rem);
     font-weight: 400;
     color: rgba(255, 255, 255, 0.78);
@@ -181,15 +181,22 @@
 }
 
 .ls-val {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.65rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--surface);
     line-height: 1;
+}
+.ls-val .ls-star {
+    width: 0.8em;
+    height: 0.8em;
+    margin-left: 2px;
+    vertical-align: 0;
+    color: var(--star);
 }
 
 .ls-lbl {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.72rem;
     color: rgba(255, 255, 255, 0.6);
     margin-top: 5px;
@@ -217,21 +224,21 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: #1D9E75;
-    color: #fff;
+    background: var(--brand);
+    color: var(--surface);
     padding: 15px 32px;
     border-radius: 50px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 1rem;
     font-weight: 600;
     text-decoration: none;
     transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
-    box-shadow: 0 4px 20px rgba(29, 158, 117, 0.55);
+    box-shadow: 0 4px 20px rgba(22, 130, 96, 0.55);
 }
 .btn-explore:hover {
-    background: #168260;
+    background: var(--brand);
     transform: translateY(-2px);
-    box-shadow: 0 8px 28px rgba(29, 158, 117, 0.65);
+    box-shadow: 0 8px 28px rgba(22, 130, 96, 0.65);
 }
 
 .btn-ghost {
@@ -241,10 +248,10 @@
     background: rgba(255, 255, 255, 0.12);
     backdrop-filter: blur(8px);
     border: 1.5px solid rgba(255, 255, 255, 0.32);
-    color: #fff;
+    color: var(--surface);
     padding: 15px 32px;
     border-radius: 50px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 1rem;
     font-weight: 500;
     text-decoration: none;
@@ -265,7 +272,7 @@
     gap: 6px;
     padding-bottom: 32px;
     color: rgba(255, 255, 255, 0.45);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.72rem;
     letter-spacing: 0.8px;
     text-transform: uppercase;
@@ -278,34 +285,34 @@
 
 /* ── FEATURES SECTION ────────────────────────────────────── */
 .landing-features {
-    background: #f8fafc;
+    background: var(--canvas);
     padding: 88px 5% 96px;
     text-align: center;
 }
 
 .lf-eyebrow {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.8rem;
     font-weight: 600;
-    color: #1D9E75;
+    color: var(--brand);
     letter-spacing: 1.2px;
     text-transform: uppercase;
     margin-bottom: 12px;
 }
 
 .lf-heading {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: clamp(1.9rem, 3.5vw, 2.6rem);
     font-weight: 700;
-    color: #111827;
+    color: var(--ink);
     margin-bottom: 16px;
     line-height: 1.2;
 }
 
 .lf-subheading {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 1.02rem;
-    color: #6b7280;
+    color: var(--text-light);
     max-width: 520px;
     margin: 0 auto 56px;
     line-height: 1.7;
@@ -320,7 +327,7 @@
 }
 
 .lf-card {
-    background: #fff;
+    background: var(--surface);
     border: 1px solid rgba(0, 0, 0, 0.07);
     border-radius: 20px;
     padding: 36px 28px;
@@ -340,26 +347,26 @@
     width: 52px;
     height: 52px;
     border-radius: 14px;
-    background: rgba(29, 158, 117, 0.1);
+    background: rgba(22, 130, 96, 0.1);
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 20px;
-    color: #1D9E75;
+    color: var(--brand);
 }
 
 .lf-card h3 {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.12rem;
     font-weight: 600;
-    color: #111827;
+    color: var(--ink);
     margin-bottom: 10px;
 }
 
 .lf-card p {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.9rem;
-    color: #6b7280;
+    color: var(--text-light);
     line-height: 1.7;
     margin-bottom: 24px;
 }
@@ -367,9 +374,10 @@
 .lf-card-link {
     display: inline-flex;
     align-items: center;
+    min-height: 28px;
     gap: 5px;
-    color: #1D9E75;
-    font-family: 'Inter', sans-serif;
+    color: var(--brand);
+    font-family: var(--font-body);
     font-size: 0.88rem;
     font-weight: 600;
     text-decoration: none;
@@ -380,10 +388,10 @@
 
 /* ── BOTTOM CTA STRIP ────────────────────────────────────── */
 .landing-cta-strip {
-    background: linear-gradient(135deg, #1D9E75 0%, #0e7a56 100%);
+    background: linear-gradient(135deg, var(--brand) 0%, #0e7a56 100%);
     padding: 80px 5%;
     text-align: center;
-    color: #fff;
+    color: var(--surface);
     position: relative;
     overflow: hidden;
 }
@@ -414,15 +422,15 @@
 }
 
 .landing-cta-strip h2 {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: clamp(1.9rem, 3.5vw, 2.6rem);
     font-weight: 700;
-    color: #fff;
+    color: var(--surface);
     margin-bottom: 14px;
 }
 
 .landing-cta-strip p {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 1.05rem;
     color: rgba(255, 255, 255, 0.8);
     margin-bottom: 36px;
@@ -436,11 +444,11 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: #fff;
-    color: #1D9E75;
+    background: var(--surface);
+    color: var(--brand);
     padding: 15px 36px;
     border-radius: 50px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 1rem;
     font-weight: 700;
     text-decoration: none;

@@ -16,6 +16,8 @@ In strict adherence to the project rubric constraints, the frontend is built ent
 
 ## 2. Design System & Visual Guidelines
 
+> **Superseded (2026-12-14):** the current design system is [docs/DESIGN.md](../../DESIGN.md). The values below are the web-dev phase's originals, kept for history; the brand green for text and buttons and the category colours were darkened there to meet WCAG AA.
+
 The interface is designed to evoke a premium, engaging travel experience.
 
 ### Color Palette

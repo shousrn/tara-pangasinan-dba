@@ -1,0 +1,125 @@
+<?php
+/**
+ * Builds docs/DBA/FINAL-REPORT.md from docs/DBA/report/REPORT.template.md.
+ *
+ * The report is assembled, not copied by hand, so it always matches the
+ * generated data dictionary/ERD and the captured query output:
+ *   <!-- include: FILE -->      the whole of docs/DBA/FILE without its title and
+ *                               header note, every heading moved down one level
+ *   <!-- queries: Q01 Q02 … --> those query sections of 03-QUERY-PACK.md
+ *   <!-- excerpt: FILE | START | END -->  lines of FILE (repo-relative) from the
+ *                               first line containing START to the first line
+ *                               after it that ends with END, as a SQL block
+ *
+ * Run after gen-data-dictionary.php and run-queries.ps1:
+ *   C:\xampp\php\php.exe scripts\build-report.php
+ * Exits 1 if an included file or a query is missing.
+ */
+
+$dir = dirname(__DIR__) . '/docs/DBA';
+$templateFile = "$dir/report/REPORT.template.md";
+
+function read_lf(string $path): string {
+    if (!is_file($path)) {
+        fwrite(STDERR, "Missing file: $path\n");
+        exit(1);
+    }
+    return str_replace("\r\n", "\n", file_get_contents($path));
+}
+
+/** Moves every Markdown heading outside code fences down one level. */
+function demote(array $lines): array {
+    $inFence = false;
+    foreach ($lines as &$l) {
+        if (preg_match('/^(```|~~~)/', $l)) $inFence = !$inFence;
+        elseif (!$inFence && preg_match('/^#{1,5} /', $l)) $l = '#' . $l;
+    }
+    return $lines;
+}
+
+/** Rewrites relative links of a file in a subfolder so they work from docs/DBA. */
+function relink(string $text, string $sub): string {
+    if ($sub === '.' || $sub === '') return $text;
+    return preg_replace_callback('/\]\((?!https?:|#|\/|mailto:)([^)\s]+)\)/', function ($m) use ($sub) {
+        $parts = [];
+        foreach (explode('/', "$sub/{$m[1]}") as $p) {
+            if ($p === '..' && $parts && end($parts) !== '..') array_pop($parts);
+            elseif ($p !== '.') $parts[] = $p;
+        }
+        return '](' . implode('/', $parts) . ')';
+    }, $text);
+}
+
+function include_doc(string $dir, string $file): string {
+    $lines = explode("\n", rtrim(relink(read_lf("$dir/$file"), dirname($file)), "\n"));
+    // Drop the document title and the note right under it (blank lines and "> " lines).
+    if ($lines && preg_match('/^# /', $lines[0])) array_shift($lines);
+    while ($lines && (trim($lines[0]) === '' || str_starts_with($lines[0], '>'))) array_shift($lines);
+    return implode("\n", demote($lines));
+}
+
+/** Splits 03-QUERY-PACK.md into "Qnn" => section text. */
+function query_sections(string $dir): array {
+    $sections = [];
+    $id = null;
+    $inFence = false;
+    foreach (explode("\n", read_lf("$dir/03-QUERY-PACK.md")) as $l) {
+        if (preg_match('/^(```|~~~)/', $l)) $inFence = !$inFence;
+        if (!$inFence && preg_match('/^#{2,3} /', $l)) {
+            $id = preg_match('/^### (Q\d+) /', $l, $m) ? $m[1] : null;
+        }
+        if ($id !== null) $sections[$id][] = $l;
+    }
+    return array_map(fn($s) => rtrim(implode("\n", demote($s)), "\n"), $sections);
+}
+
+/** A statement copied from a source file, so the report never drifts from the SQL. */
+function excerpt(string $root, string $file, string $start, string $end): string {
+    $lines = explode("\n", read_lf("$root/$file"));
+    $from = null;
+    foreach ($lines as $i => $l) {
+        if ($from === null && str_contains($l, $start)) $from = $i;
+        if ($from !== null && str_ends_with(rtrim($l), $end)) {
+            return "From `$file`:\n\n```sql\n" . implode("\n", array_slice($lines, $from, $i - $from + 1)) . "\n```";
+        }
+    }
+    fwrite(STDERR, "Excerpt not found: $file | $start | $end\n");
+    exit(1);
+}
+
+$src = read_lf($templateFile);
+$crlf = strpos(file_get_contents($templateFile), "\r\n") !== false;
+// Drop the template's own leading note.
+$src = preg_replace('/\A<!--.*?-->\n+/s', '', $src);
+
+$queries = null;
+$out = [];
+foreach (explode("\n", $src) as $line) {
+    if (preg_match('/^<!-- include: (\S+) -->$/', $line, $m)) {
+        $out[] = include_doc($dir, $m[1]);
+    } elseif (preg_match('/^<!-- excerpt: (\S+) \| (.+?) \| (\S+) -->$/', $line, $m)) {
+        $out[] = excerpt(dirname($dir, 2), $m[1], $m[2], $m[3]);
+    } elseif (preg_match('/^<!-- queries: ([Q\d ]+) -->$/', $line, $m)) {
+        $queries ??= query_sections($dir);
+        $parts = [];
+        foreach (preg_split('/\s+/', trim($m[1])) as $q) {
+            if (!isset($queries[$q])) {
+                fwrite(STDERR, "Query $q not found in 03-QUERY-PACK.md\n");
+                exit(1);
+            }
+            $parts[] = $queries[$q];
+        }
+        $out[] = implode("\n\n", $parts);
+    } elseif (preg_match('/^<!-- (include|queries|excerpt):/', $line)) {
+        fwrite(STDERR, "Malformed directive: $line\n");
+        exit(1);
+    } else {
+        $out[] = $line;
+    }
+}
+
+$report = "<!-- Generated by scripts/build-report.php from docs/DBA/report/REPORT.template.md. Do not edit by hand. -->\n"
+        . rtrim(implode("\n", $out), "\n") . "\n";
+if ($crlf) $report = str_replace("\n", "\r\n", $report);
+file_put_contents("$dir/FINAL-REPORT.md", $report);
+printf("Wrote docs/DBA/FINAL-REPORT.md (%d lines)\n", substr_count($report, "\n"));

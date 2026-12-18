@@ -7,11 +7,6 @@
     <meta property="og:title" content="Register | Tara Pangasinan">
     <meta property="og:description" content="Create a new Tara Pangasinan account to start booking tours and saving your favorite spots.">
     <meta property="og:type" content="website">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/global/variables.css">
-    <link rel="stylesheet" href="css/global/base.css">
     <link rel="stylesheet" href="css/pages/register/main.css">
     <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
     <title>Create Account | Tara Pangasinan</title>
@@ -56,7 +51,7 @@
                 <div class="form-group">
                     <label for="password">Password</label>
                     <div class="password-wrapper">
-                        <input type="password" id="password" class="form-control" placeholder="Create a password (min. 6 chars)" required>
+                        <input type="password" id="password" class="form-control" placeholder="Create a password (min. 8 chars)" minlength="8" required>
                         <button type="button" class="password-toggle" tabindex="-1" onclick="togglePassword('password', this)" aria-label="Show password">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -81,11 +76,11 @@
 
                 <div class="auth-options">
                     <label>
-                        <input type="checkbox" style="accent-color: var(--brand-green);" required> I agree to the <a href="#" style="margin-left: 4px;">Terms &amp; Conditions</a>
+                        <input type="checkbox" required> I agree to the Terms &amp; Conditions
                     </label>
                 </div>
 
-                <div id="registerError" style="display:none;color:#dc2626;font-size:14px;margin-bottom:12px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;"></div>
+                <div id="registerError" class="form-error" role="alert" style="display:none;"></div>
 
                 <button type="submit" class="btn-auth" id="registerSubmit">Create Account</button>
             </form>
@@ -135,17 +130,7 @@ document.getElementById('registerForm').addEventListener('submit', function (e) 
     Api.post('auth/register.php', { name: name, email: email, password: password })
         .then(function (data) {
             localStorage.setItem('tara_session', '1');
-            localStorage.setItem('tara_user', JSON.stringify(data.user));
-
-            // Merge any guest-saved spots into the server
-            var guestSaves = JSON.parse(localStorage.getItem('tara_saved') || '[]');
-            var merges = guestSaves.map(function (id) {
-                return Api.post('saved/toggle.php', { spot_id: id, force: 'save' })
-                           .catch(function () { /* ignore per-item errors */ });
-            });
-            Promise.all(merges).then(function () {
-                window.location.href = 'home.html';
-            });
+            window.location.href = 'home.html';
         })
         .catch(function (err) {
             errEl.textContent = err.message;

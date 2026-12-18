@@ -8,3 +8,6 @@ backups/*
 # OS / editor cruft
 .DS_Store
 Thumbs.db
+
+# Word/PDF export of docs/DBA/FINAL-REPORT.md (generated locally; the instructor name is filled in by hand)
+docs/DBA/submission/

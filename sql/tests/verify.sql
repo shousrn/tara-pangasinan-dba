@@ -1,11 +1,16 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Tara Pangasinan — Seed Verification
--- Run after 00_database.sql through 05_seed_demo.sql. Each check prints
--- PASS or FAIL; none of them mutate data. Figures compared against
+-- Run after a full build (00 → 08; scripts/build-db.ps1 does this). Each check
+-- prints PASS or FAIL; none of them mutate data. Behaviour tests that need to
+-- write (triggers, procedures) live in tests/behavior.sql. Figures compared against
 -- docs/DBA/data/README.md (never typed by hand beyond that one source).
 -- ─────────────────────────────────────────────────────────────────────────────
 
-USE tara_pangasinan;
+-- No USE statement: the caller picks the database (build-db.ps1 passes tara_pangasinan,
+-- restore-db.ps1 the restored copy), so the same checks verify a restore. By hand:
+--   mysql.exe … tara_pangasinan -e "source C:/…/sql/tests/verify.sql"
+-- Without a database every statement fails with error 1046 and no PASS row is printed;
+-- the scripts count zero PASS rows as a failed run.
 
 -- ── Row counts per table ──────────────────────────────────────────────────────
 SELECT 'provinces row count'              AS check_name, IF(COUNT(*) = 1,  'PASS', 'FAIL') AS result FROM provinces
@@ -102,4 +107,54 @@ SELECT 'No mojibake in delicacies/festivals text' AS check_name,
 
 SELECT 'Bookings: cancelled_at matches status' AS check_name,
        IF((SELECT COUNT(*) FROM bookings WHERE (status = 'cancelled') != (cancelled_at IS NOT NULL)) = 0,
+          'PASS', 'FAIL') AS result;
+
+-- Same rule as api/bookings/create.php: (unit_price + add-ons per guest) × paying guests − discount.
+SELECT 'Bookings: total = (price + add-ons) x guests - discount' AS check_name,
+       IF(COUNT(*) = 0, 'PASS', 'FAIL') AS result
+FROM (SELECT b.booking_id
+      FROM bookings b
+      LEFT JOIN booking_addons ba ON ba.booking_id = b.booking_id
+      GROUP BY b.booking_id, b.unit_price, b.adults, b.children, b.discount, b.total
+      HAVING (b.unit_price + COALESCE(SUM(ba.price_charged), 0)) * (b.adults + b.children)
+             - b.discount <> b.total) bad;
+
+-- ── Views, routines, triggers (06–08) ────────────────────────────────────────
+SELECT 'Views: 8 exist' AS check_name,
+       IF(COUNT(*) = 8, 'PASS', 'FAIL') AS result
+FROM information_schema.views WHERE table_schema = DATABASE();
+
+SELECT 'Routines: 1 function + 3 procedures exist' AS check_name,
+       IF(SUM(routine_type = 'FUNCTION') = 1 AND SUM(routine_type = 'PROCEDURE') = 3, 'PASS', 'FAIL') AS result
+FROM information_schema.routines WHERE routine_schema = DATABASE();
+
+SELECT 'Triggers: 12 exist' AS check_name,
+       IF(COUNT(*) = 12, 'PASS', 'FAIL') AS result
+FROM information_schema.triggers WHERE trigger_schema = DATABASE();
+
+SELECT 'View row counts (14/48/6/24/5/15/40 + activities > 0)' AS check_name,
+       IF((SELECT COUNT(*) FROM v_spot_cards) = 14
+          AND (SELECT COUNT(*) FROM v_municipality_directory) = 48
+          AND (SELECT COUNT(*) FROM v_district_summary) = 6
+          AND (SELECT COUNT(*) FROM v_tour_cards) = 24
+          AND (SELECT COUNT(*) FROM v_festival_calendar) = 5
+          AND (SELECT COUNT(*) FROM v_booking_details) = 15
+          AND (SELECT COUNT(*) FROM v_public_reviews) = 40
+          AND (SELECT COUNT(*) FROM v_municipality_activities) > 0,
+          'PASS', 'FAIL') AS result;
+
+SELECT 'v_spot_cards ratings equal AVG/COUNT of reviews' AS check_name,
+       IF(COUNT(*) = 0, 'PASS', 'FAIL') AS result
+FROM v_spot_cards c
+LEFT JOIN (SELECT spot_id, ROUND(AVG(rating), 2) AS a, COUNT(*) AS n FROM reviews GROUP BY spot_id) r
+       ON r.spot_id = c.spot_id
+WHERE NOT (c.avg_rating <=> r.a) OR c.review_count <> COALESCE(r.n, 0);
+
+SELECT 'v_district_summary population = province 2024 total' AS check_name,
+       IF(SUM(total_population) = 3188540 AND SUM(municipality_count) = 48, 'PASS', 'FAIL') AS result
+FROM v_district_summary;
+
+SELECT 'fn_distance_km: zero for same point, symmetric' AS check_name,
+       IF(fn_distance_km(16.0, 120.0, 16.0, 120.0) = 0
+          AND fn_distance_km(16.0, 120.0, 16.5, 120.3) = fn_distance_km(16.5, 120.3, 16.0, 120.0),
           'PASS', 'FAIL') AS result;

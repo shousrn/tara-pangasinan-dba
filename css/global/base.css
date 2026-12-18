@@ -1,3 +1,5 @@
+@import "components.css";
+
 * {
     margin: 0;
     padding: 0;
@@ -10,11 +12,13 @@ html {
 }
 
 body {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-body);
     color: var(--text);
-    background-color: var(--light);
+    background-color: var(--canvas);
     line-height: 1.6;
     font-size: 1.05rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
     width: 100%;
 }
@@ -30,8 +34,10 @@ h3,
 h4,
 h5,
 h6 {
-    color: var(--dark);
+    font-family: var(--font-display);
+    color: var(--ink);
     font-weight: 600;
+    text-wrap: balance;
 }
 
 a {
@@ -58,66 +64,6 @@ a {
     margin-bottom: 10px;
 }
 
-/* Global Buttons */
-.btn-primary {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    background: var(--brand-green);
-    color: var(--white);
-    border-radius: 99px;
-    padding: 12px 24px;
-    font-family: 'Inter', sans-serif;
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 24px;
-    text-decoration: none;
-    transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
-    border: none;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(29, 158, 117, 0.35);
-}
-
-.btn-primary:hover {
-    background: var(--brand-green-hover);
-    box-shadow: 0 4px 14px rgba(29, 158, 117, 0.45);
-    transform: translateY(-1px);
-}
-
-.btn-outline {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    border: 1.5px solid rgba(44,44,42,0.30);
-    color: var(--dark-footer);
-    border-radius: 99px;
-    padding: 12px 32px;
-    font-family: 'Inter', sans-serif;
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 24px;
-    text-decoration: none;
-    transition: background 0.25s, border-color 0.25s, transform 0.2s;
-    background: transparent;
-    cursor: pointer;
-}
-
-.btn-outline:hover {
-    background: rgba(44,44,42,0.06);
-    border-color: rgba(44,44,42,0.45);
-    transform: translateY(-1px);
-}
-
-/* Accessibility: Focus States */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-    outline: 2px solid var(--brand-green);
-    outline-offset: 3px;
-}
-
 /* ── SCROLL-TO-TOP BUTTON ────────────────────────────────── */
 .scroll-top-btn {
     position: fixed;
@@ -126,17 +72,17 @@ textarea:focus-visible {
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: var(--brand-green, #1D9E75);
-    color: #fff;
+    background: var(--brand);
+    color: var(--surface);
     border: none;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 16px rgba(29, 158, 117, 0.45);
+    box-shadow: var(--shadow-md);
     opacity: 0;
     transform: translateY(16px);
-    transition: opacity 0.3s, transform 0.3s, background 0.2s;
+    transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out), background-color var(--dur-fast);
     pointer-events: none;
     z-index: 900;
 }
@@ -146,8 +92,8 @@ textarea:focus-visible {
     pointer-events: auto;
 }
 .scroll-top-btn:hover {
-    background: #168260;
-    box-shadow: 0 6px 20px rgba(29, 158, 117, 0.55);
+    background: var(--brand-strong);
+    box-shadow: var(--shadow-lg);
     transform: translateY(-2px);
 }
 
@@ -156,8 +102,8 @@ textarea:focus-visible {
     position: absolute;
     top: 10px;
     right: 10px;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.92);
     border: none;
@@ -165,45 +111,17 @@ textarea:focus-visible {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #9ca3af;
-    transition: background 0.2s, color 0.2s, transform 0.15s;
+    color: var(--text-light);
+    transition: background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast) var(--ease-out);
     z-index: 5;
     flex-shrink: 0;
 }
 .card-heart-btn:hover {
-    background: #fff;
-    color: #e63946;
+    background: var(--surface);
+    color: var(--heart);
     transform: scale(1.12);
 }
 .card-heart-btn.saved {
-    background: #fff;
-    color: #e63946;
+    background: var(--surface);
+    color: var(--heart);
 }
-
-/* ── TOAST NOTIFICATIONS ─────────────────────────────────── */
-.tara-toast {
-    position: fixed;
-    bottom: 88px;
-    left: 50%;
-    transform: translateX(-50%) translateY(12px);
-    background: #1e293b;
-    color: #fff;
-    padding: 11px 24px;
-    border-radius: 50px;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.88rem;
-    font-weight: 500;
-    z-index: 9999;
-    opacity: 0;
-    transition: opacity 0.25s, transform 0.25s;
-    white-space: nowrap;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-    pointer-events: none;
-}
-.tara-toast.visible {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-}
-.tara-toast.tara-toast-success { background: #1D9E75; }
-.tara-toast.tara-toast-info    { background: #374151; }
-.tara-toast.tara-toast-error   { background: #dc2626; }

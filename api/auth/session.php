@@ -28,9 +28,9 @@ if (!$uid) {
 
 // Fetch fresh user data from DB (the session only stores the ID)
 $stmt = $pdo->prepare('
-    SELECT id, email, first_name, last_name, phone, city, bio, avatar_url
+    SELECT user_id AS id, email, first_name, last_name, phone, city, bio, avatar_url
     FROM users
-    WHERE id = ?
+    WHERE user_id = ? AND is_active = 1
     LIMIT 1
 ');
 $stmt->execute([$uid]);

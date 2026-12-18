@@ -1,40 +1,10 @@
 @import "../../global/variables.css";
 @import "../../global/base.css";
+@import "../../global/animations.css";
 @import "../../global/navbar.css";
 @import "../../global/footer.css";
 
 /* ── HERO ───────────────────────────────────────────────── */
-.profile-hero {
-    position: relative;
-    width: 100%;
-    height: 30vh;
-    min-height: 220px;
-    background: linear-gradient(160deg, var(--brand-green) 0%, var(--brand-green-hover) 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--white);
-    margin-top: 68px;
-}
-
-.profile-hero-content {
-    text-align: center;
-    z-index: 2;
-}
-
-.profile-hero-content h1 {
-    font-family: 'Outfit', sans-serif;
-    font-size: 3rem;
-    font-weight: 600;
-    color: var(--white);
-    margin-bottom: 8px;
-}
-
-.profile-hero-content p {
-    font-family: 'Inter', sans-serif;
-    font-size: 16px;
-    color: rgba(255, 255, 255, 0.85);
-}
 
 /* ── STATS BAR ──────────────────────────────────────────── */
 .profile-stats-bar {
@@ -62,7 +32,7 @@
 }
 
 .profile-stat-value {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.75rem;
     font-weight: 700;
     color: var(--brand-green);
@@ -70,7 +40,7 @@
 }
 
 .profile-stat-label {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.78rem;
     font-weight: 500;
     color: var(--text-light);
@@ -112,7 +82,7 @@
     font-size: 1.5rem;
     color: var(--dark);
     margin-bottom: 24px;
-    border-bottom: 2px solid #e5e7eb;
+    border-bottom: 2px solid var(--border);
     padding-bottom: 12px;
     position: relative;
 }
@@ -170,7 +140,7 @@
 }
 
 .booking-detail {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.88rem;
     color: var(--text-light);
     display: flex;
@@ -197,9 +167,10 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    min-height: 36px;
     padding: 6px 14px;
     border-radius: 50px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.82rem;
     font-weight: 500;
     border: 1.5px solid rgba(44, 44, 42, 0.22);
@@ -221,20 +192,20 @@
 }
 
 .btn-action-green:hover {
-    background: rgba(29, 158, 117, 0.08);
+    background: rgba(22, 130, 96, 0.08);
     border-color: var(--brand-green);
     color: var(--brand-green);
 }
 
 .btn-action-danger {
-    border-color: #ef4444;
-    color: #ef4444;
+    border-color: var(--danger);
+    color: var(--danger);
 }
 
 .btn-action-danger:hover {
-    background: #fef2f2;
-    border-color: #ef4444;
-    color: #ef4444;
+    background: var(--danger-tint);
+    border-color: var(--danger);
+    color: var(--danger);
 }
 
 /* ── STATUS BADGES ──────────────────────────────────────── */
@@ -243,25 +214,25 @@
     align-items: center;
     padding: 4px 12px;
     border-radius: 50px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.78rem;
     font-weight: 600;
     letter-spacing: 0.2px;
 }
 
 .status-upcoming {
-    background: #e0f2fe;
-    color: #0284c7;
+    background: var(--info-tint);
+    color: var(--info);
 }
 
 .status-completed {
-    background: #dcfce7;
-    color: #16a34a;
+    background: var(--success-tint);
+    color: var(--success);
 }
 
 .status-cancelled {
-    background: #fef2f2;
-    color: #dc2626;
+    background: var(--danger-tint);
+    color: var(--danger);
 }
 
 /* ── PROFILE SETTINGS FORM ──────────────────────────────── */
@@ -284,7 +255,7 @@
 }
 
 .form-group label {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--dark);
@@ -294,19 +265,19 @@
 .form-control {
     width: 100%;
     padding: 11px 16px;
-    border: 1.5px solid #d1d5db;
+    border: 1.5px solid var(--border-strong);
     border-radius: 10px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.95rem;
     color: var(--dark);
-    background: #fafafa;
+    background: var(--canvas);
     transition: border-color 0.2s, box-shadow 0.2s;
     outline: none;
 }
 
 .form-control:focus {
     border-color: var(--brand-green);
-    box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.12);
+    box-shadow: 0 0 0 3px rgba(22, 130, 96, 0.12);
     background: var(--white);
 }
 
@@ -322,7 +293,7 @@
     gap: 12px;
     margin: 8px 0 20px;
     color: var(--text-light);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.82rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -334,7 +305,7 @@
     content: '';
     flex: 1;
     height: 1px;
-    background: #e5e7eb;
+    background: var(--border);
 }
 
 .form-actions {
@@ -353,17 +324,17 @@
     border: none;
     border-radius: 10px;
     padding: 12px 28px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
-    box-shadow: 0 3px 10px rgba(29, 158, 117, 0.35);
+    box-shadow: 0 3px 10px rgba(22, 130, 96, 0.35);
 }
 
 .btn-save-profile:hover {
     background: var(--brand-green-hover);
-    box-shadow: 0 5px 16px rgba(29, 158, 117, 0.45);
+    box-shadow: 0 5px 16px rgba(22, 130, 96, 0.45);
     transform: translateY(-1px);
 }
 
@@ -372,7 +343,7 @@
     border: 1.5px solid rgba(44, 44, 42, 0.22);
     border-radius: 10px;
     padding: 12px 20px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.95rem;
     font-weight: 500;
     color: var(--text);
@@ -391,10 +362,10 @@
     gap: 8px;
     margin-top: 16px;
     padding: 12px 16px;
-    background: #dcfce7;
-    color: #16a34a;
+    background: var(--success-tint);
+    color: var(--success);
     border-radius: 10px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.9rem;
     font-weight: 500;
 }
@@ -418,7 +389,7 @@
     background-size: cover;
     background-position: center;
     border: 3px solid var(--white);
-    box-shadow: 0 0 0 3px var(--brand-green), 0 4px 12px rgba(29, 158, 117, 0.25);
+    box-shadow: 0 0 0 3px var(--brand-green), 0 4px 12px rgba(22, 130, 96, 0.25);
 }
 
 .sidebar-card h3 {
@@ -446,7 +417,7 @@
     font-size: 0.78rem;
     color: rgba(44, 44, 42, 0.40);
     margin-bottom: 20px !important;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
 }
 
 .sidebar-links {
@@ -465,7 +436,7 @@
     border-radius: 8px;
     color: var(--text);
     text-decoration: none;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.9rem;
     font-weight: 500;
     transition: background 0.2s;
@@ -476,7 +447,7 @@
 }
 
 .sidebar-link.active {
-    background: rgba(29, 158, 117, 0.10);
+    background: rgba(22, 130, 96, 0.10);
     color: var(--brand-green);
     font-weight: 600;
 }
@@ -490,9 +461,9 @@
     padding: 11px;
     text-align: center;
     border-radius: 8px;
-    border: 1.5px solid #ef4444;
-    color: #ef4444;
-    font-family: 'Inter', sans-serif;
+    border: 1.5px solid var(--danger);
+    color: var(--danger);
+    font-family: var(--font-body);
     font-size: 0.9rem;
     font-weight: 600;
     background: transparent;
@@ -501,31 +472,22 @@
 }
 
 .btn-logout:hover {
-    background: #fef2f2;
+    background: var(--danger-tint);
 }
 
-/* ── EMPTY STATE ────────────────────────────────────────── */
-.booking-empty {
-    text-align: center;
-    padding: 60px 20px;
-}
-
-.booking-empty h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.4rem;
-    color: var(--dark);
-    margin-bottom: 8px;
-}
-
-.booking-empty p {
-    font-family: 'Inter', sans-serif;
-    font-size: 14px;
+/* Booking card details */
+.booking-ref {
+    margin-left: 8px;
+    font-size: 0.8rem;
+    font-weight: 400;
     color: var(--text-light);
-    margin-bottom: 24px;
-    line-height: 1.6;
-    max-width: 360px;
-    margin-left: auto;
-    margin-right: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.booking-addons {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--text-light);
 }
 
 /* ── LOGOUT MODAL ───────────────────────────────────────── */
@@ -567,16 +529,16 @@
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    background: #fef2f2;
+    background: var(--danger-tint);
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 20px;
-    color: #ef4444;
+    color: var(--danger);
 }
 
 .logout-modal-box h3 {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.35rem;
     font-weight: 700;
     color: var(--dark);
@@ -584,7 +546,7 @@
 }
 
 .logout-modal-box p {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.92rem;
     color: var(--text-light);
     line-height: 1.6;
@@ -600,9 +562,9 @@
     flex: 1;
     padding: 12px;
     border-radius: 10px;
-    border: 1.5px solid rgba(44,44,42,0.18);
+    border: 1.5px solid rgba(44, 44, 42,0.18);
     background: transparent;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.95rem;
     font-weight: 500;
     color: var(--dark);
@@ -610,8 +572,8 @@
     transition: background 0.2s, border-color 0.2s;
 }
 .btn-modal-cancel:hover {
-    background: rgba(44,44,42,0.05);
-    border-color: rgba(44,44,42,0.3);
+    background: rgba(44, 44, 42,0.05);
+    border-color: rgba(44, 44, 42,0.3);
 }
 
 .btn-modal-logout {
@@ -619,21 +581,21 @@
     padding: 12px;
     border-radius: 10px;
     border: none;
-    background: #ef4444;
-    color: #fff;
-    font-family: 'Inter', sans-serif;
+    background: var(--danger);
+    color: var(--surface);
+    font-family: var(--font-body);
     font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s, transform 0.15s;
 }
 .btn-modal-logout:hover {
-    background: #dc2626;
+    background: var(--danger);
     transform: translateY(-1px);
 }
 
 /* ── RESPONSIVE ─────────────────────────────────────────── */
-@media (max-width: 992px) {
+@media (max-width: 1024px) {
     .main-layout {
         grid-template-columns: 1fr;
     }
@@ -646,9 +608,6 @@
 }
 
 @media (max-width: 768px) {
-    .profile-hero-content h1 {
-        font-size: 2rem;
-    }
     .profile-stats-inner {
         flex-wrap: wrap;
     }
@@ -671,4 +630,29 @@
         flex-direction: column;
         align-items: flex-start;
     }
+}
+
+/* Avatar initials and the Edit Booking dialog (moved from inline styles) */
+.sidebar-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--brand);
+    color: var(--surface);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.modal-form {
+    max-width: 400px;
+    text-align: left;
+}
+
+.modal-form h3 {
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.modal-form-actions {
+    margin-top: 1.5rem;
 }

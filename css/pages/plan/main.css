@@ -1,62 +1,16 @@
+@import "../../global/variables.css";
+@import "../../global/base.css";
+@import "../../global/animations.css";
+@import "../../global/navbar.css";
+@import "../../global/footer.css";
+
 /* css/pages/plan/main.css */
 
 /* ── HERO ───────────────────────────────────────────────── */
-.plan-hero {
-    background: linear-gradient(160deg, var(--brand-green) 0%, var(--brand-green-hover) 100%);
-    padding: 120px 32px 80px;
-    text-align: center;
-    color: var(--white);
-    position: relative;
-    overflow: hidden;
-    margin-top: 68px;
-}
-
-.plan-hero-content {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    color: var(--white);
-}
-
-.plan-hero-label {
-    font-family: 'Outfit', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.75);
-    margin-bottom: 12px;
-}
-
-.plan-hero-content h1 {
-    font-family: 'Outfit', sans-serif;
-    font-size: 3.5rem;
-    font-weight: 600;
-    color: var(--white);
-    margin-bottom: 14px;
-    line-height: 1.1;
-}
-
-.plan-hero-content p {
-    font-family: 'Inter', sans-serif;
-    font-size: 17px;
-    color: rgba(255,255,255,0.85);
-    max-width: 480px;
-    margin: 0 auto;
-    line-height: 1.5;
-}
-
-.plan-hero-wave {
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    width: 100%;
-    display: block;
-}
 
 /* ── WIZARD WRAPPER ─────────────────────────────────────── */
 .wizard-wrapper {
-    background: #f8fafc;
+    background: var(--canvas);
     padding: 48px 0 80px;
     min-height: 60vh;
 }
@@ -99,7 +53,7 @@
     left: calc(50% + 20px);
     right: calc(-50% + 20px);
     height: 2px;
-    background: #d1d5db;
+    background: var(--border-strong);
     transition: background 0.4s;
 }
 
@@ -111,15 +65,15 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    border: 2px solid #d1d5db;
+    border: 2px solid var(--border-strong);
     background: var(--white);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     font-weight: 600;
-    color: #9ca3af;
+    color: var(--text-light);
     transition: all 0.3s;
     z-index: 1;
 }
@@ -128,7 +82,7 @@
     border-color: var(--brand-green);
     background: var(--brand-green);
     color: var(--white);
-    box-shadow: 0 0 0 4px rgba(29, 158, 117, 0.18);
+    box-shadow: 0 0 0 4px rgba(22, 130, 96, 0.18);
 }
 
 .progress-step.completed .progress-dot {
@@ -138,10 +92,10 @@
 }
 
 .progress-label {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 12px;
     font-weight: 500;
-    color: #9ca3af;
+    color: var(--text-light);
     text-align: center;
     white-space: nowrap;
 }
@@ -171,7 +125,7 @@
 }
 
 .step-panel-header h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-accent);
     font-size: 1.9rem;
     font-weight: 600;
     color: var(--dark);
@@ -179,7 +133,7 @@
 }
 
 .step-panel-header p {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     color: var(--text-light);
 }
@@ -192,7 +146,7 @@
 }
 
 .tour-card {
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--border);
     border-radius: 14px;
     overflow: hidden;
     cursor: pointer;
@@ -204,12 +158,12 @@
 .tour-card:hover {
     border-color: var(--brand-green);
     transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(29,158,117,0.14);
+    box-shadow: 0 8px 24px rgba(22, 130, 96,0.14);
 }
 
 .tour-card.selected {
     border-color: var(--brand-green);
-    box-shadow: 0 0 0 3px rgba(29,158,117,0.18);
+    box-shadow: 0 0 0 3px rgba(22, 130, 96,0.18);
 }
 
 .tour-card-check {
@@ -232,7 +186,7 @@
 
 .tour-card-img {
     height: 150px;
-    background: #b4b2a9 center/cover no-repeat;
+    background: var(--placeholder) center/cover no-repeat;
     position: relative;
 }
 
@@ -242,7 +196,7 @@
     left: 10px;
     padding: 3px 10px;
     border-radius: 99px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 11px;
     font-weight: 600;
     color: var(--white);
@@ -253,7 +207,7 @@
 }
 
 .tour-card-name {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 15px;
     font-weight: 600;
     color: var(--dark);
@@ -261,7 +215,7 @@
 }
 
 .tour-card-loc {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 12px;
     color: var(--text-light);
     display: flex;
@@ -277,7 +231,7 @@
 }
 
 .tour-card-price {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 16px;
     font-weight: 700;
     color: var(--brand-green);
@@ -290,13 +244,17 @@
 }
 
 .tour-card-rating {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 12px;
     font-weight: 500;
     color: var(--text);
     display: flex;
     align-items: center;
     gap: 3px;
+}
+.tour-card-rating .ui-icon {
+    color: var(--star);
+    font-size: 14px;
 }
 
 /* ── DATE & TIME (STEP 2) ───────────────────────────────── */
@@ -306,7 +264,7 @@
 
 .form-group label {
     display: block;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     font-weight: 600;
     color: var(--dark);
@@ -318,12 +276,12 @@
 .form-control {
     width: 100%;
     padding: 13px 18px;
-    border: 1.5px solid #d1d5db;
+    border: 1.5px solid var(--border-strong);
     border-radius: 12px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 15px;
     color: var(--dark);
-    background: #fafafa;
+    background: var(--canvas);
     transition: border-color 0.2s, box-shadow 0.2s;
     outline: none;
     box-sizing: border-box;
@@ -331,7 +289,7 @@
 
 .form-control:focus {
     border-color: var(--brand-green);
-    box-shadow: 0 0 0 4px rgba(29,158,117,0.12);
+    box-shadow: 0 0 0 4px rgba(22, 130, 96,0.12);
     background: var(--white);
 }
 
@@ -346,7 +304,7 @@
     align-items: center;
     gap: 14px;
     padding: 14px 18px;
-    border: 1.5px solid #e5e7eb;
+    border: 1.5px solid var(--border);
     border-radius: 12px;
     cursor: pointer;
     transition: border-color 0.2s, background 0.2s;
@@ -354,24 +312,24 @@
 
 .time-slot:hover {
     border-color: var(--brand-green);
-    background: rgba(29,158,117,0.04);
+    background: rgba(22, 130, 96,0.04);
 }
 
 .time-slot.selected {
     border-color: var(--brand-green);
-    background: rgba(29,158,117,0.07);
+    background: rgba(22, 130, 96,0.07);
 }
 
 .time-slot-icon {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: rgba(29,158,117,0.10);
-    color: var(--brand-green);
+    background: rgba(22, 130, 96,0.10);
+    color: var(--brand);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 22px;
     flex-shrink: 0;
 }
 
@@ -380,14 +338,14 @@
 }
 
 .time-slot-time {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 15px;
     font-weight: 600;
     color: var(--dark);
 }
 
 .time-slot-label {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 12px;
     color: var(--text-light);
     margin-top: 2px;
@@ -397,7 +355,7 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    border: 2px solid #d1d5db;
+    border: 2px solid var(--border-strong);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -419,7 +377,7 @@
 
 .section-divider {
     height: 1px;
-    background: #e5e7eb;
+    background: var(--border);
     margin: 24px 0;
 }
 
@@ -435,8 +393,8 @@
     border-bottom: 1px solid #f0f0f0;
 }
 
-.guest-info h4 {
-    font-family: 'Inter', sans-serif;
+.guest-info h3 {
+    font-family: var(--font-body);
     font-size: 15px;
     font-weight: 600;
     color: var(--dark);
@@ -444,7 +402,7 @@
 }
 
 .guest-info p {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 12px;
     color: var(--text-light);
 }
@@ -459,7 +417,7 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    border: 1.5px solid #d1d5db;
+    border: 1.5px solid var(--border-strong);
     background: var(--white);
     display: inline-flex;
     align-items: center;
@@ -475,7 +433,7 @@
 .btn-counter:hover:not(:disabled) {
     border-color: var(--brand-green);
     color: var(--brand-green);
-    background: rgba(29,158,117,0.06);
+    background: rgba(22, 130, 96,0.06);
 }
 
 .btn-counter:disabled {
@@ -484,7 +442,7 @@
 }
 
 .guest-count {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 16px;
     font-weight: 600;
     min-width: 22px;
@@ -501,7 +459,7 @@
 }
 
 .addon-card {
-    border: 1.5px solid #e5e7eb;
+    border: 1.5px solid var(--border);
     border-radius: 12px;
     padding: 16px;
     cursor: pointer;
@@ -513,19 +471,19 @@
 
 .addon-card:hover {
     border-color: var(--brand-green);
-    background: rgba(29,158,117,0.03);
+    background: rgba(22, 130, 96,0.03);
 }
 
 .addon-card.selected {
     border-color: var(--brand-green);
-    background: rgba(29,158,117,0.06);
+    background: rgba(22, 130, 96,0.06);
 }
 
 .addon-checkbox {
     width: 18px;
     height: 18px;
     border-radius: 4px;
-    border: 2px solid #d1d5db;
+    border: 2px solid var(--border-strong);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -544,7 +502,7 @@
 }
 
 .addon-name {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     font-weight: 600;
     color: var(--dark);
@@ -552,7 +510,7 @@
 }
 
 .addon-desc {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 12px;
     color: var(--text-light);
     margin-bottom: 6px;
@@ -560,7 +518,7 @@
 }
 
 .addon-price {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     font-weight: 700;
     color: var(--brand-green);
@@ -584,7 +542,7 @@ textarea.form-control {
 }
 
 .review-section-title {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
@@ -597,9 +555,9 @@ textarea.form-control {
     display: flex;
     gap: 16px;
     padding: 16px;
-    background: #f8fafc;
+    background: var(--canvas);
     border-radius: 12px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--border);
     margin-bottom: 16px;
 }
 
@@ -609,11 +567,11 @@ textarea.form-control {
     border-radius: 8px;
     object-fit: cover;
     flex-shrink: 0;
-    background: #b4b2a9 center/cover no-repeat;
+    background: var(--placeholder) center/cover no-repeat;
 }
 
-.review-tour-info h4 {
-    font-family: 'Inter', sans-serif;
+.review-tour-info h3 {
+    font-family: var(--font-body);
     font-size: 15px;
     font-weight: 600;
     color: var(--dark);
@@ -624,7 +582,7 @@ textarea.form-control {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     color: var(--text-light);
     margin-bottom: 3px;
@@ -637,14 +595,14 @@ textarea.form-control {
 }
 
 .review-detail-item {
-    background: #f8fafc;
+    background: var(--canvas);
     border-radius: 10px;
     padding: 12px 14px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--border);
 }
 
 .review-detail-label {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
@@ -654,7 +612,7 @@ textarea.form-control {
 }
 
 .review-detail-value {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     font-weight: 600;
     color: var(--dark);
@@ -668,8 +626,8 @@ textarea.form-control {
     margin-bottom: 20px;
 }
 
-.policy-box h4 {
-    font-family: 'Inter', sans-serif;
+.policy-box h3 {
+    font-family: var(--font-body);
     font-size: 13px;
     font-weight: 700;
     color: #c2410c;
@@ -680,7 +638,7 @@ textarea.form-control {
 }
 
 .policy-box p {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     color: #92400e;
     line-height: 1.6;
@@ -691,7 +649,7 @@ textarea.form-control {
     align-items: flex-start;
     gap: 12px;
     padding: 16px;
-    border: 1.5px solid #e5e7eb;
+    border: 1.5px solid var(--border);
     border-radius: 12px;
     cursor: pointer;
     transition: border-color 0.2s;
@@ -699,7 +657,7 @@ textarea.form-control {
 
 .terms-check:has(input:checked) {
     border-color: var(--brand-green);
-    background: rgba(29,158,117,0.04);
+    background: rgba(22, 130, 96,0.04);
 }
 
 .terms-check input {
@@ -712,7 +670,7 @@ textarea.form-control {
 }
 
 .terms-check label {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     color: var(--text);
     line-height: 1.5;
@@ -731,7 +689,7 @@ textarea.form-control {
     align-items: center;
     margin-top: 36px;
     padding-top: 24px;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--border);
 }
 
 .btn-prev {
@@ -739,10 +697,10 @@ textarea.form-control {
     align-items: center;
     gap: 8px;
     padding: 12px 24px;
-    border: 1.5px solid #d1d5db;
+    border: 1.5px solid var(--border-strong);
     border-radius: 10px;
     background: transparent;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     font-weight: 600;
     color: var(--text);
@@ -764,19 +722,19 @@ textarea.form-control {
     border: none;
     border-radius: 10px;
     background: var(--brand-green);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     font-weight: 600;
     color: var(--white);
     cursor: pointer;
     transition: all 0.2s;
-    box-shadow: 0 3px 10px rgba(29,158,117,0.35);
+    box-shadow: 0 3px 10px rgba(22, 130, 96,0.35);
 }
 
 .btn-next:hover {
     background: var(--brand-green-hover);
     transform: translateY(-1px);
-    box-shadow: 0 5px 16px rgba(29,158,117,0.45);
+    box-shadow: 0 5px 16px rgba(22, 130, 96,0.45);
 }
 
 .btn-confirm {
@@ -787,19 +745,19 @@ textarea.form-control {
     border: none;
     border-radius: 10px;
     background: var(--brand-green);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 15px;
     font-weight: 700;
     color: var(--white);
     cursor: pointer;
     transition: all 0.2s;
-    box-shadow: 0 4px 14px rgba(29,158,117,0.40);
+    box-shadow: 0 4px 14px rgba(22, 130, 96,0.40);
 }
 
 .btn-confirm:hover {
     background: var(--brand-green-hover);
     transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(29,158,117,0.50);
+    box-shadow: 0 6px 20px rgba(22, 130, 96,0.50);
 }
 
 .btn-confirm:disabled {
@@ -811,12 +769,12 @@ textarea.form-control {
 /* ── ERROR MESSAGE ──────────────────────────────────────── */
 .step-error {
     display: none;
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #dc2626;
+    background: var(--danger-tint);
+    border: 1px solid var(--danger-tint);
+    color: var(--danger);
     border-radius: 10px;
     padding: 12px 16px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     font-weight: 500;
     margin-top: 16px;
@@ -845,14 +803,14 @@ textarea.form-control {
 
 .summary-tour-img {
     height: 160px;
-    background: #b4b2a9 center/cover no-repeat;
+    background: var(--placeholder) center/cover no-repeat;
     position: relative;
 }
 
 .summary-tour-img-placeholder {
     width: 100%;
     height: 160px;
-    background: linear-gradient(135deg, rgba(29,158,117,0.12) 0%, rgba(29,158,117,0.06) 100%);
+    background: linear-gradient(135deg, rgba(22, 130, 96,0.12) 0%, rgba(22, 130, 96,0.06) 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -866,7 +824,7 @@ textarea.form-control {
 }
 
 .summary-tour-img-placeholder p {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     color: var(--brand-green);
     opacity: 0.7;
@@ -877,7 +835,7 @@ textarea.form-control {
 }
 
 .summary-card h3 {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-accent);
     font-size: 1.35rem;
     font-weight: 600;
     color: var(--dark);
@@ -885,7 +843,7 @@ textarea.form-control {
 }
 
 .summary-tour-name {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 15px;
     font-weight: 600;
     color: var(--dark);
@@ -893,7 +851,7 @@ textarea.form-control {
 }
 
 .summary-tour-loc {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 12px;
     color: var(--text-light);
     margin-bottom: 16px;
@@ -901,14 +859,14 @@ textarea.form-control {
 
 .summary-divider {
     height: 1px;
-    background: #e5e7eb;
+    background: var(--border);
     margin: 14px 0;
 }
 
 .summary-item {
     display: flex;
     justify-content: space-between;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     font-weight: 500;
     color: var(--text);
@@ -921,14 +879,14 @@ textarea.form-control {
 }
 
 .summary-item.discount {
-    color: #16a34a;
+    color: var(--success);
     font-weight: 600;
 }
 
 .summary-total {
     display: flex;
     justify-content: space-between;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 17px;
     font-weight: 700;
     color: var(--dark);
@@ -945,12 +903,12 @@ textarea.form-control {
 .promo-input {
     flex: 1;
     padding: 9px 14px;
-    border: 1.5px solid #d1d5db;
+    border: 1.5px solid var(--border-strong);
     border-radius: 8px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     color: var(--dark);
-    background: #fafafa;
+    background: var(--canvas);
     outline: none;
     transition: border-color 0.2s;
     text-transform: uppercase;
@@ -966,7 +924,7 @@ textarea.form-control {
     border-radius: 8px;
     background: transparent;
     color: var(--brand-green);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -975,19 +933,19 @@ textarea.form-control {
 }
 
 .btn-promo:hover {
-    background: rgba(29,158,117,0.08);
+    background: rgba(22, 130, 96,0.08);
 }
 
 .promo-msg {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 12px;
     margin-top: 4px;
     min-height: 16px;
     display: block;
 }
 
-.promo-msg.success { color: #16a34a; }
-.promo-msg.error   { color: #dc2626; }
+.promo-msg.success { color: var(--success); }
+.promo-msg.error   { color: var(--danger); }
 
 /* Trust signals */
 .trust-signals {
@@ -1001,7 +959,7 @@ textarea.form-control {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 12px;
     color: var(--text-light);
 }
@@ -1022,12 +980,14 @@ textarea.form-control {
     align-items: center;
     justify-content: center;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.3s;
+    transition: opacity 0.3s, visibility 0.3s;
 }
 
 .modal-overlay.active {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
 }
 
@@ -1050,7 +1010,7 @@ textarea.form-control {
 .success-icon {
     width: 76px;
     height: 76px;
-    background: rgba(29,158,117,0.10);
+    background: rgba(22, 130, 96,0.10);
     color: var(--brand-green);
     border-radius: 50%;
     display: inline-flex;
@@ -1060,7 +1020,7 @@ textarea.form-control {
 }
 
 .success-modal h3 {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-accent);
     font-size: 2rem;
     font-weight: 600;
     color: var(--dark);
@@ -1069,20 +1029,20 @@ textarea.form-control {
 
 .booking-ref {
     display: inline-block;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     font-weight: 700;
     letter-spacing: 1.5px;
-    color: var(--brand-green);
-    background: rgba(29,158,117,0.08);
+    color: var(--brand-strong);
+    background: rgba(22, 130, 96,0.08);
     padding: 6px 18px;
     border-radius: 99px;
-    border: 1px solid rgba(29,158,117,0.25);
+    border: 1px solid rgba(22, 130, 96,0.25);
     margin-bottom: 14px;
 }
 
 .success-modal p {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     color: var(--text-light);
     margin-bottom: 28px;
@@ -1110,7 +1070,6 @@ textarea.form-control {
 }
 
 @media (max-width: 768px) {
-    .plan-hero-content h1 { font-size: 2.4rem; }
     .wizard-progress { padding: 0 16px; }
     .progress-label { display: none; }
     .step-panel { padding: 24px 20px; }
@@ -1120,4 +1079,49 @@ textarea.form-control {
     .review-details-grid { grid-template-columns: 1fr; }
     .step-nav { flex-direction: column-reverse; gap: 10px; }
     .btn-prev, .btn-next, .btn-confirm { width: 100%; justify-content: center; }
+}
+
+/* Moved from inline styles (docs/DESIGN.md: no inline styles for static markup) */
+.load-more {
+    margin-top: 24px;
+    text-align: center;
+}
+
+#contact-name {
+    margin-bottom: 12px;
+}
+
+.label-optional {
+    font-weight: 400;
+    color: var(--text-light);
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.review-detail-small {
+    font-size: 13px;
+}
+
+.promo-block {
+    margin-bottom: 4px;
+}
+
+.modal-btn {
+    width: 100%;
+    border-radius: var(--radius-md);
+}
+
+.review-addon {
+    margin-bottom: 6px;
+    color: var(--brand);
+}
+
+.review-addon-name {
+    color: var(--ink);
+    font-weight: 500;
+}
+
+.review-addon-price {
+    margin-left: auto;
+    color: var(--brand);
 }

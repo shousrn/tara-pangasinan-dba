@@ -11,6 +11,8 @@
 
 /* 4. Page Sections (Chronological Order) */
 @import "hero.css";
+@import "districts.css";
+@import "../towns/cards.css";
 @import "discover.css";
 @import "featured.css";
 @import "map.css";

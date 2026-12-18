@@ -1,0 +1,19 @@
+# Tara Pangasinan: serve the git working copy at http://localhost/tara-pangasinan/
+#
+# One-time setup per machine (XAMPP):
+#   1. Copy this file to C:\xampp\apache\conf\extra\httpd-tara.conf
+#   2. Replace REPO_PATH below with the absolute path of your clone (forward slashes).
+#   3. Append to C:\xampp\apache\conf\httpd.conf:
+#        Include "conf/extra/httpd-tara.conf"
+#   4. C:\xampp\apache\bin\httpd.exe -t  (expect "Syntax OK"), then restart Apache.
+#
+# Not needed if the clone itself lives at C:\xampp\htdocs\tara-pangasinan.
+# AllowOverride All is required: the project's .htaccess files deny HTTP access
+# to sql/, config/, includes/, docs/, scripts/ and backups/.
+
+Alias /tara-pangasinan "REPO_PATH"
+<Directory "REPO_PATH">
+    Options -Indexes +FollowSymLinks
+    AllowOverride All
+    Require local
+</Directory>

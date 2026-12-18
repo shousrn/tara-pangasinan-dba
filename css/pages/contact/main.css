@@ -1,55 +1,10 @@
-﻿/* css/pages/contact/main.css */
+﻿@import "../../global/variables.css";
+@import "../../global/base.css";
+@import "../../global/animations.css";
+@import "../../global/navbar.css";
+@import "../../global/footer.css";
 
-.contact-hero {
-    background: linear-gradient(160deg, var(--brand-green) 0%, var(--brand-green-hover) 100%);
-    padding: 140px 32px 90px;
-    text-align: center;
-    color: var(--white);
-    position: relative;
-    overflow: hidden;
-    margin-top: 68px; /* Offset for fixed navbar */
-}
-
-.contact-hero-content {
-    position: relative;
-    z-index: 1;
-}
-
-.contact-hero-label {
-    font-family: 'Outfit', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.75);
-    margin-bottom: 12px;
-}
-
-.contact-hero-content h1 {
-    font-family: 'Outfit', sans-serif;
-    font-size: 4rem;
-    font-weight: 600;
-    color: var(--white);
-    margin-bottom: 16px;
-    line-height: 1.1;
-}
-
-.contact-hero-content p {
-    font-family: 'Inter', sans-serif;
-    font-size: 18px;
-    color: rgba(255,255,255,0.85);
-    max-width: 480px;
-    margin: 0 auto;
-    line-height: 1.5;
-}
-
-.contact-hero-wave {
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    width: 100%;
-    display: block;
-}
+/* css/pages/contact/main.css */
 
 .contact-layout {
     display: grid;
@@ -58,7 +13,7 @@
     padding: 80px 0;
 }
 
-@media (max-width: 992px) {
+@media (max-width: 1024px) {
     .contact-layout {
         grid-template-columns: 1fr;
     }
@@ -73,7 +28,7 @@
 }
 
 .contact-form-card h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-accent);
     font-size: 2rem;
     font-weight: 600;
     color: var(--dark);
@@ -81,7 +36,7 @@
 }
 
 .contact-form-card p {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 15px;
     color: var(--text-light);
     margin-bottom: 32px;
@@ -93,7 +48,7 @@
 
 .form-group label {
     display: block;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     font-weight: 600;
     color: var(--dark);
@@ -103,19 +58,19 @@
 .form-control {
     width: 100%;
     padding: 14px 20px;
-    border: 1.5px solid #d1d5db;
+    border: 1.5px solid var(--border-strong);
     border-radius: 12px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 15px;
     color: var(--dark);
-    background: #FAFAFA;
+    background: var(--canvas);
     transition: all 0.2s;
     outline: none;
 }
 
 .form-control:focus {
     border-color: var(--brand-green);
-    box-shadow: 0 0 0 4px rgba(29, 158, 117, 0.12);
+    box-shadow: 0 0 0 4px rgba(22, 130, 96, 0.12);
     background: var(--white);
 }
 
@@ -152,17 +107,17 @@ textarea.form-control {
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: rgba(29, 158, 117, 0.12);
+    background: rgba(22, 130, 96, 0.12);
     color: var(--brand-green);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 0 0 5px rgba(29, 158, 117, 0.07);
+    box-shadow: 0 0 0 5px rgba(22, 130, 96, 0.07);
 }
 
 .info-content h3 {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 16px;
     font-weight: 600;
     color: var(--dark);
@@ -170,7 +125,7 @@ textarea.form-control {
 }
 
 .info-content p, .info-content a {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 15px;
     color: var(--text-light);
     text-decoration: none;
@@ -189,7 +144,7 @@ textarea.form-control {
     color: var(--brand-green-hover);
     padding: 16px 20px;
     border-radius: 12px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 15px;
     margin-bottom: 24px;
     display: none;
@@ -197,4 +152,26 @@ textarea.form-control {
     gap: 12px;
 }
 
+/* Honeypot field: off-screen, never shown to people */
+.hp-field {
+    position: absolute;
+    left: -9999px;
+    top: -9999px;
+}
 
+.form-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.contact-submit {
+    width: 100%;
+    min-height: 52px;
+    border-radius: var(--radius-md);
+    font-size: 16px;
+}
+
+@media (max-width: 480px) {
+    .form-row-2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="A Pangasinan town: key facts, tourist spots, delicacies, festivals and things to do.">
+    <meta property="og:title" content="Town | Tara Pangasinan">
+    <meta property="og:description" content="A Pangasinan town: key facts, tourist spots, delicacies, festivals and things to do.">
+    <meta property="og:type" content="website">
+    <link rel="stylesheet" href="css/pages/towns/main.css">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+    <title>Town | Tara Pangasinan</title>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header id="navbar-placeholder"></header>
+
+    <!-- Loading / not found -->
+    <div id="townLoading" class="state state-page" aria-busy="true">
+        <p>Loading this town…</p>
+    </div>
+
+    <div id="townPage" style="display:none;">
+
+        <!-- Hero -->
+        <header class="page-hero">
+            <nav class="towns-hero-crumbs" aria-label="Breadcrumb">
+                <a href="municipalities.html">Pangasinan</a>
+                <span>›</span>
+                <a id="bcDistrict" href="municipalities.html">District</a>
+                <span>›</span>
+                <span id="bcTown" aria-current="page">Town</span>
+            </nav>
+            <p class="page-hero-label" id="townLabel">District</p>
+            <h1 id="townName">Town</h1>
+            <p id="townTagline"></p>
+            <svg class="page-hero-wave" viewBox="0 0 1440 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,32 C240,64 480,0 720,32 C960,64 1200,0 1440,32 L1440,64 L0,64 Z" fill="#f8fafc"/>
+            </svg>
+        </header>
+
+        <!-- Key facts (v_municipality_directory: latest census, density) -->
+        <div class="town-facts" id="townFacts"></div>
+
+        <section class="town-section">
+            <h2>About</h2>
+            <div class="section-underline"></div>
+            <div id="townAbout"></div>
+        </section>
+
+        <section class="town-section" id="spots">
+            <h2>Tourist Spots</h2>
+            <div class="section-underline"></div>
+            <div class="explore-grid" id="townSpots"></div>
+            <p class="town-more"><a id="townSpotsMore" class="explore-card-link" href="explore.html">Filter these on Explore →</a></p>
+        </section>
+
+        <section class="town-section" id="delicacies">
+            <h2>Delicacies</h2>
+            <div class="section-underline"></div>
+            <div class="explore-grid" id="townFood"></div>
+        </section>
+
+        <section class="town-section" id="festivals">
+            <h2>Festivals</h2>
+            <div class="section-underline"></div>
+            <div class="explore-grid" id="townFestivals"></div>
+        </section>
+
+        <section class="town-section" id="activities">
+            <h2>Things to Do</h2>
+            <div class="section-underline"></div>
+            <div id="townActivities"></div>
+        </section>
+
+        <section class="town-section" id="tours">
+            <h2>Tours from Here</h2>
+            <div class="section-underline"></div>
+            <div id="townTours"></div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer id="footer-placeholder"></footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/credits.js"></script>
+    <script src="js/towns.js"></script>
+</body>
+</html>

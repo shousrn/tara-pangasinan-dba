@@ -1,108 +1,109 @@
 <?php
 /**
  * POST /api/bookings/update.php
- * Body: { 
+ * Body: {
  *   "booking_id": 42,
- *   "adults": 2,
- *   "children": 1,
- *   "infants": 0,
+ *   "adults": 2, "children": 1, "infants": 0,
  *   "contact_name": "Carlo Reyes",
  *   "contact_phone": "+63 917 234 5678",
- *   "requests": "Vegetarian meals please."
+ *   "requests": "Vegetarian meals please.",
+ *   "date": "2026-12-20", "time": "8:00 AM"     (optional: reschedule)
  * }
  *
- * Updates an upcoming booking's details and recalculates the total price.
+ * Edits an upcoming booking the user owns (404 otherwise) and recomputes the
+ * total from the booking's own snapshots (unit_price, add-on price_charged)
+ * and its promo, so a later change in tour prices does not touch it.
+ * Capacity is re-checked under the tour lock. Rescheduling into the past is
+ * blocked by trg_bookings_bu_status.
  */
 require_once __DIR__ . '/../../includes/db.php';
 require_once __DIR__ . '/../../includes/response.php';
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/validation.php';
+require_once __DIR__ . '/../../includes/bookings.php';
 
-require_login();
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    json_error('Method not allowed.', 'method_not_allowed', 405);
+}
+
+$user_id = require_login();
 
 $payload = read_json_body();
 require_fields($payload, ['booking_id', 'adults', 'contact_name']);
 
-$booking_id = clean_int($payload['booking_id'], 1);
-$user_id    = $_SESSION['user_id'];
+$booking_id    = require_int($payload['booking_id'], 'booking_id');
+$adults        = require_int($payload['adults'], 'adults', 1, 20);
+$children      = require_int($payload['children'] ?? 0, 'children', 0, 20);
+$infants       = require_int($payload['infants'] ?? 0, 'infants', 0, 20);
+$contact_name  = clean_str($payload['contact_name'], 150);
+$contact_phone = clean_str($payload['contact_phone'] ?? '', 30);
+$requests      = clean_str($payload['requests'] ?? '', 1000);
 
-$adults        = clean_int($payload['adults'], 1, 20);
-$children      = clean_int($payload['children'] ?? 0, 0, 20);
-$infants       = clean_int($payload['infants']  ?? 0, 0, 20);
-$contact_name  = clean_str($payload['contact_name']);
-$contact_phone = clean_str($payload['contact_phone'] ?? '');
-$requests      = clean_str($payload['requests'] ?? '');
-
-if (strlen($contact_name) < 2) {
+if (mb_strlen($contact_name) < 2) {
     json_error('Name is too short.', 400);
 }
 
-// 1. Get current booking details
-$check = $pdo->prepare("
-    SELECT b.id, b.status, b.tour_id, b.promo_code, t.price AS tour_price
-    FROM bookings b
-    JOIN tours t ON t.id = b.tour_id
-    WHERE b.id = ? AND b.user_id = ?
-    LIMIT 1
-");
+$pdo->beginTransaction();
+
+// Lock this booking row while we recompute it
+$check = $pdo->prepare('
+    SELECT booking_id, status, tour_id, slot_id, tour_date, unit_price, promo_code
+    FROM bookings
+    WHERE booking_id = ? AND user_id = ?
+    FOR UPDATE
+');
 $check->execute([$booking_id, $user_id]);
 $booking = $check->fetch();
 
 if (!$booking) {
+    $pdo->rollBack();
     json_error('Booking not found.', 404);
 }
 if ($booking['status'] !== 'upcoming') {
-    json_error('Only upcoming bookings can be edited.', 400);
+    $pdo->rollBack();
+    json_error('Only upcoming bookings can be edited.', 'not_editable', 409);
 }
 
-// 2. Get add-ons for this booking
-$a_stmt = $pdo->prepare("SELECT price_charged FROM booking_addons WHERE booking_id = ?");
+$date    = isset($payload['date']) && $payload['date'] !== '' ? clean_date($payload['date']) : $booking['tour_date'];
+$slot_id = (int) $booking['slot_id'];
+if (!empty($payload['time']) || !empty($payload['slot_id'])) {
+    [$slot_id] = resolve_slot($pdo, $payload);
+}
+
+lock_tour_capacity($pdo, (int) $booking['tour_id'], $date, $slot_id, $adults + $children, $booking_id);
+
+$a_stmt = $pdo->prepare('SELECT price_charged FROM booking_addons WHERE booking_id = ?');
 $a_stmt->execute([$booking_id]);
 $addon_prices = $a_stmt->fetchAll(PDO::FETCH_COLUMN);
 
-// 3. Get promo details if applicable
+// The promo the booking was made with (even if it has expired since)
 $promo_row = null;
-if ($booking['promo_code']) {
-    $p_stmt = $pdo->prepare("SELECT type, value FROM promos WHERE code = ?");
+if ($booking['promo_code'] !== null) {
+    $p_stmt = $pdo->prepare('SELECT code, discount_type, value FROM promos WHERE code = ?');
     $p_stmt->execute([$booking['promo_code']]);
-    $promo_row = $p_stmt->fetch();
+    $promo_row = $p_stmt->fetch() ?: null;
 }
 
-// 4. Recalculate total
-$tour_price = (int) $booking['tour_price'];
-$guests     = $adults + $children; // Infants don't pay
+$price = booking_price((float) $booking['unit_price'], $addon_prices, $adults + $children, $promo_row);
 
-$subtotal = $tour_price * $guests;
-foreach ($addon_prices as $ap) {
-    $subtotal += (int) $ap * $guests;
-}
-
-$discount = 0;
-if ($promo_row) {
-    if ($promo_row['type'] === 'percent') {
-        $discount = (int) round($subtotal * ((int) $promo_row['value']) / 100);
-    } else { // fixed
-        $discount = min((int) $promo_row['value'], $subtotal);
-    }
-}
-$total = max(0, $subtotal - $discount);
-
-// 5. Update the database
-$upd = $pdo->prepare("
+$pdo->prepare('
     UPDATE bookings
-    SET adults = ?, children = ?, infants = ?,
+    SET tour_date = ?, slot_id = ?,
+        adults = ?, children = ?, infants = ?,
         discount = ?, total = ?,
-        contact_name = ?, contact_phone = ?, requests = ?
-    WHERE id = ?
-");
-$upd->execute([
+        contact_name = ?, contact_phone = ?, special_requests = ?
+    WHERE booking_id = ?
+')->execute([
+    $date, $slot_id,
     $adults, $children, $infants,
-    $discount, $total,
-    $contact_name, $contact_phone, $requests,
-    $booking_id
+    $price['discount'], $price['total'],
+    $contact_name, $contact_phone, $requests !== '' ? $requests : null,
+    $booking_id,
 ]);
+
+$pdo->commit();
 
 json_success([
     'booking_id' => $booking_id,
-    'total' => $total
+    'total'      => $price['total'],
 ], 'Booking updated successfully.');

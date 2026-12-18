@@ -27,15 +27,17 @@ require_once __DIR__ . '/../../includes/db.php';
 // Authenticate — aborts with 401 if not logged in
 $userId = require_login();
 
+// The API speaks slugs; the table stores integer spot_id.
 $stmt = $pdo->prepare('
-    SELECT spot_id
-    FROM saved_spots
-    WHERE user_id = ?
-    ORDER BY saved_at DESC
+    SELECT t.slug
+    FROM saved_spots s
+    JOIN tourist_spots t ON t.spot_id = s.spot_id
+    WHERE s.user_id = ? AND t.is_active = 1
+    ORDER BY s.saved_at DESC
 ');
 $stmt->execute([$userId]);
 
-$ids = array_column($stmt->fetchAll(), 'spot_id');
+$ids = array_column($stmt->fetchAll(), 'slug');
 
 json_success([
     'saved_ids' => $ids,

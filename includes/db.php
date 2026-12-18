@@ -5,7 +5,16 @@
  * Provides a single shared $pdo instance for any endpoint that includes this file.
  * The guard `if (!isset($pdo))` ensures the connection is created only once
  * even if multiple files include this script.
+ *
+ * Connects as the least-privilege account in config/database.php (tara_app),
+ * installs the JSON exception handler (includes/db_errors.php) and tells the
+ * database which app user is making the request (@app_user_id, read by the
+ * audit triggers in sql/08_triggers.sql).
  */
+
+require_once __DIR__ . '/session.php';
+require_once __DIR__ . '/response.php';
+require_once __DIR__ . '/db_errors.php';
 
 if (!isset($pdo)) {
 
@@ -30,13 +39,18 @@ if (!isset($pdo)) {
     } catch (PDOException $e) {
         // Log real error server-side; send a safe generic message to the client
         error_log('PDO connection error: ' . $e->getMessage());
-        http_response_code(500);
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode([
-            'success' => false,
-            'error'   => 'Database connection failed.',
-            'code'    => 'db_connection_failed',
-        ]);
-        exit;
+        json_error('Database connection failed.', 'db_connection_failed', 500);
     }
+
+    set_exception_handler('handle_uncaught_exception');
+    db_set_app_user($pdo);
+}
+
+/**
+ * Stores the logged-in user's id in the connection variable @app_user_id
+ * (NULL for guests). Call again right after login/registration changes it.
+ */
+function db_set_app_user(PDO $pdo): void
+{
+    $pdo->prepare('SET @app_user_id = ?')->execute([current_user_id()]);
 }

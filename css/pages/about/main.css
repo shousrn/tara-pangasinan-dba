@@ -1,58 +1,12 @@
-﻿/* css/pages/about/main.css */
+﻿@import "../../global/variables.css";
+@import "../../global/base.css";
+@import "../../global/animations.css";
+@import "../../global/navbar.css";
+@import "../../global/footer.css";
+
+/* css/pages/about/main.css */
 
 /* Hero */
-.about-hero {
-    background: linear-gradient(160deg, var(--brand-green) 0%, var(--brand-green-hover) 100%);
-    padding: 140px 32px 90px;
-    text-align: center;
-    color: var(--white);
-    position: relative;
-    overflow: hidden;
-    margin-top: 68px; /* Offset for fixed navbar */
-}
-
-.about-hero-content {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    color: var(--white);
-}
-
-.about-hero-label {
-    font-family: 'Outfit', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.75);
-    margin-bottom: 12px;
-}
-
-.about-hero-content h1 {
-    font-family: 'Outfit', sans-serif;
-    font-size: 4rem;
-    font-weight: 600;
-    color: var(--white);
-    margin-bottom: 16px;
-    line-height: 1.1;
-}
-
-.about-hero-content p {
-    font-family: 'Inter', sans-serif;
-    font-size: 18px;
-    color: rgba(255,255,255,0.85);
-    max-width: 480px;
-    margin: 0 auto;
-    line-height: 1.5;
-}
-
-.about-hero-wave {
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    width: 100%;
-    display: block;
-}
 
 /* Story Section */
 .story-section {
@@ -67,7 +21,7 @@
     align-items: center;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .story-grid {
         grid-template-columns: 1fr;
     }
@@ -104,7 +58,7 @@
 }
 
 .story-content h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-accent);
     font-size: 2.8rem;
     font-weight: 600;
     color: var(--dark);
@@ -113,7 +67,7 @@
 }
 
 .story-content p {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.1rem;
     color: var(--text);
     margin-bottom: 20px;
@@ -132,7 +86,7 @@
 }
 
 .values-header h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-accent);
     font-size: 2.8rem;
     font-weight: 600;
     color: var(--dark);
@@ -144,7 +98,7 @@
     gap: 32px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .values-grid {
         grid-template-columns: 1fr;
     }
@@ -168,18 +122,18 @@
 .value-icon {
     width: 72px;
     height: 72px;
-    background: rgba(29, 158, 117, 0.14);
+    background: rgba(22, 130, 96, 0.14);
     color: var(--brand-green);
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 24px;
-    box-shadow: 0 0 0 6px rgba(29, 158, 117, 0.07);
+    box-shadow: 0 0 0 6px rgba(22, 130, 96, 0.07);
 }
 
 .value-card h3 {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 1.4rem;
     font-weight: 600;
     color: var(--dark);
@@ -187,10 +141,47 @@
 }
 
 .value-card p {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1rem;
     color: var(--text-light);
     line-height: 1.6;
 }
 
+/* Photo credits (js/credits.js) */
+.credits-intro {
+    max-width: 720px;
+    margin: -32px auto 32px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-light);
+    text-align: center;
+}
 
+.credits-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--text-light);
+}
+
+.credits-list strong {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.credits-list a {
+    color: var(--brand);
+}
+
+/* The team section reuses the value cards; four people, so the grid fits them. */
+.values-grid.team-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}

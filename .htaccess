@@ -6,14 +6,23 @@ DirectoryIndex index.html home.html
 # Disable directory listing (never expose file trees to the browser)
 Options -Indexes
 
-# ─── CORS (for local XAMPP development) ───────────────────────────────────────
+# ─── Security headers ─────────────────────────────────────────────────────────
+# No CORS headers: the pages and the API share one origin, so cross-origin
+# access is not needed (v1 sent Access-Control-Allow-Origin: *, finding #24).
 <IfModule mod_headers.c>
-    Header set Access-Control-Allow-Origin "*"
-    Header set Access-Control-Allow-Methods "GET, POST, OPTIONS"
-    Header set Access-Control-Allow-Headers "Content-Type, Accept"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    # strict-origin-when-cross-origin: other sites see only the origin
+    # (http://localhost/), never the page path or query string. OpenStreetMap's
+    # tile servers need that Referer; "same-origin" sent none and got 403 tiles.
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
 </IfModule>
 
 # ─── PHP error display (turn off in production) ───────────────────────────────
+# mod_php.c is the PHP 8 Apache module (php8apache2_4.dll). Errors go to the
+# log only; API responses never contain PHP warnings or stack traces.
 <IfModule mod_php.c>
     php_flag display_errors Off
     php_flag log_errors On

@@ -4,18 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="Learn about Tara Pangasinan, our mission, and the rich history of the Pangasinan province.">
+    <meta name="description" content="Tara Pangasinan: a Database Administration project of BSCS 4-3, PUP CCIS.">
     <meta property="og:title" content="About | Tara Pangasinan">
-    <meta property="og:description" content="Learn about Tara Pangasinan, our mission, and the rich history of the Pangasinan province.">
+    <meta property="og:description" content="Tara Pangasinan: a Database Administration project of BSCS 4-3, PUP CCIS.">
     <meta property="og:image" content="assets/images/backgrounds/headerbg.jpg">
     <meta property="og:type" content="website">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/global/variables.css">
-    <link rel="stylesheet" href="css/global/base.css">
-    <link rel="stylesheet" href="css/global/navbar.css">
-    <link rel="stylesheet" href="css/global/footer.css">
     <link rel="stylesheet" href="css/pages/about/main.css">
     <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
     <title>About | Tara Pangasinan</title>
@@ -26,13 +19,12 @@
     <header id="navbar-placeholder"></header>
 
     <!-- Hero -->
-    <header class="about-hero">
+    <header class="page-hero">
         <div class="about-hero-content">
-            <p class="about-hero-label">Who We Are</p>
             <h1>Our Story</h1>
-            <p>Dedicated to showcasing the unparalleled beauty and rich heritage of Pangasinan.</p>
+            <p>A Database Administration project of BSCS 4-3, College of Computing and Information Sciences, PUP.</p>
         </div>
-        <svg class="about-hero-wave" viewBox="0 0 1440 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <svg class="page-hero-wave" viewBox="0 0 1440 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,32 C240,64 480,0 720,32 C960,64 1200,0 1440,32 L1440,64 L0,64 Z" fill="#ffffff"/>
         </svg>
     </header>
@@ -45,54 +37,83 @@
                 <img src="assets/images/beaches/bolinao-patar-beach-1.jpg" alt="Patar Beach" class="story-img-sub">
             </div>
             <div class="story-content">
-                <h2>A Province Like No Other</h2>
-                <p>Welcome to Tara Pangasinan, your official digital gateway to the breathtaking wonders of the Pangasinan province. From the world-renowned Hundred Islands National Park to the pristine golden sands of Patar Beach, our mission is to elevate local tourism while preserving our rich cultural heritage.</p>
-                <p>Founded by passionate locals, we believe that every journey should be seamless and unforgettable. Whether you are an adventure seeker, a history buff, or someone looking to unwind by the sea, we provide you with the tools to curate your perfect itinerary.</p>
+                <h2>A Student Database Project</h2>
+                <p>Tara Pangasinan began as our Web Development project and was rebuilt for Database Administration around a normalized MariaDB database. It starts from the general and goes to the specific: Province → District → Municipality, then each town's tourist spots, delicacies, festivals and tours.</p>
+                <p>Town figures (2024 population, land area, barangays) come from the Philippine Statistics Authority census via PhilAtlas, and district membership from Wikipedia. Tours, prices and reviews are demo data: bookings made here are stored in the database, but they are not real reservations and no payment is taken.</p>
             </div>
         </div>
     </section>
 
-    <!-- Values Section -->
+    <!-- Team Section -->
     <section class="values-section">
         <div class="container">
             <div class="values-header">
-                <h2>Our Core Values</h2>
+                <h2>The Team</h2>
             </div>
-            <div class="values-grid">
-                <!-- Value 1 -->
+            <div class="values-grid team-grid">
                 <div class="value-card">
                     <div class="value-icon">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                     </div>
-                    <h3>Sustainability</h3>
-                    <p>We actively promote eco-friendly travel practices to ensure our pristine beaches and national parks remain beautiful for generations to come.</p>
+                    <h3>Bacolor, James Clark</h3>
+                    <p>Frontend Lead &amp; UI/UX</p>
                 </div>
-                <!-- Value 2 -->
                 <div class="value-card">
                     <div class="value-icon">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                     </div>
-                    <h3>Community</h3>
-                    <p>We partner directly with local guides, artisans, and businesses to ensure tourism actively benefits the residents of Pangasinan.</p>
+                    <h3>Caole, Stephanie</h3>
+                    <p>UI/UX Designer</p>
                 </div>
-                <!-- Value 3 -->
                 <div class="value-card">
                     <div class="value-icon">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                     </div>
-                    <h3>Exploration</h3>
-                    <p>We are dedicated to uncovering hidden gems and charting new paths, ensuring you experience the province beyond the typical tourist spots.</p>
+                    <h3>Guarin, Pauline</h3>
+                    <p>Documentation Lead</p>
+                </div>
+                <div class="value-card">
+                    <div class="value-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </div>
+                    <h3>Soriano, Shouma King</h3>
+                    <p>Backend Lead &amp; UI/UX Designer</p>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- Photo credits: the free-licensed photos added for the presentation (js/credits.js, also CREDITS.md) -->
+    <section class="story-section credits-section" id="credits">
+        <div class="container">
+            <div class="values-header">
+                <h2>Photo Credits</h2>
+            </div>
+            <p class="credits-intro">The town header photos come from Wikimedia Commons and are used under the free license named next to each one. Every other photo in the app was part of the original web development project.</p>
+            <ul class="credits-list" id="photoCredits"></ul>
         </div>
     </section>
 
     <!-- Footer -->
     <footer id="footer-placeholder"></footer>
 
-    <script src="js/components.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/credits.js"></script>
+    <script>
+        // Photo credits from js/credits.js (text from Commons: always escaped)
+        (function () {
+            var list = document.getElementById('photoCredits');
+            var credits = window.TaraCredits || [];
+            if (!credits.length) { list.closest('section').hidden = true; return; }
+            list.innerHTML = credits.map(function (c) {
+                return '<li><strong>' + escapeHTML(c.subject) + '</strong> ' +
+                    '<span>' + escapeHTML(c.author) + ', <a href="' + escapeHTML(c.licenseUrl) + '" target="_blank" rel="noopener">' + escapeHTML(c.license) + '</a>, ' +
+                    '<a href="' + escapeHTML(c.source) + '" target="_blank" rel="noopener">Wikimedia Commons</a></span></li>';
+            }).join('');
+        })();
+    </script>
 </body>
 </html>
 

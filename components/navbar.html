@@ -1,26 +1,27 @@
 <nav class="navbar">
     <div class="logo">
-        <img src="assets/icons/logo.svg" alt="Logo" width="28" height="28">
+        <img src="assets/icons/logo.svg" alt="" width="28" height="28">
         <div class="logo-text">
             <span class="green">Tara</span>
             <span class="white">Pangasinan</span>
         </div>
     </div>
-    <ul class="nav-links">
+    <ul class="nav-links" id="nav-links">
         <li><a href="home.html">Home</a></li>
+        <li><a href="municipalities.html">Towns</a></li>
         <li><a href="explore.html">Explore</a></li>
         <li><a href="map.html">Map</a></li>
         <li><a href="about.html">About</a></li>
-        <li class="mobile-nav-action" style="display:none; margin-top:1.5rem;"><a href="plan.html" style="color:var(--brand-green)!important; font-weight:700;">Plan Your Visit</a></li>
-        <li class="mobile-nav-action" style="display:none;"><a href="profile.html" style="font-weight:700;">My Profile</a></li>
+        <li class="mobile-nav-action mobile-nav-plan"><a href="plan.html">Plan Your Visit</a></li>
+        <li class="mobile-nav-action"><a href="profile.html">My Profile</a></li>
     </ul>
     <div class="nav-action">
         <a href="plan.html" class="btn-primary-outline">Plan Your Visit</a>
-        <a href="profile.html" class="nav-profile-icon" title="My Profile">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <a href="profile.html" class="nav-profile-icon" title="My Profile" aria-label="My Profile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         </a>
     </div>
-    <div class="hamburger">
+    <button type="button" class="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
         <span></span><span></span><span></span>
-    </div>
+    </button>
 </nav>

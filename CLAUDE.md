@@ -15,7 +15,7 @@ Orientation for Claude Code and any contributor: what the project is now, what t
 | Guarin, Pauline | Documentation Lead |
 | Soriano, Shouma King | Backend Lead & UI/UX Designer |
 
-**Status (2026-12-09):** The redevelopment plan and reference dataset are done. Implementation of the v2 database hasn't started; the running app still uses the v1 schema in `sql/`.
+**Status (2026-12-16):** The v2 database (`sql/00`–`09`, 62 CHECK constraints), its tests, the API migration, the Towns pages (municipality-first navigation), the 100-query pack (`sql/queries/01`–`10`), backup/restore scripts, the Phase 7 regression/fresh-clone tests and the Phase 8 submission docs (`docs/DBA/FINAL-REPORT.md`) are done, plus the presentation prep (offline except map tiles, SVG icons, town photos with credits in `CREDITS.md`, phpMyAdmin `tara_admin` login, rehearsed demo script). They are pushed to the fork `Oumazshin/tara-pangasinan-dba` (PR into `shousrn/tara-pangasinan-dba` open). Live progress: [docs/DBA/SOLO_COMPLETION_PLAN.md](docs/DBA/SOLO_COMPLETION_PLAN.md). Rebuild + DB tests: `scripts/build-db.ps1 -Force`; API tests: `scripts/test-api.ps1 -Force` (rebuilds the DB before and after); query pack + `docs/DBA/03-QUERY-PACK.md`: `scripts/run-queries.ps1 -Force`; backup: `scripts/backup-db.ps1`, restore + verify: `scripts/restore-db.ps1` (default target `tara_pangasinan_restore`); data dictionary + ERD: `php scripts/gen-data-dictionary.php` (reads `information_schema`, so rebuild first); final report: `php scripts/build-report.php`.
 
 ---
 
@@ -54,7 +54,7 @@ Orientation for Claude Code and any contributor: what the project is now, what t
 
 ```
 tara-pangasinan/
-├── api/            auth/, bookings/, contact/, profile/, promos/, reviews/, saved/, spots/ — JSON endpoints
+├── api/            auth/, bookings/, contact/, delicacies/, festivals/, locations/, profile/, promos/, reviews/, saved/, spots/ — JSON endpoints
 ├── assets/         icons/, images/ (photos by category, spots/, reviews/ uploads)
 ├── components/     navbar.html, footer.html (injected by js/components.js)
 ├── config/         database.php (local credentials)
@@ -63,7 +63,10 @@ tara-pangasinan/
 ├── docs/
 │   ├── DBA/        handoff + data/ (current project)
 │   └── webdev/     web-dev archive
-├── includes/       auth.php, db.php, response.php, session.php, validation.php
+├── includes/       auth.php, db.php, db_errors.php, response.php, session.php, validation.php;
+│                   shared per area: spots.php, bookings.php, promos.php, reviews.php, locations.php
+├── scripts/        build-db.ps1, backup-db.ps1, restore-db.ps1, test-security.ps1, test-api.ps1, run-queries.ps1 (PowerShell, XAMPP client);
+│                   gen-data-dictionary.php, build-report.php (docs generators, XAMPP PHP)
 ├── sql/            v1 scripts today; v2 scripts (00–09, queries/, tests/) per handoff section 8
 └── *.html          app pages
 ```
@@ -83,7 +86,9 @@ click → js/main.js → Api.get/Api.post (js/api.js) → /api/<module>/<action>
 - **Ownership checks return 404, not 403**, to prevent ID enumeration.
 - **Server-side recomputation:** booking totals are always recomputed from DB prices; client totals are ignored. In v2, spot ratings come from a view, so the old `UPDATE spots SET rating…` blocks are removed.
 - **Transactions** for any multi-statement write. Uploaded review photos are unlinked when the transaction rolls back.
-- Map DB errors to clean JSON (planned helper `includes/db_errors.php`): 1062 → 409, 1451/1452 → 409/422, 4025 (CHECK) → 422, 1644 (trigger `SIGNAL`) → 422. Never echo raw SQL errors.
+- DB errors become clean JSON via `includes/db_errors.php`: 1062 → 409, 1451/1452 → 409/422, 4025 (CHECK) → 422, 1644 (trigger `SIGNAL`) → 422, procedure errnos 50404/50409/50422 → 404/409/422. `includes/db.php` installs it as the exception handler, so an uncaught exception still returns JSON (500, details only in the server log). Use `json_db_error($e)` when an endpoint catches a `PDOException` itself. Never echo raw SQL errors.
+- The app connects as `tara_app` (least privilege, `sql/09_security.sql`), never root. A query that needs a new privilege fails with 1142: add the grant to `09_security.sql`, don't widen the account by hand.
+- `includes/db.php` sets `@app_user_id` for the audit triggers; call `db_set_app_user($pdo)` again right after login/registration changes the session user.
 
 ---
 
@@ -102,7 +107,8 @@ click → js/main.js → Api.get/Api.post (js/api.js) → /api/<module>/<action>
 - Navbar/footer live only in `components/`. Don't inline them.
 - Render user text with `.textContent` or `escapeHtml()`. Never `innerHTML = userInput`.
 - `Api.post` accepts `FormData` for uploads (reviews with photos).
-- Keep visual changes minimal: the instructor grades the database, not the visuals.
+- **Design system: [docs/DESIGN.md](docs/DESIGN.md)** (tokens in `css/global/variables.css`, shared components in `css/global/components.css`). Use its tokens, type roles, components and breakpoints; no new hex values, `alert()` or inline styles for static markup. Check pages at 1366/834/390 px.
+- Keep visual changes within that system: the instructor grades the database, not the visuals.
 
 ---
 

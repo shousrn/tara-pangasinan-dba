@@ -9,6 +9,11 @@
 require_once __DIR__ . '/../../includes/db.php';
 require_once __DIR__ . '/../../includes/response.php';
 require_once __DIR__ . '/../../includes/validation.php';
+require_once __DIR__ . '/../../includes/promos.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    json_error('Method not allowed.', 'method_not_allowed', 405);
+}
 
 $payload = read_json_body();
 require_fields($payload, ['code']);
@@ -19,16 +24,7 @@ if (!preg_match('/^[A-Z0-9]{3,20}$/', $code)) {
     json_error('Invalid promo code format.', 400);
 }
 
-$stmt = $pdo->prepare("
-    SELECT code, type, value, label, expires_at
-    FROM promos
-    WHERE code = ?
-      AND is_active = 1
-      AND (expires_at IS NULL OR expires_at >= CURDATE())
-    LIMIT 1
-");
-$stmt->execute([$code]);
-$promo = $stmt->fetch();
+$promo = find_promo($pdo, $code);
 
 if (!$promo) {
     json_error('Promo code not found or expired.', 404);
@@ -36,7 +32,7 @@ if (!$promo) {
 
 json_success([
     'code'           => $promo['code'],
-    'discount_type'  => $promo['type'],            // 'percent' or 'fixed'
+    'discount_type'  => $promo['discount_type'],   // 'percent' or 'fixed'
     'discount_value' => (int) $promo['value'],
     'label'          => $promo['label'],
 ]);

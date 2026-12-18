@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Browse Pangasinan's 48 towns and cities by district, then explore each town's spots, delicacies and festivals.">
+    <meta property="og:title" content="Towns | Tara Pangasinan">
+    <meta property="og:description" content="Browse Pangasinan's 48 towns and cities by district.">
+    <meta property="og:type" content="website">
+    <link rel="stylesheet" href="css/pages/towns/main.css">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+    <title>Towns | Tara Pangasinan</title>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header id="navbar-placeholder"></header>
+
+    <!-- Hero -->
+    <header class="page-hero">
+        <p class="page-hero-label">Province of Pangasinan</p>
+        <h1>Towns &amp; Cities</h1>
+        <p>Start with a district, pick a town, then discover its spots, food and festivals.</p>
+        <svg class="page-hero-wave" viewBox="0 0 1440 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,32 C240,64 480,0 720,32 C960,64 1200,0 1440,32 L1440,64 L0,64 Z" fill="#f8fafc"/>
+        </svg>
+    </header>
+
+    <!-- Province totals (from v_district_summary) -->
+    <div class="province-totals" id="provinceTotals" aria-live="polite"></div>
+
+    <!-- Controls -->
+    <div class="explore-controls">
+        <div class="explore-controls-inner">
+            <div class="explore-search">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="townSearch" placeholder="Search towns..." aria-label="Search towns">
+            </div>
+            <div class="explore-sort">
+                <label for="townDistrict">District:</label>
+                <select id="townDistrict">
+                    <option value="">All districts</option>
+                </select>
+            </div>
+            <p class="explore-count towns-count">Showing <strong id="townCount">0</strong> towns</p>
+        </div>
+    </div>
+
+    <!-- District sections -->
+    <main class="explore-body">
+        <div class="explore-body-inner" id="townsList">
+            <div class="state" aria-busy="true"><span class="spinner" aria-hidden="true"></span><p>Loading towns…</p></div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="footer-placeholder"></footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/towns.js"></script>
+</body>
+</html>

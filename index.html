@@ -8,9 +8,6 @@
     <meta property="og:description" content="Discover the unparalleled beauty, vibrant culture, and hidden wonders of Pangasinan, Philippines.">
     <meta property="og:image" content="assets/images/backgrounds/headerbg.jpg">
     <meta property="og:type" content="website">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/pages/landing/main.css">
     <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
     <title>Welcome | Tara Pangasinan</title>
@@ -58,17 +55,17 @@
             <!-- Stats Row -->
             <div class="landing-stats anim-4">
                 <div class="ls-item">
-                    <span class="ls-val">8+</span>
+                    <span class="ls-val" data-stat="spots">–</span>
                     <span class="ls-lbl">Destinations</span>
                 </div>
                 <div class="ls-sep"></div>
                 <div class="ls-item">
-                    <span class="ls-val">4.8★</span>
+                    <span class="ls-val" data-stat="rating">–</span>
                     <span class="ls-lbl">Avg. Rating</span>
                 </div>
                 <div class="ls-sep"></div>
                 <div class="ls-item">
-                    <span class="ls-val">5</span>
+                    <span class="ls-val" data-stat="categories">–</span>
                     <span class="ls-lbl">Categories</span>
                 </div>
                 <div class="ls-sep"></div>
@@ -118,7 +115,7 @@
                         <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                     </svg>
                 </div>
-                <h3>Explore 8+ Destinations</h3>
+                <h3>Explore <span data-stat="spots">the</span> Destinations</h3>
                 <p>Discover nature parks, pristine beaches, historic sites, festivals, and hidden gems across the province — with detailed guides for each.</p>
                 <a href="explore.html" class="lf-card-link">
                     Browse All
@@ -174,6 +171,27 @@
             </a>
         </div>
     </section>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Landing stats come from the database (api/spots/list.php), never typed in.
+        // If the API is unreachable the placeholders stay.
+        (async () => {
+            try {
+                const spots = await Api.get('spots/list.php');
+                const reviews = spots.reduce((n, s) => n + s.reviews, 0);
+                const stars = spots.reduce((n, s) => n + (s.rating || 0) * s.reviews, 0);
+                document.querySelectorAll('[data-stat="spots"]').forEach(el => { el.textContent = spots.length; });
+                document.querySelector('[data-stat="categories"]').textContent = new Set(spots.map(s => s.category)).size;
+                if (reviews) {
+                    // star drawn as SVG (index.html does not load main.js)
+                    document.querySelector('[data-stat="rating"]').innerHTML = `${(stars / reviews).toFixed(1)}<svg class="ui-icon ls-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" d="M12 2.8l2.85 5.8 6.4.93-4.63 4.5 1.09 6.37L12 17.4l-5.71 3l1.09-6.37-4.63-4.5 6.4-.93z"/></svg>`;
+                }
+            } catch (e) {
+                console.warn('Landing stats unavailable:', e.message);
+            }
+        })();
+    </script>
 
 </body>
 </html>

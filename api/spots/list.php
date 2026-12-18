@@ -2,140 +2,77 @@
 /**
  * GET /api/spots/list.php
  *
- * Returns all tourist spots from the database.
- * The response shape exactly matches what data/spots.json used to return,
- * so no rendering changes are needed in the frontend.
+ * Returns active tourist spots from the view v_spot_cards (ratings and review
+ * counts are computed there, never stored). Response shape: see
+ * includes/spots.php.
  *
  * Query parameters (all optional):
- *   category  — filter by: Nature | Beach | Historical | Festival | Food
- *   search    — substring match on title or location (case-insensitive)
- *   sort      — popular (default) | rating | name
- *
- * Response:
- *   { "success": true, "data": [ { id, title, location, category, rating,
- *     reviews, shortDesc, description, image, lat, lng, hours, entrance,
- *     contact, website, activities[], gallery[], tips[], stats[] }, ... ] }
+ *   category      — category name or slug (from the categories table)
+ *   municipality  — municipality slug, e.g. "bolinao"
+ *   district      — district number 1–6
+ *   search        — FULLTEXT on name/short_desc/description, or municipality
+ *                   name; terms under 3 characters fall back to LIKE
+ *   sort          — popular (default) | rating | name
  */
 
 require_once __DIR__ . '/../../includes/session.php';
 require_once __DIR__ . '/../../includes/response.php';
 require_once __DIR__ . '/../../includes/validation.php';
 require_once __DIR__ . '/../../includes/db.php';
+require_once __DIR__ . '/../../includes/spots.php';
 
-// ── Read and validate filter parameters ──────────────────────────────────────
+$category     = clean_str($_GET['category'] ?? '', 50);
+$municipality = clean_str($_GET['municipality'] ?? '', 80);
+$district     = clean_int($_GET['district'] ?? 0, 0, 20);
+$search       = clean_str($_GET['search'] ?? '', 100);
+$sort         = clean_str($_GET['sort'] ?? 'popular', 20);
 
-$category = clean_str($_GET['category'] ?? '', 40);
-$search   = clean_str($_GET['search']   ?? '', 100);
-$sort     = clean_str($_GET['sort']     ?? 'popular', 20);
-
-$allowedCategories = ['Nature', 'Beach', 'Historical', 'Festival', 'Food'];
-
-$where  = [];
+$where  = ['is_active = 1'];
 $params = [];
 
-if ($category !== '' && in_array($category, $allowedCategories, true)) {
-    $where[]  = 'category = ?';
+if ($category !== '') {
+    $where[]  = '(category_slug = ? OR category_name = ?)';
+    $params[] = $category;
     $params[] = $category;
 }
-
+if ($municipality !== '') {
+    if (!valid_slug($municipality)) json_error('Invalid municipality.', 'invalid_municipality', 422);
+    $where[]  = 'municipality_slug = ?';
+    $params[] = $municipality;
+}
+if ($district > 0) {
+    $where[]  = 'district_no = ?';
+    $params[] = $district;
+}
 if ($search !== '') {
-    $where[]  = '(title LIKE ? OR location LIKE ?)';
-    $params[] = '%' . $search . '%';
-    $params[] = '%' . $search . '%';
-}
-
-// ── Build ORDER BY ────────────────────────────────────────────────────────────
-
-$orderBy = 'reviews_count DESC';                              // default: popular
-if ($sort === 'rating') $orderBy = 'rating DESC, reviews_count DESC';
-if ($sort === 'name')   $orderBy = 'title ASC';
-
-// ── Fetch spots ───────────────────────────────────────────────────────────────
-
-$sql = 'SELECT id, title, location, category, rating, reviews_count,
-               short_desc, description, image, lat, lng,
-               hours, entrance, contact, website
-        FROM spots';
-
-if (!empty($where)) {
-    $sql .= ' WHERE ' . implode(' AND ', $where);
-}
-$sql .= ' ORDER BY ' . $orderBy;
-
-$stmt = $pdo->prepare($sql);
-$stmt->execute($params);
-$spots = $stmt->fetchAll();
-
-if (empty($spots)) {
-    json_success([]);
-}
-
-// ── Fetch sub-tables in 4 queries (avoids N+1) ────────────────────────────────
-// Without this pattern, listing 8 spots would run 1 + (8×4) = 33 queries.
-// With it, exactly 5 queries are run regardless of how many spots exist.
-
-$ids         = array_column($spots, 'id');
-$placeholder = implode(',', array_fill(0, count($ids), '?'));
-
-/**
- * Fetches rows from a sub-table and groups them by spot_id.
- */
-function fetchSubTable(PDO $pdo, string $sql, array $ids): array
-{
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($ids);
-    $grouped = [];
-    foreach ($stmt->fetchAll() as $row) {
-        $grouped[$row['spot_id']][] = $row;
+    // Words of 3+ letters use the FULLTEXT index (prefix match: "hund*").
+    // Boolean-mode operators are stripped so user input is only ever words.
+    $words = array_filter(preg_split('/[^\p{L}\p{N}]+/u', $search), function ($w) {
+        return mb_strlen($w) >= 3;
+    });
+    $like = '%' . $search . '%';
+    if ($words) {
+        $against  = implode(' ', array_map(function ($w) { return '+' . $w . '*'; }, $words));
+        $where[]  = '(spot_id IN (SELECT spot_id FROM tourist_spots
+                                   WHERE MATCH(name, short_desc, description) AGAINST (? IN BOOLEAN MODE))
+                      OR municipality_name LIKE ?)';
+        $params[] = $against;
+        $params[] = $like;
+    } else {
+        $where[]  = '(name LIKE ? OR municipality_name LIKE ?)';
+        $params[] = $like;
+        $params[] = $like;
     }
-    return $grouped;
 }
 
-$activities = fetchSubTable($pdo,
-    "SELECT spot_id, activity FROM spot_activities WHERE spot_id IN ($placeholder) ORDER BY spot_id, sort_order",
-    $ids);
+$orders = [
+    'popular' => 'review_count DESC, avg_rating DESC, name',
+    'rating'  => 'avg_rating DESC, review_count DESC, name',
+    'name'    => 'name',
+];
+$orderBy = $orders[$sort] ?? $orders['popular'];
 
-$gallery = fetchSubTable($pdo,
-    "SELECT spot_id, image_url FROM spot_gallery WHERE spot_id IN ($placeholder) ORDER BY spot_id, sort_order",
-    $ids);
+$stmt = $pdo->prepare('SELECT * FROM v_spot_cards WHERE ' . implode(' AND ', $where) . ' ORDER BY ' . $orderBy);
+$stmt->execute($params);
 
-$tips = fetchSubTable($pdo,
-    "SELECT spot_id, tip FROM spot_tips WHERE spot_id IN ($placeholder) ORDER BY spot_id, sort_order",
-    $ids);
-
-$stats = fetchSubTable($pdo,
-    "SELECT spot_id, label, value FROM spot_stats WHERE spot_id IN ($placeholder) ORDER BY spot_id, sort_order",
-    $ids);
-
-// ── Assemble the final response (key names match the old spots.json shape) ────
-
-$out = [];
-foreach ($spots as $s) {
-    $id = $s['id'];
-
-    $out[] = [
-        'id'          => $id,
-        'title'       => $s['title'],
-        'location'    => $s['location'],
-        'category'    => $s['category'],
-        'rating'      => (float) $s['rating'],
-        'reviews'     => (int)   $s['reviews_count'],  // "reviews" matches spots.json key
-        'shortDesc'   => $s['short_desc'],              // camelCase matches spots.json
-        'description' => $s['description'],
-        'image'       => $s['image'],
-        'lat'         => $s['lat']  !== null ? (float) $s['lat']  : null,
-        'lng'         => $s['lng']  !== null ? (float) $s['lng']  : null,
-        'hours'       => $s['hours'],
-        'entrance'    => $s['entrance'],
-        'contact'     => $s['contact'],
-        'website'     => $s['website'],
-        'activities'  => array_column($activities[$id] ?? [], 'activity'),
-        'gallery'     => array_column($gallery[$id]    ?? [], 'image_url'),
-        'tips'        => array_column($tips[$id]       ?? [], 'tip'),
-        'stats'       => array_map(function ($r) {
-            return ['label' => $r['label'], 'value' => $r['value']];
-        }, $stats[$id] ?? []),
-    ];
-}
-
-json_success($out);
+json_success(format_spots($pdo, $stmt->fetchAll()));

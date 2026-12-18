@@ -34,9 +34,9 @@ if (!valid_email($email)) {
     json_error('Please provide a valid email address.', 'invalid_email', 422);
 }
 
-// Enforce minimum password length
-if (strlen($password) < 6) {
-    json_error('Password must be at least 6 characters.', 'weak_password', 422);
+// Enforce minimum password length (same rule as a password change in profile/update.php)
+if (strlen($password) < 8) {
+    json_error('Password must be at least 8 characters.', 'weak_password', 422);
 }
 
 // Split full name into first / last (split on first space)
@@ -44,8 +44,9 @@ $parts     = preg_split('/\s+/', trim($fullName), 2);
 $firstName = $parts[0] ?? $fullName;
 $lastName  = $parts[1] ?? '';
 
-// Check email uniqueness
-$stmt = $pdo->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
+// Check email uniqueness (uq_users_email also enforces it: a race ends in
+// error 1062, which db_errors.php turns into 409)
+$stmt = $pdo->prepare('SELECT user_id FROM users WHERE email = ? LIMIT 1');
 $stmt->execute([$email]);
 if ($stmt->fetch()) {
     json_error('That email is already registered.', 'email_taken', 409);
@@ -64,6 +65,7 @@ $userId = (int) $pdo->lastInsertId();
 // Auto-login: set session immediately after registration
 $_SESSION['user_id'] = $userId;
 session_regenerate_id(true);  // prevent session fixation
+db_set_app_user($pdo);
 
 json_success([
     'user' => [

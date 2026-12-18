@@ -1,58 +1,12 @@
+@import "../../global/variables.css";
+@import "../../global/base.css";
+@import "../../global/animations.css";
+@import "../../global/navbar.css";
+@import "../../global/footer.css";
+
 /* css/pages/map/main.css */
 
 /* Hero */
-.map-hero {
-    background: linear-gradient(160deg, var(--brand-green) 0%, var(--brand-green-hover) 100%);
-    padding: 140px 32px 90px;
-    text-align: center;
-    color: var(--white);
-    position: relative;
-    overflow: hidden;
-    margin-top: 68px; /* Offset for fixed navbar */
-}
-
-.map-hero-content {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    color: var(--white);
-}
-
-.map-hero-label {
-    font-family: 'Outfit', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.75);
-    margin-bottom: 12px;
-}
-
-.map-hero-content h1 {
-    font-family: 'Outfit', sans-serif;
-    font-size: 4rem;
-    font-weight: 600;
-    color: var(--white);
-    margin-bottom: 16px;
-    line-height: 1.1;
-}
-
-.map-hero-content p {
-    font-family: 'Inter', sans-serif;
-    font-size: 18px;
-    color: rgba(255,255,255,0.85);
-    max-width: 480px;
-    margin: 0 auto;
-    line-height: 1.5;
-}
-
-.map-hero-wave {
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    width: 100%;
-    display: block;
-}
 
 /* Map Layout */
 .map-container {
@@ -66,13 +20,13 @@
     min-height: 700px;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1024px) {
     .map-container {
         grid-template-columns: 320px 1fr;
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .map-container {
         grid-template-columns: 1fr;
         height: auto;
@@ -96,7 +50,7 @@
 }
 
 .map-sidebar h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-accent);
     font-size: 1.8rem;
     font-weight: 600;
     color: var(--dark);
@@ -104,7 +58,7 @@
 }
 
 .map-sidebar p {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     color: var(--text-light);
     margin-bottom: 24px;
@@ -115,7 +69,7 @@
     background: var(--white);
     border-radius: 12px;
     padding: 16px;
-    border: 1.5px solid #d1d5db;
+    border: 1.5px solid var(--border-strong);
     cursor: pointer;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
     display: flex;
@@ -131,9 +85,9 @@
 
 .map-card.active {
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(29, 158, 117, 0.20);
+    box-shadow: 0 6px 16px rgba(22, 130, 96, 0.20);
     border-color: var(--brand-green);
-    background: rgba(29, 158, 117, 0.04);
+    background: rgba(22, 130, 96, 0.04);
 }
 
 .map-card-img {
@@ -151,7 +105,7 @@
 }
 
 .map-card-title {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 15px;
     font-weight: 600;
     color: var(--dark);
@@ -159,7 +113,7 @@
 }
 
 .map-card-loc {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     color: var(--text-light);
 }
@@ -168,9 +122,9 @@
     display: inline-block;
     padding: 4px 10px;
     border-radius: 99px;
-    background: rgba(29, 158, 117, 0.1);
-    color: var(--brand-green);
-    font-family: 'Inter', sans-serif;
+    background: var(--brand);
+    color: var(--surface);
+    font-family: var(--font-body);
     font-size: 11px;
     font-weight: 600;
     margin-top: 8px;
@@ -207,7 +161,7 @@
     border: 1px solid #e2e8f0;
     border-radius: 8px; /* Changed from 50px to 8px for grid look */
     padding: 8px 4px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.75rem;
     font-weight: 600;
     color: #475569;
@@ -222,7 +176,7 @@
 
 .map-filter-btn.active {
     background: var(--brand-green);
-    color: #fff;
+    color: var(--surface);
     border-color: var(--brand-green);
 }
 
@@ -258,23 +212,23 @@
 .map-search-wrapper input {
     width: 100%;
     padding: 12px 16px 12px 40px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--border-strong);
     border-radius: 8px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.9rem;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 .map-search-wrapper input:focus {
     border-color: var(--brand-green);
-    box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.15);
+    box-shadow: 0 0 0 3px rgba(22, 130, 96, 0.15);
 }
 .map-search-icon {
     position: absolute;
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: #9ca3af;
+    color: var(--text-light);
     pointer-events: none;
 }
 
@@ -286,9 +240,9 @@
     margin-top: 6px;
 }
 .map-card-rating span {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--text-light);
     font-weight: 500;
 }
 .map-card-info {
@@ -307,7 +261,7 @@
     width: 240px !important;
 }
 .leaflet-popup-close-button {
-    color: #fff !important;
+    color: var(--surface) !important;
     text-shadow: 0 1px 3px rgba(0,0,0,0.8);
     top: 8px !important;
     right: 8px !important;
@@ -326,7 +280,7 @@
     padding: 16px;
 }
 .popup-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.1rem;
     font-weight: 600;
     color: var(--dark);
@@ -334,9 +288,9 @@
     margin-top: 0;
 }
 .popup-loc {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.8rem;
-    color: #6b7280;
+    color: var(--text-light);
     margin-bottom: 12px;
     display: flex;
     align-items: center;
@@ -346,9 +300,9 @@
     display: block;
     text-align: center;
     background: var(--brand-green);
-    color: #fff !important;
+    color: var(--surface) !important;
     text-decoration: none;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.85rem;
     font-weight: 600;
     padding: 8px 0;
@@ -361,7 +315,7 @@
 .popup-directions {
     display: block;
     text-align: center;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.75rem;
     color: var(--brand-green) !important;
     text-decoration: none;
@@ -371,6 +325,4 @@
 .popup-directions:hover {
     text-decoration: underline;
 }
-
-
 

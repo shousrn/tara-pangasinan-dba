@@ -1,0 +1,17 @@
+/* Towns pages: municipalities.html (list) and municipality.html (one town) */
+
+/* 1. Core & Variables */
+@import "../../global/variables.css";
+@import "../../global/base.css";
+
+/* 2. Global Utilities & Animations */
+@import "../../global/animations.css";
+
+/* 3. Global Layout Components */
+@import "../../global/navbar.css";
+@import "../../global/footer.css";
+
+/* 4. Reused page pieces: hero, controls bar, spot cards (explore) */
+@import "../explore/draft.css";
+@import "cards.css";
+@import "towns.css";

@@ -83,12 +83,14 @@ if ((int) $rate_stmt->fetchColumn() >= 5) {
 }
 
 // ── Insert ───────────────────────────────────────────────────
+// user_id links the message to the account when the sender is logged in
+// (NULL for guests; fk_contact_messages_user is ON DELETE SET NULL).
 $ins = $pdo->prepare("
     INSERT INTO contact_messages
-        (first_name, last_name, email, subject, message, ip_address, submitted_at)
-    VALUES (?, ?, ?, ?, ?, ?, NOW())
+        (user_id, first_name, last_name, email, subject, message, ip_address, submitted_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, NOW())
 ");
-$ins->execute([$first_name, $last_name, $email, $subject, $message, $ip]);
+$ins->execute([current_user_id(), $first_name, $last_name, $email, $subject, $message, $ip]);
 
 json_success([
     'stored' => true,
