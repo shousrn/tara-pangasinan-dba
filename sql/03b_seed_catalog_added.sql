@@ -11,8 +11,9 @@
 --     paraphrased, never copied. Nothing is invented: hours, fees, phone
 --     numbers and coordinates stay NULL unless a source gives them.
 --   * Photos are free-licensed Wikimedia Commons files in assets/images/added/,
---     credited in CREDITS.md and js/credits.js. Items with no fitting free photo
---     use assets/images/added/placeholder.svg (the site's green tile).
+--     credited in CREDITS.md and js/credits.js. Where no free photo of the item
+--     itself exists, a close stand-in is used and CREDITS.md says so (e.g. lemang
+--     for binungey, the same bamboo-tube rice dish).
 -- Runs after 03_seed_catalog.sql (needs its activities) and before the views.
 -- ─────────────────────────────────────────────────────────────────────────────
 
@@ -28,7 +29,7 @@ VALUES
      'umbrella-rocks', 'Umbrella Rocks', 'Coastal rock formations',
      'Rock formations on the coast of Barangay Sabangan, one of Agno''s natural attractions.',
      'The Umbrella Rocks are rock formations in Barangay Sabangan, Agno. The town lists them among its natural attractions, together with the Mabini River and its beaches, of which Agno Beach is the longest and best known.',
-     'assets/images/added/placeholder.svg', NULL, NULL, 'Sabangan, Agno', NULL),
+     'assets/images/added/umbrella-rocks.jpg', NULL, NULL, 'Sabangan, Agno', NULL),
 
     -- 2nd District · https://en.wikipedia.org/wiki/Manleluag_Spring_Protected_Landscape
     ((SELECT municipality_id FROM municipalities WHERE slug = 'mangatarem'), (SELECT category_id FROM categories WHERE name = 'Nature'),
@@ -91,7 +92,7 @@ VALUES
      'san-roque-dam', 'San Roque Dam', 'Embankment dam',
      'The largest dam in the Philippines, on the Agno River.',
      'The San Roque Dam is a 200-meter-tall, 1.2-kilometer-long embankment dam on the Agno River, run under the San Roque Multipurpose Project. It is the largest dam in the Philippines and spans the municipalities of San Manuel and San Nicolas.',
-     'assets/images/added/placeholder.svg', 16.145701, 120.683784, 'San Manuel and San Nicolas', NULL),
+     'assets/images/added/san-roque-dam.jpg', 16.145701, 120.683784, 'San Manuel and San Nicolas', NULL),
 
     -- 6th District · https://en.wikipedia.org/wiki/Balungao
     ((SELECT municipality_id FROM municipalities WHERE slug = 'balungao'), (SELECT category_id FROM categories WHERE name = 'Nature'),
@@ -134,17 +135,17 @@ INSERT INTO delicacies (municipality_id, slug, name, delicacy_type, short_desc, 
     ((SELECT municipality_id FROM municipalities WHERE slug = 'bolinao'), 'binungey', 'Binungey', 'Rice delicacy',
      'Glutinous rice cooked with coconut milk inside a hollow bamboo tube.',
      'Binungey is Bolinao''s rice delicacy: glutinous rice cooked with coconut milk inside a hollow bamboo tube.',
-     'assets/images/added/placeholder.svg', NULL, NULL),
+     'assets/images/added/binungey.jpg', NULL, NULL),
     -- 4th District · https://en.wikipedia.org/wiki/Mangaldan
     ((SELECT municipality_id FROM municipalities WHERE slug = 'mangaldan'), 'mangaldan-pindang', 'Mangaldan Pindang', 'Cured meat',
      'Carabeef tapa, Mangaldan''s One Town One Product.',
      'Pindang is a Filipino-style dried carabeef (carabao meat) tapa and Mangaldan''s One Town One Product (OTOP). The town celebrates it every year with the Pindang Festival.',
-     'assets/images/added/placeholder.svg', NULL, NULL),
+     'assets/images/added/mangaldan-pindang.jpg', NULL, NULL),
     -- 6th District · https://en.wikipedia.org/wiki/Asingan
     ((SELECT municipality_id FROM municipalities WHERE slug = 'asingan'), 'kankanen', 'Kankanen', 'Rice cake',
      'Rice cakes made from glutinous rice, the star of Asingan''s Kankanen Festival.',
      'Kankanen are rice cakes made from glutinous rice. Asingan celebrates them every year with the Kankanen Festival, where the town''s barangays serve them on bilao (round woven trays).',
-     'assets/images/added/placeholder.svg', NULL, NULL);
+     'assets/images/added/kankanen.jpg', NULL, NULL);
 
 -- ─── Festivals ───────────────────────────────────────────────────────────────
 INSERT INTO festivals (municipality_id, featured_delicacy_id, slug, name, short_desc, description, image, month_start, month_end, fixed_day, schedule_note) VALUES
@@ -153,13 +154,13 @@ INSERT INTO festivals (municipality_id, featured_delicacy_id, slug, name, short_
      'galila-hundred-islands-festival', 'Galila Hundred Islands Festival',
      'Alaminos City''s yearly festival from March 16 to 21, with the 100 Islands Adventure Race.',
      'The Galila Hundred Islands Festival is held in Alaminos City every year from March 16 to 21. Galila means "come" in the local language, and the festival includes the 100 Islands Adventure Race.',
-     'assets/images/added/placeholder.svg', 3, NULL, 16, 'March 16 to 21'),
+     'assets/images/added/galila-hundred-islands-festival.jpg', 3, NULL, 16, 'March 16 to 21'),
     -- 3rd District · https://en.wikipedia.org/wiki/Bayambang
     ((SELECT municipality_id FROM municipalities WHERE slug = 'bayambang'), NULL,
      'malangsi-fishtival', 'Malangsi Fishtival',
      'Bayambang''s fish festival in the first week of April, with grilling in the streets.',
      'Bayambang celebrates the Malangsi Fishtival during the first week of April; locally it is called "Kalutan tan Gayaga ed Dalan" and includes street grilling. The town also holds the Guinness World Record for the longest barbecue grill, set on April 5, 2014 for its 400th anniversary.',
-     'assets/images/added/placeholder.svg', 4, NULL, NULL, 'First week of April'),
+     'assets/images/added/malangsi-fishtival.jpg', 4, NULL, NULL, 'First week of April'),
     -- 4th District · https://en.wikipedia.org/wiki/Mangaldan
     ((SELECT municipality_id FROM municipalities WHERE slug = 'mangaldan'), (SELECT delicacy_id FROM delicacies WHERE slug = 'mangaldan-pindang'),
      'pindang-festival', 'Pindang Festival',
@@ -171,7 +172,7 @@ INSERT INTO festivals (municipality_id, featured_delicacy_id, slug, name, short_
      'begnas-festival', 'Begnas Festival',
      'Sison''s October thanksgiving festival at the New Public Market.',
      'Sison celebrates the Begnas festival every October at the New Public Market; begnas is a Sagada word for thanksgiving. Foreign residents and indigenous communities, including Kankanaeys, Ibalois and visitors from Baguio, join the yearly event.',
-     'assets/images/added/placeholder.svg', 10, NULL, NULL, NULL),
+     'assets/images/added/begnas-festival.jpg', 10, NULL, NULL, NULL),
     -- 6th District · https://en.wikipedia.org/wiki/Asingan
     ((SELECT municipality_id FROM municipalities WHERE slug = 'asingan'), (SELECT delicacy_id FROM delicacies WHERE slug = 'kankanen'),
      'kankanen-festival', 'Kankanen Festival',
