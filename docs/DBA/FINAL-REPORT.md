@@ -2499,7 +2499,7 @@ ALTER USER 'tara_report'@'localhost' IDENTIFIED BY '…';
 ALTER USER 'tara_admin'@'localhost'  IDENTIFIED BY '…';
 ```
 
-XAMPP's `root` keeps its empty password locally, because phpMyAdmin's default XAMPP configuration logs in as passwordless root (handoff §4.9). That is acceptable only on a development machine where port 3307 is not reachable from the network.
+XAMPP's `root` keeps its empty password locally, because phpMyAdmin's default XAMPP configuration logs in as passwordless root (handoff §4.9). That is acceptable only on a development machine where the MySQL port is not reachable from the network. Every account is `@localhost`, so a login from another machine is refused even though XAMPP's MariaDB listens on all interfaces (see the hardening tip in [09-DB-REVIEW.md](09-DB-REVIEW.md#7-weak-spots-and-what-to-say)).
 
 ---
 
@@ -2576,7 +2576,8 @@ Nine `AFTER` triggers (INSERT, UPDATE and DELETE on `bookings`, `reviews` and `u
 | Malicious uploads | Review photos: max 5 MB, type detected from the file content (`finfo`), not the name; saved under a random name with the extension chosen from the detected type. The file is deleted if the transaction rolls back. | `includes/reviews.php` |
 | Contact-form spam | Max 5 messages per IP address per hour | `api/contact/submit.php` |
 | Leaked error details | DB errors become clean JSON (below); PHP `display_errors Off`, details only in the server log | `includes/db_errors.php`, `.htaccess` |
-| Exposed source / credentials / dumps | `sql/`, `config/`, `includes/`, `docs/`, `scripts/`, `backups/` each carry `Require all denied` (HTTP 403); directory listing off | `*/.htaccess` |
+| Exposed source / credentials / dumps | `sql/`, `config/`, `includes/`, `docs/`, `scripts/`, `backups/` and `data/` each carry `Require all denied` (HTTP 403); the repository folder `.git/` (and `.claude/`, `.vscode/`) answers **404**; dotfiles and `*.md`, `*.ps1`, `*.sql`, `*.log`, `*.bak` anywhere are denied; directory listing off. Checked 2026-12-18: before this rule `.git/config` was readable over HTTP | `.htaccess`, `*/.htaccess` |
+| Scripts smuggled in as uploads | Besides the `finfo` check, `assets/images/reviews/.htaccess` turns the PHP engine off and denies script extensions in the upload folder (a test `.php` file there returns 403) | `assets/images/reviews/.htaccess` |
 | Data in the browser | `localStorage` holds only `tara_session` (a UI hint). Profile, bookings and saved spots always come from the API; the v1 keys `tara_saved` and `tara_user` are deleted on load. | `js/main.js` |
 
 #### Database errors → HTTP
@@ -2599,7 +2600,6 @@ An uncaught exception goes through the same mapping (`set_exception_handler`) af
 #### Known limits
 
 - The session cookie has `secure => false` because the local demo runs on plain HTTP. On HTTPS it must be `true`.
-- `data/spots.json` (the seed source) is readable over HTTP. It holds only public catalog text, no personal data.
 - `tara_report` / `tara_admin` placeholder passwords and passwordless `root` are local-demo settings (section 1).
 
 ---

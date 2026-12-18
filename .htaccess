@@ -27,3 +27,15 @@ Options -Indexes
     php_flag display_errors Off
     php_flag log_errors On
 </IfModule>
+
+# ─── Files that are never part of the site ────────────────────────────────────
+# The repository itself (.git/ holds the full source and history), tool folders
+# and project notes. 404 rather than 403, so their existence is not confirmed.
+# config/, includes/, sql/, docs/, scripts/, backups/ and data/ have their own
+# "Require all denied" .htaccess.
+RedirectMatch 404 "/\.(git|github|claude|vscode)(/|$)"
+<FilesMatch "(^\.|\.(md|ps1|sql|log|bak)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>

@@ -273,7 +273,7 @@
                     updateSidebarDisplay(cachedProfile);
                 })
                 .catch(function (err) {
-                    if (err.code === 'AUTH_REQUIRED') {
+                    if (err.status === 401 || err.code === 'auth_required') {
                         window.location.href = 'login.html';
                         return;
                     }
@@ -490,8 +490,8 @@
                     listEl.innerHTML = data.bookings.map(renderBookingCard).join('');
                 })
                 .catch(function (err) {
-                    if (err.code === 'AUTH_REQUIRED') {
-                        window.location.href = 'index.html';
+                    if (err.status === 401 || err.code === 'auth_required') {
+                        window.location.href = 'login.html';
                         return;
                     }
                     listEl.innerHTML = '<div class="state state-error" role="alert"><p class="state-title">Could not load your bookings</p><p>' + escapeHTML(err.message) + '</p><button type="button" class="btn-secondary" onclick="loadBookings()">Try again</button></div>';

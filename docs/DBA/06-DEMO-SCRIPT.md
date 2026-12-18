@@ -1,6 +1,6 @@
 # 06 — Demo Script
 
-Run-sheet for the live presentation on **Shouma's laptop** (about 20–25 minutes). Each step says what to do, what the panel should see, and which DBA concept it shows. Updated 2026-12-18 for the district and town redesign, the 19 added spots, delicacies and festivals, the "Did you know?" facts, and the phpMyAdmin test sheet ([07-TEST-SHEET.md](07-TEST-SHEET.md)).
+Run-sheet for the live presentation on **Shouma's laptop** (about 20–25 minutes). Each step says what to do, what the panel should see, and which DBA concept it shows. Updated 2026-12-18 for the district and town redesign, the 19 added spots, delicacies and festivals, the "Did you know?" facts, and the phpMyAdmin test sheet ([07-TEST-SHEET.md](07-TEST-SHEET.md)); later the same day for photos on every town and item and the extra security rules. Before the day, work through the full checklist in [08-TEST-CHECKLIST.md](08-TEST-CHECKLIST.md); for the panel's questions, read [09-DB-REVIEW.md](09-DB-REVIEW.md).
 
 **Contents:** [Who presents what](#who-presents-what) · [Tonight](#tonight-the-day-before) · [Morning of](#morning-of-the-presentation) · [1 App](#1-the-app-on-the-database--6-min) · [2 phpMyAdmin + test sheet](#2-phpmyadmin-crud-and-the-rules-with-the-test-sheet--6-min) · [3 Query pack](#3-the-query-pack--3-min) · [4 Security](#4-security--3-min) · [5 Locking](#5-two-session-lock-demo--2-min) · [6 Backup](#6-backup--restore--verify--2-min) · [Questions](#7-questions-the-panel-may-ask) · [If something goes wrong](#8-if-something-goes-wrong) · [After](#after-the-demo)
 
@@ -75,7 +75,7 @@ Demo account: `demo@panel.test` / `panelpass1`.
 | **Plan** → book *Patar Beach Sunset Experience*, tomorrow or later, any slot, an add-on, promo `TARA10` | Booking reference and total | One transaction: tour row locked `FOR UPDATE`, capacity summed, prices snapshotted, total recomputed on the server |
 | **Profile → Bookings** → cancel it | Status *cancelled* | `sp_cancel_booking` checks ownership and state; the status trigger sets `cancelled_at`; the audit trigger records it |
 
-Places with no free-licensed photo (for example San Roque Dam, Binungey) show a drawn landscape marked **No photo yet**. That's deliberate: no photo was invented or taken without a licence (credits in `CREDITS.md` and on the About page).
+Every town, spot, delicacy and festival has a free-licensed photo (credits in `CREDITS.md` and on the About page). Where no free photo of the item itself exists, the closest one is used and marked **Stand-in** in `CREDITS.md`: Binungey shows lemang (the same bamboo rice dish), Mangaldan Pindang, Kankanen, the Galila and Begnas festivals show related scenes.
 
 ## 2. phpMyAdmin: CRUD and the rules, with the test sheet (≈ 6 min)
 
@@ -142,6 +142,8 @@ Expected: 25 lines ending in `PASS`. Point at:
 - `tara_report: read users.password_hash -> expect 1143`: column-level privilege (T15 showed the same in phpMyAdmin).
 - `tara_admin: create another database -> expect 1044`: admin of one database, not the server.
 
+Optionally show the web side in the browser: `…/tara-pangasinan/config/database.php` and `…/sql/09_security.sql` answer **403**, `…/.git/config` answers **404** (the repository is not served).
+
 Then **Q84** (audit trail of a cancellation) and **Q85** (a password change is audited as `"password_changed": true`, never the hash) in [03-QUERY-PACK.md](03-QUERY-PACK.md). Details: [04-SECURITY.md](04-SECURITY.md).
 
 ## 5. Two-session lock demo (≈ 2 min)
@@ -179,10 +181,11 @@ Expected: the restore into `tara_pangasinan_restore` ends with `82 checks: 82 PA
 | Why is the rating not a column? | v1 stored ratings, and they drifted from the reviews (4,948 "reviews" with 3 real rows). Now `v_spot_cards` computes `AVG()` and `COUNT()` from `reviews` on every request (test T06). |
 | Why no admin page? | The instructor said the DBMS is enough. An admin page would need a database account that can change the catalog, which would weaken the least-privilege design: the app's account `tara_app` can't. Catalog CRUD is done in phpMyAdmin as `tara_admin` (section 2). |
 | Where does the data come from? | `docs/DBA/data/`: PSA census figures via PhilAtlas and each town's Wikipedia page, with every source listed. The 19 items added on 2026-12-18 each cite their source page in `sql/03b_seed_catalog_added.sql`. Nothing is invented: unknown hours, fees and coordinates stay `NULL`. |
-| Why do some places say "No photo yet"? | We only use free-licensed photos and credit each one. Where none fits, the page says so instead of showing a wrong place. |
+| Are all the photos of the real places? | All 48 town photos and most item photos are. Five items had no free photo at all, so they show the closest free photo, marked **Stand-in** in `CREDITS.md` with what it really shows. Every photo is free-licensed and credited. |
 | Deleting Bolinao fails on the *delicacies* key, not the spots key. Why? | `ON DELETE RESTRICT` on every content table; Bolinao has spots, a delicacy (Binungey) and tours. MariaDB reports the first foreign key it checks; any of them blocks the delete. |
 | Why is `users.city` not a foreign key? | It's free profile text and users can live outside Pangasinan; a foreign key to the 48 towns would reject valid input. |
 | Isn't the JSON in `audit_log` a 1NF violation? | A log keeps a copy of the row as it was, a document rather than a fact to query by column. It's checked with `JSON_VALID`, written only by triggers, and has no foreign key so history survives deletes. |
+| How secure is it outside this laptop? | Each account is `@localhost` only and each has only what it needs. For a real deployment we would set the placeholder passwords, bind MariaDB to 127.0.0.1 and serve over HTTPS ([09-DB-REVIEW.md §7](09-DB-REVIEW.md#7-weak-spots-and-what-to-say)). |
 | Is the ERD in the report? | Yes, report §4 (and `docs/DBA/ERD.md`): 29 tables and 32 relationships, generated from the live schema. |
 | How do you know the expected results are right? | They're never typed by hand: `run-queries.ps1` runs each query and checks its row count and errors; the test sheet is generated by `scripts/build-test-sheet.php` from real runs. |
 

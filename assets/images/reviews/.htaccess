@@ -1,0 +1,11 @@
+# Review photos are uploaded by users. The API only saves JPEG/PNG/WebP files
+# (checked with finfo, renamed rev_<time>_<random>.<ext>), but as a second
+# line of defence nothing in this folder may run as a script.
+<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh|asp|aspx|jsp|html?|svg)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
