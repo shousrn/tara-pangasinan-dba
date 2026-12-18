@@ -620,7 +620,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Breadcrumb follows the hierarchy: Pangasinan › District › Town › Spot
         var bcDistrict = document.getElementById('bc-district');
         bcDistrict.textContent = spot.district.name;
-        bcDistrict.href = 'municipalities.html#district-' + spot.district.no;
+        bcDistrict.href = 'municipalities.html?district=' + spot.district.no;
         var bcTown = document.getElementById('bc-town');
         bcTown.textContent = spot.municipality.name;
         bcTown.href = 'municipality.html?slug=' + encodeURIComponent(spot.municipality.slug);

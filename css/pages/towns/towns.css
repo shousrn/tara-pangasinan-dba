@@ -53,25 +53,91 @@
     scroll-margin-top: 170px;   /* sticky navbar + controls bar */
 }
 
-.district-block-head {
+/* Photo banner that opens each district (same idea as a town's photo header) */
+.district-banner {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 210px;
+    margin-bottom: 24px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-strong) 100%);
+    box-shadow: var(--shadow-sm);
+}
+
+.district-banner > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Dark on the text side only, so the photo still shows */
+.district-banner:not(.no-photo)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(12, 32, 26, 0.86) 0%, rgba(12, 32, 26, 0.62) 45%, rgba(12, 32, 26, 0.12) 100%);
+}
+
+.district-banner-text {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    padding: 26px 30px;
+}
+
+.district-banner h2 {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--white);
+}
+
+.district-banner p {
+    margin: 0 0 14px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.district-banner-stats {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 16px;
-    margin-bottom: 18px;
-}
-
-.district-block-head h2 {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    font-weight: 600;
-    color: var(--dark-footer);
-}
-
-.district-block-head p {
+    gap: 6px 22px;
     font-family: var(--font-body);
     font-size: 13px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.district-banner-stats strong {
+    margin-right: 4px;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--white);
+}
+
+@media (max-width: 600px) {
+    .district-banner { min-height: 0; }
+    .district-banner-text { padding: 20px; }
+    .district-banner h2 { font-size: 1.5rem; }
+}
+
+/* One line on a town page that says what isn't listed yet */
+.town-note {
+    max-width: 1280px;
+    margin: 28px auto 0;
+    padding: 0 32px;
+    font-family: var(--font-body);
+    font-size: 14px;
     color: var(--text-light);
+    text-align: center;
 }
 
 .towns-grid {
