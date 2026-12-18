@@ -1,6 +1,6 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Query pack 09 — Indexes, EXPLAIN, full-text search, character set
--- Honest caveat: with 14 spots and 15 bookings every table fits in one page,
+-- Honest caveat: with 25 spots and 15 bookings every table fits in one page,
 -- so the optimizer may prefer a full scan even when an index exists. Read
 -- possible_keys (what COULD be used) as well as key (what WAS used); the
 -- difference grows with the data.
@@ -56,7 +56,7 @@ EXPLAIN SELECT name FROM tourist_spots WHERE MATCH(name, short_desc, description
 
 -- ── Q93 · FULLTEXT versus LIKE: whole words and relevance ──
 -- Concept: LIKE '%beach%' matches any substring ("beaches" too) and only says yes/no; MATCH … AGAINST matches whole words and ranks them by relevance.
--- Expected: 6 rows found by LIKE; Hundred Islands only says "beaches", so its FULLTEXT relevance is 0.
+-- Expected: 8 rows found by LIKE; Hundred Islands only says "beaches", so its FULLTEXT relevance is 0.
 SELECT name,
        CONCAT_WS(' ', name, short_desc, description) LIKE '%beach%' AS like_match,
        ROUND(MATCH(name, short_desc, description) AGAINST ('beach'), 4) AS fulltext_relevance

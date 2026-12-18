@@ -165,7 +165,7 @@ WHERE m.slug = 'bolinao';
 +--------------+--------------+--------------+-----------------+-------+------------+-----------+
 | municipality | district     | lgu_type     | population_2024 | spots | delicacies | festivals |
 +--------------+--------------+--------------+-----------------+-------+------------+-----------+
-| Bolinao      | 1st District | Municipality |           84658 |     5 |          0 |         0 |
+| Bolinao      | 1st District | Municipality |           84658 |     5 |          1 |         0 |
 +--------------+--------------+--------------+-----------------+-------+------------+-----------+
 ```
 
@@ -213,20 +213,20 @@ DELETE FROM municipalities WHERE slug = 'bolinao';
 ```
 
 ```text
-ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (`tara_pangasinan`.`tourist_spots`, CONSTRAINT `fk_tourist_spots_municipality` FOREIGN KEY (`municipality_id`) REFERENCES `municipalities` (`municipality_id`))
+ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (`tara_pangasinan`.`delicacies`, CONSTRAINT `fk_delicacies_municipality` FOREIGN KEY (`municipality_id`) REFERENCES `municipalities` (`municipality_id`))
 ```
 
 ### Q05 — DELETE with CASCADE: a municipality with no content
 
 **Concept:** ON DELETE CASCADE removes the census rows with their town; ON DELETE SET NULL would clear a capital reference.  
-**Expected:** Asingan's 3 census rows go with it (3 before, 0 after, 1 row); rolled back.  
+**Expected:** Umingan's 3 census rows go with it (3 before, 0 after, 1 row); rolled back.  
 **Check:** PASS — the output below matches
 
 ```sql
 START TRANSACTION;
 SELECT COUNT(*) AS census_rows_before FROM municipality_populations
- WHERE municipality_id = (SELECT municipality_id FROM municipalities WHERE slug = 'asingan');
-SET @town := (SELECT municipality_id FROM municipalities WHERE slug = 'asingan');
+ WHERE municipality_id = (SELECT municipality_id FROM municipalities WHERE slug = 'umingan');
+SET @town := (SELECT municipality_id FROM municipalities WHERE slug = 'umingan');
 DELETE FROM municipalities WHERE municipality_id = @town;
 SELECT COUNT(*) AS census_rows_after FROM municipality_populations WHERE municipality_id = @town;
 ROLLBACK;
@@ -580,7 +580,7 @@ WHERE ts.slug = 'patar-beach';
 ### Q19 — INNER vs LEFT JOIN: municipalities with no tourist spot
 
 **Concept:** LEFT JOIN … IS NULL finds the "no match" rows an INNER JOIN would hide.  
-**Expected:** 39 rows (only 9 of the 48 towns have a spot in the seed).  
+**Expected:** 30 rows (18 of the 48 towns have a spot in the seed).  
 **Check:** PASS — the output below matches
 
 ```sql
@@ -596,29 +596,23 @@ ORDER BY d.district_no, m.name;
 +-----------------+--------------+
 | name            | district     |
 +-----------------+--------------+
-| Agno            | 1st District |
 | Bani            | 1st District |
 | Infanta         | 1st District |
 | Mabini          | 1st District |
 | Sual            | 1st District |
 | Aguilar         | 2nd District |
 | Basista         | 2nd District |
-| Binmaley        | 2nd District |
 | Bugallon        | 2nd District |
 | Labrador        | 2nd District |
-| Mangatarem      | 2nd District |
 | Urbiztondo      | 2nd District |
 | Bayambang       | 3rd District |
-| Calasiao        | 3rd District |
 | Malasiqui       | 3rd District |
 | Mapandan        | 3rd District |
 | San Carlos City | 3rd District |
 | Santa Barbara   | 3rd District |
-| Dagupan City    | 4th District |
 | Mangaldan       | 4th District |
 | San Fabian      | 4th District |
 | San Jacinto     | 4th District |
-| Alcala          | 5th District |
 | Bautista        | 5th District |
 | Binalonan       | 5th District |
 | Laoac           | 5th District |
@@ -626,11 +620,8 @@ ORDER BY d.district_no, m.name;
 | Santo Tomas     | 5th District |
 | Sison           | 5th District |
 | Urdaneta City   | 5th District |
-| Villasis        | 5th District |
 | Asingan         | 6th District |
-| Balungao        | 6th District |
 | Rosales         | 6th District |
-| San Manuel      | 6th District |
 | San Nicolas     | 6th District |
 | San Quintin     | 6th District |
 | Santa Maria     | 6th District |
@@ -661,7 +652,7 @@ SELECT
 +-----------+------------------+-----------------------+
 | all_towns | towns_with_spots | towns_without_content |
 +-----------+------------------+-----------------------+
-|        48 |                9 |                    36 |
+|        48 |               18 |                    26 |
 +-----------+------------------+-----------------------+
 ```
 
@@ -778,7 +769,7 @@ ORDER BY b.booking_id;
 ### Q24 — Festivals with their featured delicacy
 
 **Concept:** optional FK (featured_delicacy_id, ON DELETE SET NULL) read with LEFT JOIN; same-table join path to two towns.  
-**Expected:** 5 rows; 2 festivals feature a delicacy.  
+**Expected:** 10 rows; 4 festivals feature a delicacy.  
 **Check:** PASS — the output below matches
 
 ```sql
@@ -791,15 +782,20 @@ ORDER BY f.name;
 ```
 
 ```text
-+---------------------------+---------------+-------------------+---------------+
-| festival                  | festival_town | featured_delicacy | delicacy_town |
-+---------------------------+---------------+-------------------+---------------+
-| Calasiao Puto Festival    | Calasiao      | Puto Calasiao     | Calasiao      |
-| Dagupan Bangus Festival   | Dagupan City  | Dagupan Bangus    | Dagupan City  |
-| Lingayen Bagoong Festival | Lingayen      | NULL              | NULL          |
-| Pista'y Dayat Festival    | Lingayen      | NULL              | NULL          |
-| Villasis Talong Festival  | Villasis      | NULL              | NULL          |
-+---------------------------+---------------+-------------------+---------------+
++---------------------------------+---------------+-------------------+---------------+
+| festival                        | festival_town | featured_delicacy | delicacy_town |
++---------------------------------+---------------+-------------------+---------------+
+| Begnas Festival                 | Sison         | NULL              | NULL          |
+| Calasiao Puto Festival          | Calasiao      | Puto Calasiao     | Calasiao      |
+| Dagupan Bangus Festival         | Dagupan City  | Dagupan Bangus    | Dagupan City  |
+| Galila Hundred Islands Festival | Alaminos City | NULL              | NULL          |
+| Kankanen Festival               | Asingan       | Kankanen          | Asingan       |
+| Lingayen Bagoong Festival       | Lingayen      | NULL              | NULL          |
+| Malangsi Fishtival              | Bayambang     | NULL              | NULL          |
+| Pindang Festival                | Mangaldan     | Mangaldan Pindang | Mangaldan     |
+| Pista'y Dayat Festival          | Lingayen      | NULL              | NULL          |
+| Villasis Talong Festival        | Villasis      | NULL              | NULL          |
++---------------------------------+---------------+-------------------+---------------+
 ```
 
 ### Q25 — Self-join: towns in the same district as Bolinao
@@ -840,7 +836,7 @@ GROUP BY / HAVING, and the province totals DERIVED from the towns: the schema ne
 ### Q26 — Counts per district
 
 **Concept:** GROUP BY with COUNT(DISTINCT …) across LEFT JOINs (DISTINCT stops the join fan-out from inflating counts).  
-**Expected:** 6 rows, one per district; the columns add up to 48 towns, 14 spots, 5 delicacies, 5 festivals.  
+**Expected:** 6 rows, one per district; the columns add up to 48 towns, 25 spots, 8 delicacies, 10 festivals.  
 **Check:** PASS — the output below matches
 
 ```sql
@@ -864,19 +860,19 @@ ORDER BY d.district_no;
 +-------------+--------------+-------+-------+------------+-----------+
 | district_no | district     | towns | spots | delicacies | festivals |
 +-------------+--------------+-------+-------+------------+-----------+
-|           1 | 1st District |    10 |     9 |          1 |         0 |
-|           2 | 2nd District |     8 |     2 |          0 |         2 |
-|           3 | 3rd District |     6 |     0 |          1 |         1 |
-|           4 | 4th District |     5 |     1 |          2 |         1 |
-|           5 | 5th District |     9 |     0 |          1 |         1 |
-|           6 | 6th District |    10 |     2 |          0 |         0 |
+|           1 | 1st District |    10 |    10 |          2 |         1 |
+|           2 | 2nd District |     8 |     5 |          0 |         2 |
+|           3 | 3rd District |     6 |     1 |          1 |         2 |
+|           4 | 4th District |     5 |     3 |          3 |         2 |
+|           5 | 5th District |     9 |     2 |          1 |         2 |
+|           6 | 6th District |    10 |     4 |          1 |         1 |
 +-------------+--------------+-------+-------+------------+-----------+
 ```
 
 ### Q27 — HAVING: towns with 2 or more spots
 
 **Concept:** HAVING filters groups after aggregation; WHERE filters rows before it.  
-**Expected:** 2 rows (Bolinao 5, Lingayen 2).  
+**Expected:** 3 rows (Bolinao 5, Lingayen 3, Dagupan City 2).  
 **Check:** PASS — the output below matches
 
 ```sql
@@ -889,12 +885,13 @@ ORDER BY spots DESC, m.name;
 ```
 
 ```text
-+----------+-------+
-| name     | spots |
-+----------+-------+
-| Bolinao  |     5 |
-| Lingayen |     2 |
-+----------+-------+
++--------------+-------+
+| name         | spots |
++--------------+-------+
+| Bolinao      |     5 |
+| Lingayen     |     3 |
+| Dagupan City |     2 |
++--------------+-------+
 ```
 
 ### Q28 — Province population per census year
@@ -964,10 +961,10 @@ ORDER BY avg_rating DESC, c.name;
 +------------+-------+---------+------------+
 | category   | spots | reviews | avg_rating |
 +------------+-------+---------+------------+
-| Beach      |     5 |      18 |       4.39 |
-| Nature     |     5 |      13 |       4.31 |
-| Historical |     4 |       9 |       4.11 |
-| Religious  |     0 |       0 |       NULL |
+| Beach      |     6 |      18 |       4.39 |
+| Nature     |     9 |      13 |       4.31 |
+| Historical |     5 |       9 |       4.11 |
+| Religious  |     5 |       0 |       NULL |
 +------------+-------+---------+------------+
 ```
 
@@ -1208,7 +1205,7 @@ WHERE EXISTS (SELECT 1 FROM bookings b WHERE b.user_id = u.user_id)
 ### Q39 — NOT EXISTS: spots nobody has saved yet
 
 **Concept:** anti-join with a correlated NOT EXISTS.  
-**Expected:** 5 rows.  
+**Expected:** 16 rows.  
 **Check:** PASS — the output below matches
 
 ```sql
@@ -1220,15 +1217,26 @@ ORDER BY ts.name;
 ```
 
 ```text
-+----------------------------+-----------+
-| name                       | town      |
-+----------------------------+-----------+
-| Enchanted Cave             | Bolinao   |
-| Sky Plaza                  | Natividad |
-| St. James the Great Parish | Bolinao   |
-| Tambobong Beach            | Dasol     |
-| Tayug Sunflower Eco Park   | Tayug     |
-+----------------------------+-----------+
++------------------------------------------+--------------+
+| name                                     | town         |
++------------------------------------------+--------------+
+| Binmaley Church                          | Binmaley     |
+| Calasiao Church                          | Calasiao     |
+| Dagupan Cathedral                        | Dagupan City |
+| Enchanted Cave                           | Bolinao      |
+| Holy Cross Parish Church                 | Alcala       |
+| Manleluag Hot Spring Protected Landscape | Mangatarem   |
+| Mount Balungao                           | Balungao     |
+| Saint Anthony the Abbot Parish Church    | Villasis     |
+| San Roque Dam                            | San Manuel   |
+| Sky Plaza                                | Natividad    |
+| St. James the Great Parish               | Bolinao      |
+| Tambobong Beach                          | Dasol        |
+| Tayug Sunflower Eco Park                 | Tayug        |
+| Tondaligan Beach                         | Dagupan City |
+| Umbrella Rocks                           | Agno         |
+| Urduja House                             | Lingayen     |
++------------------------------------------+--------------+
 ```
 
 ### Q40 — Correlated subquery: each town's best-rated spot
@@ -1262,7 +1270,7 @@ ORDER BY c.avg_rating DESC, town;
 ### Q41 — IN: festivals held in towns that also have a beach
 
 **Concept:** IN (subquery) returning a set of keys.  
-**Expected:** 2 rows (both in Lingayen).  
+**Expected:** 3 rows (two in Lingayen, one in Dagupan City).  
 **Check:** PASS — the output below matches
 
 ```sql
@@ -1277,12 +1285,13 @@ ORDER BY f.name;
 ```
 
 ```text
-+---------------------------+----------+
-| festival                  | town     |
-+---------------------------+----------+
-| Lingayen Bagoong Festival | Lingayen |
-| Pista'y Dayat Festival    | Lingayen |
-+---------------------------+----------+
++---------------------------+--------------+
+| festival                  | town         |
++---------------------------+--------------+
+| Dagupan Bangus Festival   | Dagupan City |
+| Lingayen Bagoong Festival | Lingayen     |
+| Pista'y Dayat Festival    | Lingayen     |
++---------------------------+--------------+
 ```
 
 ### Q42 — ALL: tours that cost more than every festival tour
@@ -1604,7 +1613,7 @@ SELECT
 +------------+----------------+
 | with_union | with_union_all |
 +------------+----------------+
-|         12 |             13 |
+|         22 |             27 |
 +------------+----------------+
 ```
 
@@ -1788,7 +1797,7 @@ ORDER BY name;
 +---------------+----------------+-----------------+------------+---------------+-----------------+------------+
 | name          | lgu_type       | population_year | population | land_area_km2 | density_per_km2 | spot_count |
 +---------------+----------------+-----------------+------------+---------------+-----------------+------------+
-| Agno          | Municipality   |            2024 |      29270 |        169.75 |           172.4 |          0 |
+| Agno          | Municipality   |            2024 |      29270 |        169.75 |           172.4 |          1 |
 | Alaminos City | Component City |            2024 |     100430 |        164.26 |           611.4 |          1 |
 | Anda          | Municipality   |            2024 |      42688 |         74.55 |           572.6 |          1 |
 | Bani          | Municipality   |            2024 |      52715 |        179.65 |           293.4 |          0 |
@@ -1818,12 +1827,12 @@ ORDER BY district_no;
 +-------------+---------------+--------------------+------------+------------------+---------------------+-----------------+------------+-----------------+
 | district_no | district_name | municipality_count | city_count | total_population | total_land_area_km2 | total_barangays | spot_count | avg_spot_rating |
 +-------------+---------------+--------------------+------------+------------------+---------------------+-----------------+------------+-----------------+
-|           1 | 1st District  |                 10 |          1 |           456894 |             1758.81 |             211 |          9 |            4.40 |
-|           2 | 2nd District  |                  8 |          0 |           518738 |             1080.26 |             231 |          2 |            3.86 |
-|           3 | 3rd District  |                  6 |          1 |           713514 |              575.08 |             304 |          0 |            NULL |
-|           4 | 4th District  |                  5 |          1 |           497112 |              266.81 |             140 |          1 |            4.33 |
-|           5 | 5th District  |                  9 |          1 |           528814 |              594.54 |             212 |          0 |            NULL |
-|           6 | 6th District  |                 10 |          0 |           473468 |             1175.09 |             266 |          2 |            NULL |
+|           1 | 1st District  |                 10 |          1 |           456894 |             1758.81 |             211 |         10 |            4.40 |
+|           2 | 2nd District  |                  8 |          0 |           518738 |             1080.26 |             231 |          5 |            3.86 |
+|           3 | 3rd District  |                  6 |          1 |           713514 |              575.08 |             304 |          1 |            NULL |
+|           4 | 4th District  |                  5 |          1 |           497112 |              266.81 |             140 |          3 |            4.33 |
+|           5 | 5th District  |                  9 |          1 |           528814 |              594.54 |             212 |          2 |            NULL |
+|           6 | 6th District  |                 10 |          0 |           473468 |             1175.09 |             266 |          4 |            NULL |
 +-------------+---------------+--------------------+------------+------------------+---------------------+-----------------+------------+-----------------+
 ```
 
@@ -1855,7 +1864,7 @@ LIMIT 5;
 ### Q61 — v_festival_calendar
 
 **Concept:** CASE builds a readable "when" label from month_start / month_end / fixed_day.  
-**Expected:** 5 rows.  
+**Expected:** 10 rows.  
 **Check:** PASS — the output below matches
 
 ```sql
@@ -1865,21 +1874,26 @@ ORDER BY COALESCE(month_start, 13), name;
 ```
 
 ```text
-+---------------------------+-------------------+-------------+-----------+-----------+--------------------+------------------------+
-| name                      | municipality_name | month_start | month_end | fixed_day | when_label         | featured_delicacy_name |
-+---------------------------+-------------------+-------------+-----------+-----------+--------------------+------------------------+
-| Villasis Talong Festival  | Villasis          |           1 |      NULL |      NULL | January            | NULL                   |
-| Dagupan Bangus Festival   | Dagupan City      |           4 |         5 |      NULL | April – May        | Dagupan Bangus         |
-| Pista'y Dayat Festival    | Lingayen          |           5 |      NULL |         1 | May 1              | NULL                   |
-| Calasiao Puto Festival    | Calasiao          |          12 |      NULL |      NULL | December           | Puto Calasiao          |
-| Lingayen Bagoong Festival | Lingayen          |        NULL |      NULL |      NULL | Date varies yearly | NULL                   |
-+---------------------------+-------------------+-------------+-----------+-----------+--------------------+------------------------+
++---------------------------------+-------------------+-------------+-----------+-----------+--------------------+------------------------+
+| name                            | municipality_name | month_start | month_end | fixed_day | when_label         | featured_delicacy_name |
++---------------------------------+-------------------+-------------+-----------+-----------+--------------------+------------------------+
+| Villasis Talong Festival        | Villasis          |           1 |      NULL |      NULL | January            | NULL                   |
+| Galila Hundred Islands Festival | Alaminos City     |           3 |      NULL |        16 | March 16           | NULL                   |
+| Pindang Festival                | Mangaldan         |           3 |      NULL |      NULL | March              | Mangaldan Pindang      |
+| Dagupan Bangus Festival         | Dagupan City      |           4 |         5 |      NULL | April – May        | Dagupan Bangus         |
+| Kankanen Festival               | Asingan           |           4 |      NULL |      NULL | April              | Kankanen               |
+| Malangsi Fishtival              | Bayambang         |           4 |      NULL |      NULL | April              | NULL                   |
+| Pista'y Dayat Festival          | Lingayen          |           5 |      NULL |         1 | May 1              | NULL                   |
+| Begnas Festival                 | Sison             |          10 |      NULL |      NULL | October            | NULL                   |
+| Calasiao Puto Festival          | Calasiao          |          12 |      NULL |      NULL | December           | Puto Calasiao          |
+| Lingayen Bagoong Festival       | Lingayen          |        NULL |      NULL |      NULL | Date varies yearly | NULL                   |
++---------------------------------+-------------------+-------------+-----------+-----------+--------------------+------------------------+
 ```
 
 ### Q62 — v_municipality_activities: things to do in Lingayen
 
 **Concept:** a view defined as a UNION (spot activities + festival activities).  
-**Expected:** 12 rows.  
+**Expected:** 14 rows.  
 **Check:** PASS — the output below matches
 
 ```sql
@@ -1898,10 +1912,12 @@ ORDER BY activity_name, source_type, source_name;
 | Beach Walking           | spot        | Lingayen Gulf Beach           |
 | Food Tasting            | festival    | Lingayen Bagoong Festival     |
 | History Tour            | spot        | Lingayen Gulf Beach           |
+| History Tour            | spot        | Urduja House                  |
 | Pageants                | festival    | Pista'y Dayat Festival        |
 | Parade                  | festival    | Lingayen Bagoong Festival     |
 | Park Walking            | spot        | Pangasinan Provincial Capitol |
 | Photography             | spot        | Pangasinan Provincial Capitol |
+| Photography             | spot        | Urduja House                  |
 | Sandcastle Competitions | festival    | Pista'y Dayat Festival        |
 | Street Dancing          | festival    | Lingayen Bagoong Festival     |
 | Swimming                | spot        | Lingayen Gulf Beach           |
@@ -2448,7 +2464,7 @@ DROP TABLE reviews;
 +--------------------+---------------+---------------+
 | logged_in_as       | active_role   | spots_visible |
 +--------------------+---------------+---------------+
-| tara_app@localhost | role_tara_app |            14 |
+| tara_app@localhost | role_tara_app |            25 |
 +--------------------+---------------+---------------+
 ERROR 1142 (42000): DELETE command denied to user 'tara_app'@'localhost' for table `tara_pangasinan`.`tourist_spots`
 ERROR 1142 (42000): SELECT command denied to user 'tara_app'@'localhost' for table `tara_pangasinan`.`audit_log`
@@ -2563,7 +2579,7 @@ ROLLBACK;
 <a id="09-performance"></a>
 ## 09 — Indexes, EXPLAIN, full-text search, character set (`sql/queries/09_performance.sql`)
 
-Honest caveat: with 14 spots and 15 bookings every table fits in one page, so the optimizer may prefer a full scan even when an index exists. Read possible_keys (what COULD be used) as well as key (what WAS used); the difference grows with the data.
+Honest caveat: with 25 spots and 15 bookings every table fits in one page, so the optimizer may prefer a full scan even when an index exists. Read possible_keys (what COULD be used) as well as key (what WAS used); the difference grows with the data.
 
 ### Q86 — Indexes per table
 
@@ -2637,7 +2653,7 @@ EXPLAIN SELECT spot_id FROM tourist_spots WHERE category_id = 2;
 +------+-------------+---------------+------+----------------------------+----------------------------+---------+-------+------+-------------+
 | id   | select_type | table         | type | possible_keys              | key                        | key_len | ref   | rows | Extra       |
 +------+-------------+---------------+------+----------------------------+----------------------------+---------+-------+------+-------------+
-|    1 | SIMPLE      | tourist_spots | ref  | idx_tourist_spots_category | idx_tourist_spots_category | 1       | const | 5    | Using index |
+|    1 | SIMPLE      | tourist_spots | ref  | idx_tourist_spots_category | idx_tourist_spots_category | 1       | const | 6    | Using index |
 +------+-------------+---------------+------+----------------------------+----------------------------+---------+-------+------+-------------+
 ```
 
@@ -2654,12 +2670,12 @@ WHERE t.slug = 'tondol-beach' AND b.tour_date = '2027-05-10' AND b.slot_id = 3;
 ```
 
 ```text
-+------+-------------+-------+-------+----------------------------------------------+-----------------------------+---------+-------------------+------+-------------+
-| id   | select_type | table | type  | possible_keys                                | key                         | key_len | ref               | rows | Extra       |
-+------+-------------+-------+-------+----------------------------------------------+-----------------------------+---------+-------------------+------+-------------+
-|    1 | SIMPLE      | t     | const | PRIMARY,uq_tours_slug                        | uq_tours_slug               | 322     | const             | 1    | Using index |
-|    1 | SIMPLE      | b     | ref   | fk_bookings_slot,idx_bookings_tour_date_slot | idx_bookings_tour_date_slot | 6       | const,const,const | 1    |             |
-+------+-------------+-------+-------+----------------------------------------------+-----------------------------+---------+-------------------+------+-------------+
++------+-------------+-------+-------+----------------------------------------------+------------------+---------+-------+------+-------------+
+| id   | select_type | table | type  | possible_keys                                | key              | key_len | ref   | rows | Extra       |
++------+-------------+-------+-------+----------------------------------------------+------------------+---------+-------+------+-------------+
+|    1 | SIMPLE      | t     | const | PRIMARY,uq_tours_slug                        | uq_tours_slug    | 322     | const | 1    | Using index |
+|    1 | SIMPLE      | b     | ref   | fk_bookings_slot,idx_bookings_tour_date_slot | fk_bookings_slot | 1       | const | 1    | Using where |
++------+-------------+-------+-------+----------------------------------------------+------------------+---------+-------+------+-------------+
 ```
 
 ### Q90 — EXPLAIN: newest reviews of a spot
@@ -2673,11 +2689,11 @@ EXPLAIN SELECT review_id, rating FROM reviews WHERE spot_id = 1 ORDER BY created
 ```
 
 ```text
-+------+-------------+---------+------+--------------------------+--------------------------+---------+-------+------+-------------+
-| id   | select_type | table   | type | possible_keys            | key                      | key_len | ref   | rows | Extra       |
-+------+-------------+---------+------+--------------------------+--------------------------+---------+-------+------+-------------+
-|    1 | SIMPLE      | reviews | ref  | idx_reviews_spot_created | idx_reviews_spot_created | 2       | const | 6    | Using where |
-+------+-------------+---------+------+--------------------------+--------------------------+---------+-------+------+-------------+
++------+-------------+---------+------+--------------------------+------+---------+------+------+-----------------------------+
+| id   | select_type | table   | type | possible_keys            | key  | key_len | ref  | rows | Extra                       |
++------+-------------+---------+------+--------------------------+------+---------+------+------+-----------------------------+
+|    1 | SIMPLE      | reviews | ALL  | idx_reviews_spot_created | NULL | NULL    | NULL | 3    | Using where; Using filesort |
++------+-------------+---------+------+--------------------------+------+---------+------+------+-----------------------------+
 ```
 
 ### Q91 — EXPLAIN: festivals by month
@@ -2713,7 +2729,7 @@ EXPLAIN SELECT name FROM tourist_spots WHERE MATCH(name, short_desc, description
 +------+-------------+---------------+------+---------------+------+---------+------+------+-------------+
 | id   | select_type | table         | type | possible_keys | key  | key_len | ref  | rows | Extra       |
 +------+-------------+---------------+------+---------------+------+---------+------+------+-------------+
-|    1 | SIMPLE      | tourist_spots | ALL  | NULL          | NULL | NULL    | NULL | 14   | Using where |
+|    1 | SIMPLE      | tourist_spots | ALL  | NULL          | NULL | NULL    | NULL | 25   | Using where |
 +------+-------------+---------------+------+---------------+------+---------+------+------+-------------+
 +------+-------------+---------------+----------+-------------------------+-------------------------+---------+------+------+-------------+
 | id   | select_type | table         | type     | possible_keys           | key                     | key_len | ref  | rows | Extra       |
@@ -2725,7 +2741,7 @@ EXPLAIN SELECT name FROM tourist_spots WHERE MATCH(name, short_desc, description
 ### Q93 — FULLTEXT versus LIKE: whole words and relevance
 
 **Concept:** LIKE '%beach%' matches any substring ("beaches" too) and only says yes/no; MATCH … AGAINST matches whole words and ranks them by relevance.  
-**Expected:** 6 rows found by LIKE; Hundred Islands only says "beaches", so its FULLTEXT relevance is 0.  
+**Expected:** 8 rows found by LIKE; Hundred Islands only says "beaches", so its FULLTEXT relevance is 0.  
 **Check:** PASS — the output below matches
 
 ```sql
@@ -2741,11 +2757,13 @@ ORDER BY fulltext_relevance DESC, name;
 +-------------------------------+------------+--------------------+
 | name                          | like_match | fulltext_relevance |
 +-------------------------------+------------+--------------------+
-| Patar Beach                   |          1 |             0.7998 |
-| Cabongaoan Beach              |          1 |             0.5999 |
-| Lingayen Gulf Beach           |          1 |             0.3999 |
-| Tambobong Beach               |          1 |             0.3999 |
-| Tondol White Sand Beach       |          1 |             0.3999 |
+| Tondaligan Beach              |          1 |             1.5282 |
+| Patar Beach                   |          1 |             1.2225 |
+| Cabongaoan Beach              |          1 |             0.9169 |
+| Lingayen Gulf Beach           |          1 |             0.6113 |
+| Tambobong Beach               |          1 |             0.6113 |
+| Tondol White Sand Beach       |          1 |             0.6113 |
+| Umbrella Rocks                |          1 |             0.3056 |
 | Hundred Islands National Park |          1 |             0.0000 |
 +-------------------------------+------------+--------------------+
 ```

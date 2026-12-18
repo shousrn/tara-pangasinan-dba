@@ -70,11 +70,11 @@ DELETE FROM municipalities WHERE slug = 'bolinao';
 
 -- ── Q05 · DELETE with CASCADE: a municipality with no content ──
 -- Concept: ON DELETE CASCADE removes the census rows with their town; ON DELETE SET NULL would clear a capital reference.
--- Expected: Asingan's 3 census rows go with it (3 before, 0 after, 1 row); rolled back.
+-- Expected: Umingan's 3 census rows go with it (3 before, 0 after, 1 row); rolled back.
 START TRANSACTION;
 SELECT COUNT(*) AS census_rows_before FROM municipality_populations
- WHERE municipality_id = (SELECT municipality_id FROM municipalities WHERE slug = 'asingan');
-SET @town := (SELECT municipality_id FROM municipalities WHERE slug = 'asingan');
+ WHERE municipality_id = (SELECT municipality_id FROM municipalities WHERE slug = 'umingan');
+SET @town := (SELECT municipality_id FROM municipalities WHERE slug = 'umingan');
 DELETE FROM municipalities WHERE municipality_id = @town;
 SELECT COUNT(*) AS census_rows_after FROM municipality_populations WHERE municipality_id = @town;
 ROLLBACK;

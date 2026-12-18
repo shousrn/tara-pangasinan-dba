@@ -108,7 +108,8 @@
         // Fetch Spots from database API
         Api.get('spots/list.php')
             .then(function(data) {
-                allSpots = data;
+                // Only spots with coordinates can go on the map (lat/lng are NULL when no source gives them)
+                allSpots = data.filter(function (s) { return s.lat !== null && s.lng !== null; });
                 buildFilters();
                 renderMapAndSidebar();
             })

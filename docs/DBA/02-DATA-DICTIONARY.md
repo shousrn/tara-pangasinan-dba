@@ -19,15 +19,15 @@ Database `tara_pangasinan`: **29 tables, 215 columns, 32 foreign keys, 62 CHECK 
 | Geography | [`municipalities`](#municipalities) | 48 | Towns and cities (48 LGUs). Each belongs to one district; the province is reached through the district (3NF). |
 | Geography | [`municipality_populations`](#municipality_populations) | 144 | Census population per town and census year (2015, 2020, 2024). A table instead of population_YYYY columns (1NF); province totals are summed, never stored. |
 | Catalog | [`categories`](#categories) | 4 | Kinds of tourist spot (Nature, Beach, Historical, Religious). |
-| Catalog | [`tourist_spots`](#tourist_spots) | 14 | Places to visit. Ratings are not stored here: v_spot_cards derives them from reviews. |
+| Catalog | [`tourist_spots`](#tourist_spots) | 25 | Places to visit. Ratings are not stored here: v_spot_cards derives them from reviews. |
 | Catalog | [`spot_fees`](#spot_fees) | 16 | Entrance and other fees of a spot, one row per fee (was one text column in v1: 1NF). |
-| Catalog | [`spot_images`](#spot_images) | 40 | Gallery photos of a spot. |
+| Catalog | [`spot_images`](#spot_images) | 51 | Gallery photos of a spot. |
 | Catalog | [`spot_tips`](#spot_tips) | 32 | Visitor tips for a spot. |
 | Catalog | [`activities`](#activities) | 42 | Things to do (Swimming, Photography...), shared by spots and festivals. |
-| Catalog | [`spot_activities`](#spot_activities) | 43 | Which activities each spot offers (many-to-many junction). |
-| Catalog | [`delicacies`](#delicacies) | 5 | Local food specialties, each from one town. |
-| Catalog | [`festivals`](#festivals) | 5 | Town festivals with their usual month(s). |
-| Catalog | [`festival_activities`](#festival_activities) | 13 | Which activities each festival offers (many-to-many junction). |
+| Catalog | [`spot_activities`](#spot_activities) | 65 | Which activities each spot offers (many-to-many junction). |
+| Catalog | [`delicacies`](#delicacies) | 8 | Local food specialties, each from one town. |
+| Catalog | [`festivals`](#festivals) | 10 | Town festivals with their usual month(s). |
+| Catalog | [`festival_activities`](#festival_activities) | 15 | Which activities each festival offers (many-to-many junction). |
 | Users & engagement | [`users`](#users) | 10 | Registered app users. Passwords are stored only as bcrypt hashes. |
 | Users & engagement | [`reviews`](#reviews) | 40 | A user's rating and review of a spot; at most one per user per spot. |
 | Users & engagement | [`saved_spots`](#saved_spots) | 16 | Spots a user saved to their list (many-to-many junction). |
@@ -162,7 +162,7 @@ Kinds of tourist spot (Nature, Beach, Historical, Religious). *(4 rows)*
 
 ### tourist_spots
 
-Places to visit. Ratings are not stored here: v_spot_cards derives them from reviews. *(14 rows)*
+Places to visit. Ratings are not stored here: v_spot_cards derives them from reviews. *(25 rows)*
 
 | Column | Type | Null | Key | Default | Meaning |
 |---|---|---|---|---|---|
@@ -231,7 +231,7 @@ Entrance and other fees of a spot, one row per fee (was one text column in v1: 1
 
 ### spot_images
 
-Gallery photos of a spot. *(40 rows)*
+Gallery photos of a spot. *(51 rows)*
 
 | Column | Type | Null | Key | Default | Meaning |
 |---|---|---|---|---|---|
@@ -283,7 +283,7 @@ Things to do (Swimming, Photography...), shared by spots and festivals. *(42 row
 
 ### spot_activities
 
-Which activities each spot offers (many-to-many junction). *(43 rows)*
+Which activities each spot offers (many-to-many junction). *(65 rows)*
 
 | Column | Type | Null | Key | Default | Meaning |
 |---|---|---|---|---|---|
@@ -299,7 +299,7 @@ Which activities each spot offers (many-to-many junction). *(43 rows)*
 
 ### delicacies
 
-Local food specialties, each from one town. *(5 rows)*
+Local food specialties, each from one town. *(8 rows)*
 
 | Column | Type | Null | Key | Default | Meaning |
 |---|---|---|---|---|---|
@@ -326,7 +326,7 @@ Local food specialties, each from one town. *(5 rows)*
 
 ### festivals
 
-Town festivals with their usual month(s). *(5 rows)*
+Town festivals with their usual month(s). *(10 rows)*
 
 | Column | Type | Null | Key | Default | Meaning |
 |---|---|---|---|---|---|
@@ -360,7 +360,7 @@ Town festivals with their usual month(s). *(5 rows)*
 
 ### festival_activities
 
-Which activities each festival offers (many-to-many junction). *(13 rows)*
+Which activities each festival offers (many-to-many junction). *(15 rows)*
 
 | Column | Type | Null | Key | Default | Meaning |
 |---|---|---|---|---|---|

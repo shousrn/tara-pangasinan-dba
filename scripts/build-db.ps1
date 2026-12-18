@@ -52,7 +52,7 @@ if (-not $Force) {
     if ($answer -ne 'YES') { Write-Host 'Aborted.'; exit 1 }
 }
 
-$files = '00_database.sql', '01_schema.sql', '02_seed_reference.sql', '03_seed_catalog.sql',
+$files = '00_database.sql', '01_schema.sql', '02_seed_reference.sql', '03_seed_catalog.sql', '03b_seed_catalog_added.sql',
          '04_seed_tours.sql', '05_seed_demo.sql', '06_views.sql', '07_routines.sql',
          '08_triggers.sql', '09_security.sql'
 

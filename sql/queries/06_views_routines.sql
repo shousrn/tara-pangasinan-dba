@@ -57,14 +57,14 @@ LIMIT 5;
 
 -- ── Q61 · v_festival_calendar ──
 -- Concept: CASE builds a readable "when" label from month_start / month_end / fixed_day.
--- Expected: 5 rows.
+-- Expected: 10 rows.
 SELECT name, municipality_name, month_start, month_end, fixed_day, when_label, featured_delicacy_name
 FROM v_festival_calendar
 ORDER BY COALESCE(month_start, 13), name;
 
 -- ── Q62 · v_municipality_activities: things to do in Lingayen ──
 -- Concept: a view defined as a UNION (spot activities + festival activities).
--- Expected: 12 rows.
+-- Expected: 14 rows.
 SELECT activity_name, source_type, source_name
 FROM v_municipality_activities
 WHERE municipality_slug = 'lingayen'

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="No photo yet">
+  <!-- Stand-in for places without a free-licensed photo (drawn for this project):
+       sky, sun and three hills in the site's greens, labelled so it never looks like a broken image. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d9e75"/>
+      <stop offset="1" stop-color="#8fd3b8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle cx="610" cy="130" r="58" fill="#fdf6d8" fill-opacity="0.85"/>
+  <path d="M0 330 C120 250 230 250 340 300 C450 350 560 250 800 280 L800 500 L0 500 Z" fill="#3aa982"/>
+  <path d="M0 380 C150 320 300 330 430 370 C560 410 680 350 800 360 L800 500 L0 500 Z" fill="#168260"/>
+  <path d="M0 430 C200 400 380 410 520 440 C640 465 730 440 800 432 L800 500 L0 500 Z" fill="#126b4f"/>
+  <text x="400" y="478" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="26" font-weight="600" fill="#ffffff" fill-opacity="0.9">No photo yet</text>
+</svg>

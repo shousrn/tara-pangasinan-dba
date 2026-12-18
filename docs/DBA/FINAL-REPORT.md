@@ -79,7 +79,7 @@ Database version 2, described in this report, is that redevelopment. It has 29 t
 - MariaDB 10.4 (XAMPP), kept portable to MySQL 8 where practical.
 - The existing web app (HTML/CSS/JavaScript + PHP 8/PDO), migrated to the new schema with its slug-based API kept.
 - Catalog management (towns, spots, delicacies, festivals, tours) is done in phpMyAdmin by the admin account. The instructor confirmed that no admin screen is needed.
-- Tourism content is limited to what the original app had (14 spots, 5 delicacies, 5 festivals, 24 tours). The schema is ready for more: 110 further sourced candidates are listed in `docs/DBA/data/content_candidates.csv`.
+- Tourism content: the original app’s 14 spots, 5 delicacies, 5 festivals and 24 tours, plus 19 sourced additions (11 spots, 3 delicacies, 5 festivals; `sql/03b_seed_catalog_added.sql`) so that every district has tourist spots: 25 spots, 8 delicacies and 10 festivals in all. About 90 further sourced candidates remain in `docs/DBA/data/content_candidates.csv`.
 
 ## 3. System Overview
 
@@ -394,15 +394,15 @@ Database `tara_pangasinan`: **29 tables, 215 columns, 32 foreign keys, 62 CHECK 
 | Geography | [`municipalities`](#municipalities) | 48 | Towns and cities (48 LGUs). Each belongs to one district; the province is reached through the district (3NF). |
 | Geography | [`municipality_populations`](#municipality_populations) | 144 | Census population per town and census year (2015, 2020, 2024). A table instead of population_YYYY columns (1NF); province totals are summed, never stored. |
 | Catalog | [`categories`](#categories) | 4 | Kinds of tourist spot (Nature, Beach, Historical, Religious). |
-| Catalog | [`tourist_spots`](#tourist_spots) | 14 | Places to visit. Ratings are not stored here: v_spot_cards derives them from reviews. |
+| Catalog | [`tourist_spots`](#tourist_spots) | 25 | Places to visit. Ratings are not stored here: v_spot_cards derives them from reviews. |
 | Catalog | [`spot_fees`](#spot_fees) | 16 | Entrance and other fees of a spot, one row per fee (was one text column in v1: 1NF). |
-| Catalog | [`spot_images`](#spot_images) | 40 | Gallery photos of a spot. |
+| Catalog | [`spot_images`](#spot_images) | 51 | Gallery photos of a spot. |
 | Catalog | [`spot_tips`](#spot_tips) | 32 | Visitor tips for a spot. |
 | Catalog | [`activities`](#activities) | 42 | Things to do (Swimming, Photography...), shared by spots and festivals. |
-| Catalog | [`spot_activities`](#spot_activities) | 43 | Which activities each spot offers (many-to-many junction). |
-| Catalog | [`delicacies`](#delicacies) | 5 | Local food specialties, each from one town. |
-| Catalog | [`festivals`](#festivals) | 5 | Town festivals with their usual month(s). |
-| Catalog | [`festival_activities`](#festival_activities) | 13 | Which activities each festival offers (many-to-many junction). |
+| Catalog | [`spot_activities`](#spot_activities) | 65 | Which activities each spot offers (many-to-many junction). |
+| Catalog | [`delicacies`](#delicacies) | 8 | Local food specialties, each from one town. |
+| Catalog | [`festivals`](#festivals) | 10 | Town festivals with their usual month(s). |
+| Catalog | [`festival_activities`](#festival_activities) | 15 | Which activities each festival offers (many-to-many junction). |
 | Users & engagement | [`users`](#users) | 10 | Registered app users. Passwords are stored only as bcrypt hashes. |
 | Users & engagement | [`reviews`](#reviews) | 40 | A user's rating and review of a spot; at most one per user per spot. |
 | Users & engagement | [`saved_spots`](#saved_spots) | 16 | Spots a user saved to their list (many-to-many junction). |
@@ -537,7 +537,7 @@ Kinds of tourist spot (Nature, Beach, Historical, Religious). *(4 rows)*
 
 #### tourist_spots
 
-Places to visit. Ratings are not stored here: v_spot_cards derives them from reviews. *(14 rows)*
+Places to visit. Ratings are not stored here: v_spot_cards derives them from reviews. *(25 rows)*
 
 | Column | Type | Null | Key | Default | Meaning |
 |---|---|---|---|---|---|
@@ -606,7 +606,7 @@ Entrance and other fees of a spot, one row per fee (was one text column in v1: 1
 
 #### spot_images
 
-Gallery photos of a spot. *(40 rows)*
+Gallery photos of a spot. *(51 rows)*
 
 | Column | Type | Null | Key | Default | Meaning |
 |---|---|---|---|---|---|
@@ -658,7 +658,7 @@ Things to do (Swimming, Photography...), shared by spots and festivals. *(42 row
 
 #### spot_activities
 
-Which activities each spot offers (many-to-many junction). *(43 rows)*
+Which activities each spot offers (many-to-many junction). *(65 rows)*
 
 | Column | Type | Null | Key | Default | Meaning |
 |---|---|---|---|---|---|
@@ -674,7 +674,7 @@ Which activities each spot offers (many-to-many junction). *(43 rows)*
 
 #### delicacies
 
-Local food specialties, each from one town. *(5 rows)*
+Local food specialties, each from one town. *(8 rows)*
 
 | Column | Type | Null | Key | Default | Meaning |
 |---|---|---|---|---|---|
@@ -701,7 +701,7 @@ Local food specialties, each from one town. *(5 rows)*
 
 #### festivals
 
-Town festivals with their usual month(s). *(5 rows)*
+Town festivals with their usual month(s). *(10 rows)*
 
 | Column | Type | Null | Key | Default | Meaning |
 |---|---|---|---|---|---|
@@ -735,7 +735,7 @@ Town festivals with their usual month(s). *(5 rows)*
 
 #### festival_activities
 
-Which activities each festival offers (many-to-many junction). *(13 rows)*
+Which activities each festival offers (many-to-many junction). *(15 rows)*
 
 | Column | Type | Null | Key | Default | Meaning |
 |---|---|---|---|---|---|
@@ -1218,7 +1218,7 @@ DELETE FROM municipalities WHERE slug = 'bolinao';
 ```
 
 ```text
-ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (`tara_pangasinan`.`tourist_spots`, CONSTRAINT `fk_tourist_spots_municipality` FOREIGN KEY (`municipality_id`) REFERENCES `municipalities` (`municipality_id`))
+ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (`tara_pangasinan`.`delicacies`, CONSTRAINT `fk_delicacies_municipality` FOREIGN KEY (`municipality_id`) REFERENCES `municipalities` (`municipality_id`))
 ```
 
 #### Q07 — UPDATE rejected by CHECK: a festival in month 13
@@ -1321,7 +1321,7 @@ WHERE ts.slug = 'patar-beach';
 #### Q19 — INNER vs LEFT JOIN: municipalities with no tourist spot
 
 **Concept:** LEFT JOIN … IS NULL finds the "no match" rows an INNER JOIN would hide.  
-**Expected:** 39 rows (only 9 of the 48 towns have a spot in the seed).  
+**Expected:** 30 rows (18 of the 48 towns have a spot in the seed).  
 **Check:** PASS — the output below matches
 
 ```sql
@@ -1337,29 +1337,23 @@ ORDER BY d.district_no, m.name;
 +-----------------+--------------+
 | name            | district     |
 +-----------------+--------------+
-| Agno            | 1st District |
 | Bani            | 1st District |
 | Infanta         | 1st District |
 | Mabini          | 1st District |
 | Sual            | 1st District |
 | Aguilar         | 2nd District |
 | Basista         | 2nd District |
-| Binmaley        | 2nd District |
 | Bugallon        | 2nd District |
 | Labrador        | 2nd District |
-| Mangatarem      | 2nd District |
 | Urbiztondo      | 2nd District |
 | Bayambang       | 3rd District |
-| Calasiao        | 3rd District |
 | Malasiqui       | 3rd District |
 | Mapandan        | 3rd District |
 | San Carlos City | 3rd District |
 | Santa Barbara   | 3rd District |
-| Dagupan City    | 4th District |
 | Mangaldan       | 4th District |
 | San Fabian      | 4th District |
 | San Jacinto     | 4th District |
-| Alcala          | 5th District |
 | Bautista        | 5th District |
 | Binalonan       | 5th District |
 | Laoac           | 5th District |
@@ -1367,11 +1361,8 @@ ORDER BY d.district_no, m.name;
 | Santo Tomas     | 5th District |
 | Sison           | 5th District |
 | Urdaneta City   | 5th District |
-| Villasis        | 5th District |
 | Asingan         | 6th District |
-| Balungao        | 6th District |
 | Rosales         | 6th District |
-| San Manuel      | 6th District |
 | San Nicolas     | 6th District |
 | San Quintin     | 6th District |
 | Santa Maria     | 6th District |
@@ -1416,7 +1407,7 @@ ORDER BY other.name;
 #### Q26 — Counts per district
 
 **Concept:** GROUP BY with COUNT(DISTINCT …) across LEFT JOINs (DISTINCT stops the join fan-out from inflating counts).  
-**Expected:** 6 rows, one per district; the columns add up to 48 towns, 14 spots, 5 delicacies, 5 festivals.  
+**Expected:** 6 rows, one per district; the columns add up to 48 towns, 25 spots, 8 delicacies, 10 festivals.  
 **Check:** PASS — the output below matches
 
 ```sql
@@ -1440,12 +1431,12 @@ ORDER BY d.district_no;
 +-------------+--------------+-------+-------+------------+-----------+
 | district_no | district     | towns | spots | delicacies | festivals |
 +-------------+--------------+-------+-------+------------+-----------+
-|           1 | 1st District |    10 |     9 |          1 |         0 |
-|           2 | 2nd District |     8 |     2 |          0 |         2 |
-|           3 | 3rd District |     6 |     0 |          1 |         1 |
-|           4 | 4th District |     5 |     1 |          2 |         1 |
-|           5 | 5th District |     9 |     0 |          1 |         1 |
-|           6 | 6th District |    10 |     2 |          0 |         0 |
+|           1 | 1st District |    10 |    10 |          2 |         1 |
+|           2 | 2nd District |     8 |     5 |          0 |         2 |
+|           3 | 3rd District |     6 |     1 |          1 |         2 |
+|           4 | 4th District |     5 |     3 |          3 |         2 |
+|           5 | 5th District |     9 |     2 |          1 |         2 |
+|           6 | 6th District |    10 |     4 |          1 |         1 |
 +-------------+--------------+-------+-------+------------+-----------+
 ```
 
@@ -1770,12 +1761,12 @@ ORDER BY district_no;
 +-------------+---------------+--------------------+------------+------------------+---------------------+-----------------+------------+-----------------+
 | district_no | district_name | municipality_count | city_count | total_population | total_land_area_km2 | total_barangays | spot_count | avg_spot_rating |
 +-------------+---------------+--------------------+------------+------------------+---------------------+-----------------+------------+-----------------+
-|           1 | 1st District  |                 10 |          1 |           456894 |             1758.81 |             211 |          9 |            4.40 |
-|           2 | 2nd District  |                  8 |          0 |           518738 |             1080.26 |             231 |          2 |            3.86 |
-|           3 | 3rd District  |                  6 |          1 |           713514 |              575.08 |             304 |          0 |            NULL |
-|           4 | 4th District  |                  5 |          1 |           497112 |              266.81 |             140 |          1 |            4.33 |
-|           5 | 5th District  |                  9 |          1 |           528814 |              594.54 |             212 |          0 |            NULL |
-|           6 | 6th District  |                 10 |          0 |           473468 |             1175.09 |             266 |          2 |            NULL |
+|           1 | 1st District  |                 10 |          1 |           456894 |             1758.81 |             211 |         10 |            4.40 |
+|           2 | 2nd District  |                  8 |          0 |           518738 |             1080.26 |             231 |          5 |            3.86 |
+|           3 | 3rd District  |                  6 |          1 |           713514 |              575.08 |             304 |          1 |            NULL |
+|           4 | 4th District  |                  5 |          1 |           497112 |              266.81 |             140 |          3 |            4.33 |
+|           5 | 5th District  |                  9 |          1 |           528814 |              594.54 |             212 |          2 |            NULL |
+|           6 | 6th District  |                 10 |          0 |           473468 |             1175.09 |             266 |          4 |            NULL |
 +-------------+---------------+--------------------+------------+------------------+---------------------+-----------------+------------+-----------------+
 ```
 
@@ -1972,7 +1963,7 @@ DROP TABLE reviews;
 +--------------------+---------------+---------------+
 | logged_in_as       | active_role   | spots_visible |
 +--------------------+---------------+---------------+
-| tara_app@localhost | role_tara_app |            14 |
+| tara_app@localhost | role_tara_app |            25 |
 +--------------------+---------------+---------------+
 ERROR 1142 (42000): DELETE command denied to user 'tara_app'@'localhost' for table `tara_pangasinan`.`tourist_spots`
 ERROR 1142 (42000): SELECT command denied to user 'tara_app'@'localhost' for table `tara_pangasinan`.`audit_log`
@@ -2098,7 +2089,7 @@ EXPLAIN SELECT name FROM tourist_spots WHERE MATCH(name, short_desc, description
 +------+-------------+---------------+------+---------------+------+---------+------+------+-------------+
 | id   | select_type | table         | type | possible_keys | key  | key_len | ref  | rows | Extra       |
 +------+-------------+---------------+------+---------------+------+---------+------+------+-------------+
-|    1 | SIMPLE      | tourist_spots | ALL  | NULL          | NULL | NULL    | NULL | 14   | Using where |
+|    1 | SIMPLE      | tourist_spots | ALL  | NULL          | NULL | NULL    | NULL | 25   | Using where |
 +------+-------------+---------------+------+---------------+------+---------+------+------+-------------+
 +------+-------------+---------------+----------+-------------------------+-------------------------+---------+------+------+-------------+
 | id   | select_type | table         | type     | possible_keys           | key                     | key_len | ref  | rows | Extra       |
@@ -2806,6 +2797,17 @@ In MariaDB 10.4 the `mysql` system tables (accounts, grants, routines) use the *
 
 Lesson: accounts and grants live in the server, not in a database dump, so they must be reproducible from a script. Here `09_security.sql` was that script, and recovery took minutes. Stopping MariaDB from the XAMPP Control Panel (a clean shutdown) avoids the problem.
 
+#### Incident: MariaDB crashed at start and during a rebuild (2026-12-18, presentation laptop)
+
+The same root cause on another machine: MariaDB had been stopped without a clean shutdown. XAMPP's `mysql_error.log` on this laptop holds its output back and showed no crash message, so the real errors were read by running `mysqld.exe --defaults-file=C:\xampp\mysql\bin\my.ini --console` and from Windows' Application log (exception `0x80000003` in `mysqld.exe`).
+
+1. **Protect first.** The data folder (106 MB) was copied to `C:\xampp\mysql\data_backup_20261218_aria`.
+2. **Startup crash:** the log showed `.\mysql\db could not be opened: Error: 130`; `db.MAI`, the index of the `mysql.db` grant table, had been cut to 130 bytes. MariaDB was started once with `--skip-grant-tables --bind-address=127.0.0.1`, then `REPAIR TABLE mysql.db USE_FRM` rebuilt the index from the table definition, `mysqlcheck --repair mysql` repaired five more system tables flagged "from another system", and the server was shut down with `mysqladmin shutdown`.
+3. **Crash during `DROP DATABASE`:** the console showed `InnoDB: Space id and page no stored in the page … should be [space=4, page number=2]`. Tablespace 4 was `mysql.gtid_slave_pos`, an empty replication table (7 MB instead of about 64 KB). It was dropped and recreated with its exact definition from `SHOW CREATE TABLE`.
+4. The next start logged no errors; `build-db.ps1 -Force` passed **77/77** and the API tests **124/124**.
+
+Lesson, again: stop MySQL from the XAMPP Control Panel before shutting the computer down. And `build-db.ps1` printed `ok` for `00_database.sql` although the server died during it, because the client hides errors inside `source`: judge a build by its final `PASS` count, not the `ok` lines.
+
 ---
 
 ### 7. Caveats
@@ -2879,6 +2881,8 @@ powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1            # back
 powershell -ExecutionPolicy Bypass -File scripts\restore-db.ps1           # restore into tara_pangasinan_restore and verify
 ```
 
+To try the database by hand, follow [07-TEST-SHEET.md](07-TEST-SHEET.md): 15 cases (create, read, update, delete, rules that refuse bad data, a trigger, stored procedures and a denied account) to paste into phpMyAdmin's SQL tab, each with its real output. Regenerate it with `C:\xampp\php\php.exe scripts\build-test-sheet.php` after a rebuild.
+
 `test-api.ps1` targets `http://localhost/tara-pangasinan/api` by default; for another folder name pass `-BaseUrl http://localhost/<folder>/api`.
 
 Database accounts created by the build:
@@ -2920,7 +2924,7 @@ All scripts read the port from `config/database.php`.
 
 ## 13. Limitations and Future Work
 
-- **Content.** The catalog keeps the original app's 14 spots, 5 delicacies and 5 festivals, so several towns have no content yet (query Q20 lists them). 110 sourced candidates are ready in `docs/DBA/data/content_candidates.csv`. Adding them is data entry in phpMyAdmin, with no schema change.
+- **Content.** The catalog has 25 spots, 8 delicacies and 10 festivals, but 30 of the 48 towns still have no tourist spot (query Q19 lists them). About 90 more sourced candidates are ready in `docs/DBA/data/content_candidates.csv`. Adding them is data entry in phpMyAdmin, with no schema change.
 - **Point-in-time recovery.** Backups are full logical dumps. Recovering to a moment between backups would need MariaDB's binary log, which XAMPP leaves off.
 - **Deployment settings.** The local demo runs on HTTP with placeholder passwords for `tara_report` and `tara_admin` and a passwordless XAMPP `root`. A real deployment needs HTTPS (secure session cookie) and real passwords (section 9).
 - **Income class.** The income classes come from each town's Wikipedia infobox, which gives no year. They should be checked against DOF-BLGF before being cited as current.

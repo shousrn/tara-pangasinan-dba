@@ -130,5 +130,106 @@ window.TaraCredits = [
         "license": "Public domain",
         "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
         "source": "https://commons.wikimedia.org/wiki/File:07316jfPindangan_Poblacion_Halls_Nicolas_Alcala_Pangasinanfvf_17.JPG"
+    },
+    // Photos of spots and festivals added 2026-12-18 (sql/03b_seed_catalog_added.sql).
+    // They have "item" instead of "town", so they are never used as a town header.
+    {
+        "item": "binmaley-church",
+        "file": "assets/images/added/binmaley-church.jpg",
+        "subject": "Binmaley Church exterior, Binmaley",
+        "author": "Judgefloro",
+        "license": "CC0",
+        "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "source": "https://commons.wikimedia.org/wiki/File:778Exterior_of_the_Binmaley_Church_01.jpg"
+    },
+    {
+        "item": "urduja-house",
+        "file": "assets/images/added/urduja-house.jpg",
+        "subject": "Urduja House, Lingayen",
+        "author": "Spnvmvt",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Urduja_House_Lingayen_Pangasinan.jpg"
+    },
+    {
+        "item": "calasiao-church",
+        "file": "assets/images/added/calasiao-church.jpg",
+        "subject": "Facade of Calasiao Church (Sts. Peter and Paul), Calasiao",
+        "author": "Kej Andrés (Ryomaandres)",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Facade_of_Calasiao_Church_(Sep_2026)_-_6.jpg"
+    },
+    {
+        "item": "dagupan-cathedral",
+        "file": "assets/images/added/dagupan-cathedral.jpg",
+        "subject": "Dagupan Cathedral facade, Dagupan City",
+        "author": "Oyayi",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Dagupan_Church_facade.JPG"
+    },
+    {
+        "item": "tondaligan-beach",
+        "file": "assets/images/added/tondaligan-beach.jpg",
+        "subject": "Tondaligan Baywalk and Beach, Dagupan City",
+        "author": "Jdcedit",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:By_Jdcedit_-_Tondaligan_Baywalk_and_Beach.jpg"
+    },
+    {
+        "item": "pindang-festival",
+        "file": "assets/images/added/pindang-festival.jpg",
+        "subject": "Pindang Festival costume, Mangaldan",
+        "author": "AnakNgPangasinan",
+        "license": "CC0",
+        "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "source": "https://commons.wikimedia.org/wiki/File:Pindang_Festival_Costume_in_Mangaldan_01.jpg"
+    },
+    {
+        "item": "alcala-holy-cross-church",
+        "file": "assets/images/added/alcala-holy-cross-church.jpg",
+        "subject": "Holy Cross Parish Church, Alcala",
+        "author": "Judgefloro",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:07547jfHoly_Cross_Church_Alcala_Parish_Pangasinanfvf_02.JPG"
+    },
+    {
+        "item": "villasis-saint-anthony-church",
+        "file": "assets/images/added/villasis-saint-anthony-church.jpg",
+        "subject": "Saint Anthony the Abbot Parish Church, Villasis",
+        "author": "Judgefloro",
+        "license": "CC0",
+        "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "source": "https://commons.wikimedia.org/wiki/File:5553Saint_Anthony_the_Abbot_Parish_Church_Villasis,_Pangasinan_02.jpg"
+    },
+    {
+        "item": "mount-balungao",
+        "file": "assets/images/added/mount-balungao.jpg",
+        "subject": "Mount Balungao from the Balungao countryside",
+        "author": "Ramon FVelasquez",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Balungao-bridge-Mt.jf6077_11.JPG"
+    },
+    {
+        "item": "kankanen-festival",
+        "file": "assets/images/added/kankanen-festival.jpg",
+        "subject": "Kankanen Festival costume, Asingan",
+        "author": "AnakNgPangasinan",
+        "license": "CC0",
+        "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "source": "https://commons.wikimedia.org/wiki/File:Kankanen_Festival_Costume_in_Asingan_01.jpg"
+    },
+    {
+        "item": "manleluag-hot-spring",
+        "file": "assets/images/added/manleluag-hot-spring.jpg",
+        "subject": "Mahogany trees at the entrance to Manleluag Hot Spring, Mangatarem",
+        "author": "Eilynvaldez",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Mahogany_Trees_at_the_entrance_to_Manleluag_Hot_Spring_@Mangatarem_Pangasinan.jpg"
     }
 ];

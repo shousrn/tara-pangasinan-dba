@@ -49,7 +49,8 @@ Run these **in order**, every time you rebuild from scratch:
 | 1 | `00_database.sql` | `DROP DATABASE IF EXISTS` + `CREATE DATABASE tara_pangasinan` (utf8mb4) | — |
 | 2 | `01_schema.sql` | All 29 tables, named FKs/CHECKs, indexes | `00` |
 | 3 | `02_seed_reference.sql` | Province, districts, 48 municipalities, 144 census rows, categories, time_slots, addons, promos, tour_badges | `01` |
-| 4 | `03_seed_catalog.sql` | 14 tourist_spots, 5 delicacies, 5 festivals, activities, fees, images, tips, junction tables | `02` |
+| 4 | `03_seed_catalog.sql` | 14 tourist_spots, 5 delicacies, 5 festivals, activities, fees, images, tips, junction tables (generated from `data/spots.json`) | `02` |
+| 4b | `03b_seed_catalog_added.sql` | 11 more spots, 3 delicacies, 5 festivals from `docs/DBA/data/content_candidates.csv`, hand-written with a source page per row (25 spots, 8 delicacies, 10 festivals in total) | `03` |
 | 5 | `04_seed_tours.sql` | 24 tours, tour_spots, tour_inclusions | `02` |
 | 6 | `05_seed_demo.sql` | 10 users, 40 reviews, saved_spots, 15 bookings, booking_addons, contact_messages | `02`, `03`, `04` |
 | 7 | `06_views.sql` | 8 views (`v_spot_cards`, `v_municipality_directory`, `v_district_summary`, …) | `01` |

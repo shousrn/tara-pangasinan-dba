@@ -25,7 +25,7 @@ WHERE EXISTS (SELECT 1 FROM bookings b WHERE b.user_id = u.user_id)
 
 -- ── Q39 · NOT EXISTS: spots nobody has saved yet ──
 -- Concept: anti-join with a correlated NOT EXISTS.
--- Expected: 5 rows.
+-- Expected: 16 rows.
 SELECT ts.name, m.name AS town
 FROM tourist_spots ts
 JOIN municipalities m ON m.municipality_id = ts.municipality_id
@@ -43,7 +43,7 @@ ORDER BY c.avg_rating DESC, town;
 
 -- ── Q41 · IN: festivals held in towns that also have a beach ──
 -- Concept: IN (subquery) returning a set of keys.
--- Expected: 2 rows (both in Lingayen).
+-- Expected: 3 rows (two in Lingayen, one in Dagupan City).
 SELECT f.name AS festival, m.name AS town
 FROM festivals f
 JOIN municipalities m ON m.municipality_id = f.municipality_id

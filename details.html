@@ -318,6 +318,14 @@
             // Update Book Tour link to pre-select tour in plan wizard
             document.getElementById('book-btn').href = 'plan.html?tour=' + spotId;
 
+            // No tour stops at this spot yet: offer the tour list instead of "Book Tour"
+            Api.get('spots/tours.php').then(function (d) {
+                if (d.tours.some(function (t) { return t.stops.indexOf(spotId) !== -1; })) return;
+                var btn = document.getElementById('book-btn');
+                btn.href = 'plan.html';
+                btn.lastChild.textContent = ' Browse Tours ';
+            }).catch(function () { /* keep the default link */ });
+
             // Save / unsave toggle (saved ids come from the server via main.js)
 
             function updateSaveBtn(saved) {

@@ -88,7 +88,7 @@ Database version 2, described in this report, is that redevelopment. It has 29 t
 - MariaDB 10.4 (XAMPP), kept portable to MySQL 8 where practical.
 - The existing web app (HTML/CSS/JavaScript + PHP 8/PDO), migrated to the new schema with its slug-based API kept.
 - Catalog management (towns, spots, delicacies, festivals, tours) is done in phpMyAdmin by the admin account. The instructor confirmed that no admin screen is needed.
-- Tourism content is limited to what the original app had (14 spots, 5 delicacies, 5 festivals, 24 tours). The schema is ready for more: 110 further sourced candidates are listed in `docs/DBA/data/content_candidates.csv`.
+- Tourism content: the original app’s 14 spots, 5 delicacies, 5 festivals and 24 tours, plus 19 sourced additions (11 spots, 3 delicacies, 5 festivals; `sql/03b_seed_catalog_added.sql`) so that every district has tourist spots: 25 spots, 8 delicacies and 10 festivals in all. About 90 further sourced candidates remain in `docs/DBA/data/content_candidates.csv`.
 
 ## 3. System Overview
 
@@ -264,7 +264,7 @@ All results come from real runs of the scripts in `scripts/`.
 
 ## 13. Limitations and Future Work
 
-- **Content.** The catalog keeps the original app's 14 spots, 5 delicacies and 5 festivals, so several towns have no content yet (query Q20 lists them). 110 sourced candidates are ready in `docs/DBA/data/content_candidates.csv`. Adding them is data entry in phpMyAdmin, with no schema change.
+- **Content.** The catalog has 25 spots, 8 delicacies and 10 festivals, but 30 of the 48 towns still have no tourist spot (query Q19 lists them). About 90 more sourced candidates are ready in `docs/DBA/data/content_candidates.csv`. Adding them is data entry in phpMyAdmin, with no schema change.
 - **Point-in-time recovery.** Backups are full logical dumps. Recovering to a moment between backups would need MariaDB's binary log, which XAMPP leaves off.
 - **Deployment settings.** The local demo runs on HTTP with placeholder passwords for `tara_report` and `tara_admin` and a passwordless XAMPP `root`. A real deployment needs HTTPS (secure session cookie) and real passwords (section 9).
 - **Income class.** The income classes come from each town's Wikipedia infobox, which gives no year. They should be checked against DOF-BLGF before being cited as current.

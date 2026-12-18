@@ -26,14 +26,19 @@
     // delicacy. Districts prefer their most-reviewed spot.
     function previewPhotos(towns, spots, foods, fests) {
         var credit = {}, spotOf = {}, foodOf = {}, districtOf = {}, town = {}, district = {};
+        // The green stand-in image (assets/images/added/placeholder.svg) is not a preview photo
+        var real = function (img) { return img && img.indexOf('placeholder') === -1 ? img : null; };
         (window.TaraCredits || []).forEach(function (c) { if (c.town && !credit[c.town]) credit[c.town] = c.file; });
         towns.forEach(function (m) { districtOf[m.slug] = m.district.no; });
         spots.forEach(function (s) {          // the API lists the most-reviewed first
-            if (!spotOf[s.municipality.slug]) spotOf[s.municipality.slug] = s.image;
-            if (!district[s.district.no]) district[s.district.no] = s.image;
+            var img = real(s.image);
+            if (!img) return;
+            if (!spotOf[s.municipality.slug]) spotOf[s.municipality.slug] = img;
+            if (!district[s.district.no]) district[s.district.no] = img;
         });
         fests.concat(foods).forEach(function (x) {
-            if (!foodOf[x.municipality.slug]) foodOf[x.municipality.slug] = x.image;
+            var img = real(x.image);
+            if (img && !foodOf[x.municipality.slug]) foodOf[x.municipality.slug] = img;
         });
         towns.forEach(function (m) {
             town[m.slug] = credit[m.slug] || spotOf[m.slug] || foodOf[m.slug] || null;
@@ -52,7 +57,7 @@
         return '<div class="explore-card-img' + (src ? '' : ' card-ph') + '">' +
             (src
                 ? '<img src="' + encodeURI(src) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'assets/icons/image-fallback.svg\';">'
-                : '<span class="card-ph-icon">' + window.TaraUI.icon('pin') + '</span>') +
+                : '') +
             (badge || '') + '</div>';
     }
 
@@ -132,12 +137,91 @@
         });
     }
 
+    // ── "Did you know?" pop-up ─────────────────────────────────────────
+    // Every fact is computed from what the API returns (census population,
+    // land area, barangays, districts), so none is typed by hand and each
+    // stays true if the data changes.
+    var BULB = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>';
+
+    function ordinal(n) {
+        var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+        return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+    // "the most populous" for 1st, "the 3rd most populous" otherwise
+    function mostPhrase(rank, word) { return 'the ' + (rank === 1 ? '' : ordinal(rank) + ' ') + 'most ' + word; }
+
+    function buildFacts(towns, districts, focus) {
+        var ranked = function (key) {
+            return towns.filter(function (m) { return m[key] !== null; })
+                .sort(function (a, b) { return b[key] - a[key]; });
+        };
+        var pop = ranked('population'), area = ranked('land_area_km2'),
+            brgy = ranked('barangay_count'), dense = ranked('density_per_km2');
+        var facts = [];
+
+        if (focus) {   // a town page: start with facts about this town
+            var rank = function (list) { return list.map(function (m) { return m.slug; }).indexOf(focus.slug) + 1; };
+            var inDistrict = pop.filter(function (m) { return m.district.no === focus.district.no; });
+            if (rank(pop)) facts.push(focus.name + ' is ' + mostPhrase(rank(pop), 'populous') + ' of Pangasinan\'s ' + towns.length + ' towns and cities, with ' + num(focus.population) + ' people in the ' + focus.population_year + ' census.');
+            if (rank(area)) facts.push('By land area, ' + focus.name + ' (' + num(focus.land_area_km2) + ' km²) ranks ' + ordinal(rank(area)) + ' of ' + towns.length + '.');
+            if (rank(brgy)) facts.push(focus.name + ' has ' + focus.barangay_count + ' barangays, ' +
+                (rank(brgy) === 1 ? 'more than any other town in Pangasinan.' : 'the ' + ordinal(rank(brgy)) + ' most of any town in Pangasinan.'));
+            if (inDistrict.length > 1) facts.push('Of the ' + inDistrict.length + ' towns in the ' + focus.district.name + ', ' + focus.name + ' ranks ' + ordinal(rank(inDistrict)) + ' by population.');
+        }
+
+        var cities = towns.filter(function (m) { return m.is_city; }).map(function (m) { return m.name; });
+        var total = towns.reduce(function (s, m) { return s + (m.population || 0); }, 0);
+        var byPeople = districts.slice().sort(function (a, b) { return b.population - a.population; });
+        var mostTowns = Math.max.apply(null, districts.map(function (d) { return d.municipality_count; }));
+        var bigDistricts = districts.filter(function (d) { return d.municipality_count === mostTowns; }).map(function (d) { return d.name; });
+
+        facts.push(pop[0].name + ' is the most populous town or city in Pangasinan, with ' + num(pop[0].population) + ' people in the ' + pop[0].population_year + ' census.');
+        facts.push(pop[pop.length - 1].name + ' has the smallest population of the ' + towns.length + ' towns: ' + num(pop[pop.length - 1].population) + ' people.');
+        facts.push(area[0].name + ' covers ' + num(area[0].land_area_km2) + ' km², the largest land area in the province.');
+        facts.push(dense[0].name + ' is the most crowded town, with about ' + num(Math.round(dense[0].density_per_km2)) + ' people per km².');
+        facts.push(brgy[0].name + ' has ' + brgy[0].barangay_count + ' barangays, more than any other town in Pangasinan.');
+        facts.push('Only ' + cities.length + ' of Pangasinan\'s ' + towns.length + ' local governments are cities: ' + cities.slice(0, -1).join(', ') + ' and ' + cities[cities.length - 1] + '.');
+        facts.push('The ' + byPeople[0].name + ' is the most populous district, home to ' + num(byPeople[0].population) + ' people.');
+        facts.push((bigDistricts.length > 1 ? 'The ' + bigDistricts.join(' and ') + ' have' : 'The ' + bigDistricts[0] + ' has') + ' the most towns: ' + mostTowns + (bigDistricts.length > 1 ? ' each.' : '.'));
+        facts.push('The province total of ' + num(total) + ' people is never stored: the database adds up the ' + towns.length + ' towns each time a page asks, so it can\'t go out of date.');
+        return facts;
+    }
+
+    // Slides in a few seconds after the page loads; one per page, easy to close.
+    function showFacts(facts, random) {
+        if (!facts.length || document.getElementById('factPop')) return;
+        var i = random ? Math.floor(Math.random() * facts.length) : 0;
+        var box = document.createElement('aside');
+        box.id = 'factPop';
+        box.className = 'fact-pop';
+        box.setAttribute('aria-label', 'Did you know?');
+        box.innerHTML = '<div class="fact-pop-head"><span class="fact-pop-icon" aria-hidden="true">' + BULB + '</span>' +
+            '<strong>Did you know?</strong>' +
+            '<button type="button" class="fact-pop-close" aria-label="Close">' + window.TaraUI.icon('x') + '</button></div>' +
+            '<p class="fact-pop-text" aria-live="polite"></p>' +
+            '<div class="fact-pop-foot"><span>Worked out from our census data</span>' +
+            '<button type="button" class="fact-pop-next">Another fact ' + ARROW + '</button></div>';
+        var text = box.querySelector('.fact-pop-text');
+        var show = function () { text.textContent = facts[i]; };
+        box.querySelector('.fact-pop-next').addEventListener('click', function () { i = (i + 1) % facts.length; show(); });
+        box.querySelector('.fact-pop-close').addEventListener('click', function () { box.remove(); });
+        box.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.remove(); });
+        show();
+        document.body.appendChild(box);
+        requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('open'); }); });
+    }
+
+    function scheduleFacts(facts, random) {
+        setTimeout(function () { showFacts(facts, random); }, 3500);
+    }
+
     // ── home.html: Explore by District ─────────────────────────────────
     function initHomeDistricts(el) {
         loadCardData().then(function (ctx) {
             el.innerHTML = ctx.districts.map(function (d) { return districtCard(d, ctx); }).join('');
             document.getElementById('homeDistrictsIntro').textContent =
                 num(ctx.totals.municipalities) + ' towns and cities in six districts, home to ' + num(ctx.totals.population) + ' people.';
+            scheduleFacts(buildFacts(ctx.towns, ctx.districts), true);
         }).catch(function () {
             el.innerHTML = '<p class="districts-loading">Districts could not be loaded right now.</p>';
         });
@@ -146,8 +230,13 @@
     // ── home.html: three delicacies and three festivals ─────────────────
     function initHomeTaste(el) {
         Promise.all([Api.get('delicacies/list.php'), Api.get('festivals/list.php')]).then(function (r) {
-            el.innerHTML = r[0].slice(0, 3).map(function (d) { return foodCard(d, true); }).join('') +
-                r[1].slice(0, 3).map(function (f) { return festivalCard(f, true); }).join('');
+            // A showcase: items with a real photo first, "No photo yet" ones last
+            var photoFirst = function (list) {
+                var has = function (x) { return x.image.indexOf('placeholder') === -1; };
+                return list.filter(has).concat(list.filter(function (x) { return !has(x); }));
+            };
+            el.innerHTML = photoFirst(r[0]).slice(0, 3).map(function (d) { return foodCard(d, true); }).join('') +
+                photoFirst(r[1]).slice(0, 3).map(function (f) { return festivalCard(f, true); }).join('');
         }).catch(function () {
             el.innerHTML = '<p class="districts-loading">Food and festivals could not be loaded right now.</p>';
         });
@@ -203,6 +292,7 @@
                     syncUrl();
                 }
                 render();
+                scheduleFacts(buildFacts(ctx.towns, ctx.districts), true);
             })
             .catch(function (err) {
                 el.innerHTML = '<div class="state state-error" role="alert"><p class="state-title">Towns could not be loaded</p><p>' + esc(err.message) + '</p><button type="button" class="btn-secondary" onclick="location.reload()">Reload</button></div>';
@@ -354,6 +444,11 @@
 
             loading.style.display = 'none';
             el.style.display = '';
+
+            // Facts about this town first, then the province
+            Promise.all([Api.get('locations/municipalities.php'), Api.get('locations/districts.php')]).then(function (r) {
+                scheduleFacts(buildFacts(r[0], r[1].districts, m), false);
+            }).catch(function () { /* the pop-up is optional */ });
 
             // Re-apply saved hearts on the spot cards, and honour #festivals etc.
             getSavedIds().forEach(function (id) { paintHeartButtons(id, true); });

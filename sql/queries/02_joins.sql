@@ -22,7 +22,7 @@ WHERE ts.slug = 'patar-beach';
 
 -- ── Q19 · INNER vs LEFT JOIN: municipalities with no tourist spot ──
 -- Concept: LEFT JOIN … IS NULL finds the "no match" rows an INNER JOIN would hide.
--- Expected: 39 rows (only 9 of the 48 towns have a spot in the seed).
+-- Expected: 30 rows (18 of the 48 towns have a spot in the seed).
 SELECT m.name, d.name AS district
 FROM municipalities m
 JOIN districts d ON d.district_id = m.district_id
@@ -79,7 +79,7 @@ ORDER BY b.booking_id;
 
 -- ── Q24 · Festivals with their featured delicacy ──
 -- Concept: optional FK (featured_delicacy_id, ON DELETE SET NULL) read with LEFT JOIN; same-table join path to two towns.
--- Expected: 5 rows; 2 festivals feature a delicacy.
+-- Expected: 10 rows; 4 festivals feature a delicacy.
 SELECT f.name AS festival, fm.name AS festival_town, d.name AS featured_delicacy, dm.name AS delicacy_town
 FROM festivals f
 JOIN municipalities fm ON fm.municipality_id = f.municipality_id

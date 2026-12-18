@@ -157,6 +157,17 @@ In MariaDB 10.4 the `mysql` system tables (accounts, grants, routines) use the *
 
 Lesson: accounts and grants live in the server, not in a database dump, so they must be reproducible from a script. Here `09_security.sql` was that script, and recovery took minutes. Stopping MariaDB from the XAMPP Control Panel (a clean shutdown) avoids the problem.
 
+### Incident: MariaDB crashed at start and during a rebuild (2026-12-18, presentation laptop)
+
+The same root cause on another machine: MariaDB had been stopped without a clean shutdown. XAMPP's `mysql_error.log` on this laptop holds its output back and showed no crash message, so the real errors were read by running `mysqld.exe --defaults-file=C:\xampp\mysql\bin\my.ini --console` and from Windows' Application log (exception `0x80000003` in `mysqld.exe`).
+
+1. **Protect first.** The data folder (106 MB) was copied to `C:\xampp\mysql\data_backup_20261218_aria`.
+2. **Startup crash:** the log showed `.\mysql\db could not be opened: Error: 130`; `db.MAI`, the index of the `mysql.db` grant table, had been cut to 130 bytes. MariaDB was started once with `--skip-grant-tables --bind-address=127.0.0.1`, then `REPAIR TABLE mysql.db USE_FRM` rebuilt the index from the table definition, `mysqlcheck --repair mysql` repaired five more system tables flagged "from another system", and the server was shut down with `mysqladmin shutdown`.
+3. **Crash during `DROP DATABASE`:** the console showed `InnoDB: Space id and page no stored in the page … should be [space=4, page number=2]`. Tablespace 4 was `mysql.gtid_slave_pos`, an empty replication table (7 MB instead of about 64 KB). It was dropped and recreated with its exact definition from `SHOW CREATE TABLE`.
+4. The next start logged no errors; `build-db.ps1 -Force` passed **77/77** and the API tests **124/124**.
+
+Lesson, again: stop MySQL from the XAMPP Control Panel before shutting the computer down. And `build-db.ps1` printed `ok` for `00_database.sql` although the server died during it, because the client hides errors inside `source`: judge a build by its final `PASS` count, not the `ok` lines.
+
 ---
 
 ## 7. Caveats

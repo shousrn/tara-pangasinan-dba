@@ -775,7 +775,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Sidebar info
         setText('sidebar-hours', spot.hours || 'Contact for hours');
-        setText('sidebar-entrance', spot.entrance || 'Free');
+        setText('sidebar-entrance', spot.entrance || 'Not listed');
         setText('sidebar-contact', spot.contact || 'N/A');
         setText('sidebar-address', spot.location + ', Pangasinan, Philippines');
         if (spot.website) {

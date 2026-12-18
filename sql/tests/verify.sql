@@ -18,9 +18,9 @@ UNION ALL SELECT 'districts row count',               IF(COUNT(*) = 6,  'PASS', 
 UNION ALL SELECT 'municipalities row count',           IF(COUNT(*) = 48, 'PASS', 'FAIL') FROM municipalities
 UNION ALL SELECT 'municipality_populations row count', IF(COUNT(*) = 144,'PASS', 'FAIL') FROM municipality_populations
 UNION ALL SELECT 'categories row count',               IF(COUNT(*) = 4,  'PASS', 'FAIL') FROM categories
-UNION ALL SELECT 'tourist_spots row count',            IF(COUNT(*) = 14, 'PASS', 'FAIL') FROM tourist_spots
-UNION ALL SELECT 'delicacies row count',               IF(COUNT(*) = 5,  'PASS', 'FAIL') FROM delicacies
-UNION ALL SELECT 'festivals row count',                IF(COUNT(*) = 5,  'PASS', 'FAIL') FROM festivals
+UNION ALL SELECT 'tourist_spots row count',            IF(COUNT(*) = 25, 'PASS', 'FAIL') FROM tourist_spots
+UNION ALL SELECT 'delicacies row count',               IF(COUNT(*) = 8,  'PASS', 'FAIL') FROM delicacies
+UNION ALL SELECT 'festivals row count',                IF(COUNT(*) = 10, 'PASS', 'FAIL') FROM festivals
 UNION ALL SELECT 'tours row count',                    IF(COUNT(*) = 24, 'PASS', 'FAIL') FROM tours
 UNION ALL SELECT 'users row count',                    IF(COUNT(*) = 10, 'PASS', 'FAIL') FROM users
 UNION ALL SELECT 'bookings row count',                 IF(COUNT(*) = 15, 'PASS', 'FAIL') FROM bookings;
@@ -132,12 +132,12 @@ SELECT 'Triggers: 12 exist' AS check_name,
        IF(COUNT(*) = 12, 'PASS', 'FAIL') AS result
 FROM information_schema.triggers WHERE trigger_schema = DATABASE();
 
-SELECT 'View row counts (14/48/6/24/5/15/40 + activities > 0)' AS check_name,
-       IF((SELECT COUNT(*) FROM v_spot_cards) = 14
+SELECT 'View row counts (25/48/6/24/10/15/40 + activities > 0)' AS check_name,
+       IF((SELECT COUNT(*) FROM v_spot_cards) = 25
           AND (SELECT COUNT(*) FROM v_municipality_directory) = 48
           AND (SELECT COUNT(*) FROM v_district_summary) = 6
           AND (SELECT COUNT(*) FROM v_tour_cards) = 24
-          AND (SELECT COUNT(*) FROM v_festival_calendar) = 5
+          AND (SELECT COUNT(*) FROM v_festival_calendar) = 10
           AND (SELECT COUNT(*) FROM v_booking_details) = 15
           AND (SELECT COUNT(*) FROM v_public_reviews) = 40
           AND (SELECT COUNT(*) FROM v_municipality_activities) > 0,

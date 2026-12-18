@@ -1,64 +1,115 @@
 # 06 — Demo Script
 
-Run-sheet for the live presentation (about 15–20 minutes). Each step says what to do, what the audience should see, and which DBA concept it shows. Follows the outline in [DBA_REDEVELOPMENT_HANDOFF.md §13](DBA_REDEVELOPMENT_HANDOFF.md#13-presentation-material-outline).
+Run-sheet for the live presentation on **Shouma's laptop** (about 20–25 minutes). Each step says what to do, what the panel should see, and which DBA concept it shows. Updated 2026-12-18 for the district and town redesign, the 19 added spots, delicacies and festivals, the "Did you know?" facts, and the phpMyAdmin test sheet ([07-TEST-SHEET.md](07-TEST-SHEET.md)).
 
-## On the presentation laptop (at least a day before)
-
-The demo runs on a laptop that has never had the project, so set it up early and run every check once:
-
-1. Install XAMPP 8.2.x and Git. Clone the repository into `C:\xampp\htdocs\tara-pangasinan` and follow [INSTALL.md](INSTALL.md) section 2 (`config/database.php`, then `build-db.ps1`: expect `77 checks: 77 PASS`). Keep port 3306 unless something else owns it (INSTALL.md section 4).
-2. Paste the `tara_admin` server block into phpMyAdmin's `config.inc.php` ([setup/phpmyadmin-tara_admin.example.php](setup/phpmyadmin-tara_admin.example.php)) and log in once through *tara_pangasinan (tara_admin)*.
-3. Run the checks from INSTALL.md section 3: `test-api.ps1 -Force` (124), `run-queries.ps1 -Force` (100), `test-security.ps1` (25), then `backup-db.ps1` and `restore-db.ps1` (82).
-4. Open the app with Wi-Fi off. Every page should work; the three maps show *Map tiles need an internet connection*. With a phone hotspot the tiles load.
-5. Walk through sections 1–6 below once, then run `build-db.ps1 -Force` to reset.
-
-## Before the demo
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force        # fresh seeded state; expect 77/77 PASS
-powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1 -Label before-demo
-```
-
-Open and arrange:
-
-- Browser tab 1: `http://localhost/tara-pangasinan/` (logged out).
-- Browser tab 2: `http://localhost/phpmyadmin`: choose the server **tara_pangasinan (tara_admin)** and log in as **`tara_admin`** / `CHANGE_ME_admin`. If asked about the password: it is the documented placeholder from `sql/09_security.sql`, kept for a local demo and listed for change in [04-SECURITY.md](04-SECURITY.md#passwords-of-the-accounts).
-- Two PowerShell windows for step 5, each with the XAMPP client ready:
-  ```powershell
-  C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root tara_pangasinan
-  ```
-- [03-QUERY-PACK.md](03-QUERY-PACK.md) open for step 3.
-
-Demo account: `demo@panel.test` / `panelpass1`.
-
-**No signal?** Only the map tiles need internet. The maps show a short note instead; the towns, spots, reviews, bookings, phpMyAdmin and every script work offline.
+**Contents:** [Who presents what](#who-presents-what) · [Tonight](#tonight-the-day-before) · [Morning of](#morning-of-the-presentation) · [1 App](#1-the-app-on-the-database--6-min) · [2 phpMyAdmin + test sheet](#2-phpmyadmin-crud-and-the-rules-with-the-test-sheet--6-min) · [3 Query pack](#3-the-query-pack--3-min) · [4 Security](#4-security--3-min) · [5 Locking](#5-two-session-lock-demo--2-min) · [6 Backup](#6-backup--restore--verify--2-min) · [Questions](#7-questions-the-panel-may-ask) · [If something goes wrong](#8-if-something-goes-wrong) · [After](#after-the-demo)
 
 ---
 
-## 1. The app on the database (≈ 5 min)
+## Who presents what
+
+A suggested split by role; agree on it at the rehearsal.
+
+| Part | Suggested presenter | Why |
+|---|---|---|
+| Opening: what the project is, the v1 → v2 story (report §1, §5) | Guarin (Documentation Lead) | Owns the report and the normalization write-up |
+| 1. The app on the database | Bacolor (Frontend Lead) or Caole (UI/UX) | The pages they built |
+| 2. phpMyAdmin + test sheet, 3. Query pack | Soriano (Backend Lead) | Database, constraints, queries |
+| 4. Security, 5. Locking, 6. Backup | Soriano, or whoever rehearses it best | Accounts, transactions, recovery |
+| Questions | Everyone; Shouma for database questions | See section 7 for prepared answers |
+
+---
+
+## Tonight (the day before)
+
+- [ ] **Start XAMPP:** open the XAMPP Control Panel, click **Start** for Apache and MySQL, and wait until both stay green.
+- [ ] **Rebuild and check** (PowerShell in the project folder `C:\Users\Shouma\Desktop\Shouma\htdocs\tara-pangasinan`):
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force
+  ```
+  Last line must be `77 checks: 77 PASS, 0 FAIL`.
+- [ ] **Hard-refresh the browser** once with **Ctrl+F5** on the home page, so it loads today's files.
+- [ ] **phpMyAdmin logins:** open `http://localhost/phpmyadmin`, choose the server **tara_pangasinan (tara_admin)**, log in as `tara_admin` / `CHANGE_ME_admin`. Log out, then log in once as `tara_report` / `CHANGE_ME_report` (needed for test T15).
+- [ ] **Offline test:** turn Wi-Fi off and open the app. Every page should work; the three maps show *Map tiles need an internet connection*. Then try a phone hotspot so the tiles load.
+- [ ] **Rehearse** sections 1–6 once as a team, then rebuild (first command above) so the data is clean again.
+- [ ] **Report file:** get the Word/PDF of `FINAL-REPORT.md` from James (it's git-ignored, only on his PC). Its screenshots still show the old district cards; say so if asked, the data and queries are what's graded.
+- [ ] **Read section 7** (prepared answers), [04-SECURITY.md](04-SECURITY.md) and report section 5 (normalization).
+- [ ] **Before closing the laptop: click Stop for MySQL and Apache in XAMPP.** An unclean stop is what corrupted MariaDB's system tables on 2026-12-18 (section 8).
+
+## Morning of the presentation
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force          # expect 77 checks: 77 PASS
+powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1 -Label before-demo
+```
+
+Open and arrange, in this order:
+
+1. Browser tab 1: `http://localhost/tara-pangasinan/` (logged out).
+2. Browser tab 2: `http://localhost/phpmyadmin`, server **tara_pangasinan (tara_admin)**, logged in as `tara_admin` / `CHANGE_ME_admin`. If asked about the password: it's the documented placeholder from `sql/09_security.sql`, kept for a local demo ([04-SECURITY.md](04-SECURITY.md#passwords-of-the-accounts)).
+3. [07-TEST-SHEET.md](07-TEST-SHEET.md) open in an editor, to copy cases from (the SQL is also in `sql/tests/try_it.sql`).
+4. [03-QUERY-PACK.md](03-QUERY-PACK.md) open for section 3.
+5. Two PowerShell windows for section 5, each with the client ready:
+   ```powershell
+   C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root tara_pangasinan
+   ```
+
+Demo account: `demo@panel.test` / `panelpass1`.
+
+---
+
+## 1. The app on the database (≈ 6 min)
 
 | Do | Show | Concept |
 |---|---|---|
-| Home → **Towns** | 6 districts with town counts and census totals | `v_district_summary`, aggregates over `municipality_populations` |
-| Open **1st District** → **Bolinao** | Town facts (area, barangays, income class, ZIP, population per census), its 5 spots and things to do. Bolinao has no delicacies or festivals in the seed, so those sections say so; **Dagupan City** (4th District) has both | Province → District → Municipality hierarchy; `v_municipality_directory`, `v_municipality_activities` |
-| Open **Patar Beach** | Breadcrumb *Pangasinan › 1st District › Bolinao › Patar Beach*; rating; "Nearby" spots | Joins up the hierarchy; rating computed by the `v_spot_cards` view, not stored; `sp_nearby_spots` + `fn_distance_km` |
-| Log in as the demo user. On Patar Beach (already reviewed by the demo user in the seed), submit the review form | *You have already reviewed this spot.* | One review per user per spot: the API checks first, and `uq_reviews_user_spot` (`UNIQUE`) backs it up (1062 → HTTP 409). Section 2 shows the constraint itself |
-| Breadcrumb → **Bolinao** → **Bolinao Falls**, write a review (rating + at least 10 characters) | Review appears; average and count update; the form hides | `INSERT` with `CHECK (rating BETWEEN 1 AND 5)` and the length check |
+| **Home**, scroll to **Explore by District** | Six photo cards, one per district, each naming its main towns and only the content it has | `v_district_summary` (aggregates per district) |
+| Wait a few seconds | A **Did you know?** card slides in at the bottom left, e.g. which town has the most barangays. Click **Another fact** once | Every fact is worked out from the census rows in the database, not typed in: the province total is a `SUM()` over 48 towns, never stored |
+| Click the **3rd District** card | Towns page filtered to the 3rd District: photo banner with towns, people, barangays and spots, then the 6 town cards | Province → District → Municipality hierarchy; `v_municipality_directory` |
+| Open **Calasiao** | Town facts (population, area, density, barangays, income class, ZIP) and its spot, delicacy (Puto Calasiao) and festival | One town, three kinds of content, each row with a `municipality_id` foreign key |
+| Open **Calasiao Church** | Breadcrumb *Pangasinan › 3rd District › Calasiao › Calasiao Church*; "Entrance fee: Not listed"; **Browse Tours** (no tour stops here yet) | One of the 19 items added on 2026-12-18 from `content_candidates.csv`, each with a source page; unknown facts stay `NULL` instead of being invented |
+| Back to **Towns**, pick **6th District**, open **Umingan** | One line: nothing is listed for Umingan yet, then *Spots to see in the 6th District* | A town with no content still has its census facts; the page falls back to its district's spots |
+| **Towns → 1st District → Bolinao → Patar Beach** | Breadcrumb; rating; "Nearby" spots with distances | Joins up the hierarchy; the rating is computed by `v_spot_cards`, never stored; `sp_nearby_spots` + `fn_distance_km` |
+| Log in as the demo user. On Patar Beach, submit the review form | *You have already reviewed this spot.* | One review per user per spot: `uq_reviews_user_spot` (`UNIQUE`, error 1062 → HTTP 409). Section 2 shows the raw error |
+| Breadcrumb → **Bolinao** → **Bolinao Falls**, write a review (rating + at least 10 characters) | Review appears; average and count update | `INSERT` with `CHECK (rating BETWEEN 1 AND 5)` and the length check |
 | Save the spot (heart), open **Saved** | It is listed | Junction table `saved_spots` |
-| **Plan** → book *Patar Beach Sunset Experience*, tomorrow or later, any slot, an add-on, promo `TARA10` | Booking reference and total | Transaction: tour row locked `FOR UPDATE`, capacity summed, prices snapshotted, total recomputed on the server |
-| **Profile → Bookings** → cancel it | Status *cancelled* | `sp_cancel_booking` checks ownership and state; the status trigger sets `cancelled_at` |
+| **Plan** → book *Patar Beach Sunset Experience*, tomorrow or later, any slot, an add-on, promo `TARA10` | Booking reference and total | One transaction: tour row locked `FOR UPDATE`, capacity summed, prices snapshotted, total recomputed on the server |
+| **Profile → Bookings** → cancel it | Status *cancelled* | `sp_cancel_booking` checks ownership and state; the status trigger sets `cancelled_at`; the audit trigger records it |
 
-## 2. phpMyAdmin as `tara_admin` (≈ 3 min)
+Places with no free-licensed photo (for example San Roque Dam, Binungey) show a drawn landscape marked **No photo yet**. That's deliberate: no photo was invented or taken without a licence (credits in `CREDITS.md` and on the About page).
+
+## 2. phpMyAdmin: CRUD and the rules, with the test sheet (≈ 6 min)
+
+Show the structure first, then run test cases from [07-TEST-SHEET.md](07-TEST-SHEET.md): in phpMyAdmin click **tara_pangasinan → SQL**, paste one case, press **Go**, and compare with the real output in the sheet. Cases that change data end in `ROLLBACK`, so nothing is kept.
+
+**Structure (no SQL needed):**
 
 | Do | Show | Concept |
 |---|---|---|
 | Open `provinces`, `districts`, `municipalities` | 1 → 6 → 48 rows; `municipalities` has `district_id` but **no** `province_id` | 3NF: the province is reached through the district |
 | Open `municipality_populations` | 3 rows per town (2015, 2020, 2024) | 1NF: a census table instead of `population_2015/2020/2024` columns |
-| Edit Bolinao's `tagline`, save, then set it back | Update succeeds | Catalog CRUD is an admin job, not the app's |
-| Edit Bolinao, set `income_class` to `9` | `` #4025 - CONSTRAINT `chk_municipalities_income` failed for `tara_pangasinan`.`municipalities` `` | `CHECK` constraint |
-| SQL tab: `INSERT INTO reviews (user_id, spot_id, rating, body) VALUES (1, 7, 5, 'A second review of the same spot.');` (user 1 = the demo user, spot 7 = Patar Beach) | `#1062 - Duplicate entry '1-7' for key 'uq_reviews_user_spot'` | The `UNIQUE` constraint the app relies on |
-| SQL tab: `DELETE FROM municipalities WHERE slug = 'bolinao';` | `#1451 - Cannot delete or update a parent row: a foreign key constraint fails …` (Bolinao still has 5 spots and 5 tours) | Referential integrity, `ON DELETE RESTRICT` |
-| Open `audit_log` | Rows for the Bolinao Falls review, the booking and its cancellation from step 1, with `app_user_id`, `db_user = tara_app@localhost`, before/after JSON | Audit triggers; the app wrote them but cannot read them |
+| Open `audit_log` | Rows from section 1: the Bolinao Falls review, the booking and its cancellation, with `app_user_id`, `db_user = tara_app@localhost` and before/after JSON | Audit triggers: the app wrote them but cannot read them |
+
+**Test cases (pick what time allows; the bold ones first):**
+
+| Case | What happens | Concept |
+|---|---|---|
+| **T03** Read | Calasiao Church → Calasiao → 3rd District → Pangasinan, one row | 4-table `INNER JOIN` along the foreign keys |
+| **T04** Read | 6 rows: towns, people, spots, delicacies, festivals per district | `GROUP BY` over a view |
+| **T02** Create | A test spot with a fee and an activity appears in `v_spot_cards`, then rolls back | Multi-table `INSERT` in one transaction |
+| T01 Create | A test festival appears in the calendar view as "May" | `INSERT` + view |
+| **T05** Update | Calasiao Church gets opening hours, 1 row changed | `UPDATE … WHERE`; CHECK on closing > opening |
+| T06 Update | A new review moves Calasiao Church from no rating to 5.00 | Derived data computed by a view, never stored |
+| **T07** Delete | Mount Balungao's photo and 3 activities disappear with it | `ON DELETE CASCADE` |
+| **T08** Delete refused | `#1451` deleting Bolinao; MariaDB names the first foreign key it checks, `fk_delicacies_municipality` | `ON DELETE RESTRICT` |
+| **T09** CHECK | `#4025` rating 6 | `CHECK` constraint |
+| **T10** UNIQUE | `#1062 Duplicate entry '1-7'` (user 1 = demo user, spot 7 = Patar Beach) | `UNIQUE (user_id, spot_id)` |
+| T11 Foreign key | `#1452` spot in town 9999 | A child row needs its parent |
+| **T12** Trigger | `#1644 Tours must be booked at least one day in advance.` | `BEFORE INSERT` trigger (a CHECK can't use `CURDATE()`) |
+| **T13** Procedure | Booking TPGE4F5G6 becomes *cancelled*; `audit_log` shows upcoming → cancelled | `sp_cancel_booking` + two triggers |
+| T14 Procedure | 3 spots within 30 km of Dagupan Cathedral, nearest first | `sp_nearby_spots` + Haversine function |
+| **T15** Security | Log out, log in as `tara_report` / `CHANGE_ME_report`: names work, `email` gives `#1143` | Column-level privileges |
+
+Also, by hand in the grid (no SQL): edit Bolinao, set `income_class` to `9` → `#4025 - CONSTRAINT chk_municipalities_income failed`. Edit its `tagline`, save, then set it back: catalog CRUD is an admin job, not the app's.
 
 ## 3. The query pack (≈ 3 min)
 
@@ -66,16 +117,17 @@ Demo account: `demo@panel.test` / `panelpass1`.
 powershell -ExecutionPolicy Bypass -File scripts\run-queries.ps1 -Force
 ```
 
-Expected: `100 queries: 100 PASS, 0 FAIL`. The script rebuilds the database first, runs all 100 queries, and compares each result with its expectation. Pick a few from [03-QUERY-PACK.md](03-QUERY-PACK.md) to explain:
+Expected: `100 queries: 100 PASS, 0 FAIL`. The script rebuilds the database, runs all 100 queries and compares each result with its expectation. Explain a few from [03-QUERY-PACK.md](03-QUERY-PACK.md):
 
 - **Q18**: breadcrumb join, spot → municipality → district → province.
-- **Q26**: counts per district (`GROUP BY`, `LEFT JOIN`).
+- **Q19**: `LEFT JOIN … IS NULL`: the 30 towns that have no tourist spot yet.
+- **Q26**: counts per district (`GROUP BY`, `LEFT JOIN`): 48 towns, 25 spots, 8 delicacies, 10 festivals.
 - **Q45**: `LAG()` window function: towns whose population fell between censuses.
 - **Q47**: CTE + `RANK()`: top-rated spot in each district.
 - **Q72**: atomicity: one failed statement and the whole unit is rolled back.
 - **Q92 / Q93**: `EXPLAIN` of `LIKE '%…%'` (full scan) versus `FULLTEXT`.
 
-The pack rebuilds the database, so steps 1–2's changes are gone afterwards. That's intended.
+The pack rebuilds the database, so section 1–2 changes are gone afterwards. That's intended.
 
 ## 4. Security (≈ 3 min)
 
@@ -87,14 +139,14 @@ Expected: 25 lines ending in `PASS`. Point at:
 
 - `tara_app: delete catalog row -> expect 1142`: the web app cannot change the catalog.
 - `tara_app: read audit_log -> expect 1142`: nor read or tamper with the audit trail.
-- `tara_report: read users.password_hash -> expect 1143`: column-level privilege.
+- `tara_report: read users.password_hash -> expect 1143`: column-level privilege (T15 showed the same in phpMyAdmin).
 - `tara_admin: create another database -> expect 1044`: admin of one database, not the server.
 
-Then show **Q84** (audit trail of a cancellation) and **Q85** (a password change is audited as `"password_changed": true`, never the hash) in [03-QUERY-PACK.md](03-QUERY-PACK.md). Details: [04-SECURITY.md](04-SECURITY.md).
+Then **Q84** (audit trail of a cancellation) and **Q85** (a password change is audited as `"password_changed": true`, never the hash) in [03-QUERY-PACK.md](03-QUERY-PACK.md). Details: [04-SECURITY.md](04-SECURITY.md).
 
 ## 5. Two-session lock demo (≈ 2 min)
 
-In the two PowerShell windows opened before the demo (session **A** left, session **B** right):
+In the two PowerShell windows (session **A** left, session **B** right):
 
 | Step | Session A | Session B | What happens |
 |---|---|---|---|
@@ -104,7 +156,7 @@ In the two PowerShell windows opened before the demo (session **A** left, sessio
 | 4 | | Run the `FOR UPDATE` again, then within 5 s switch to A | B waits again… |
 | 5 | `COMMIT;` | | …and B gets the row the moment A commits. |
 
-This is why two people booking the last seats of a slot cannot both succeed. The automated version (12 parallel bookings, exactly 30 of 30 seats sold) and the experiment without the lock (35–40 seats sold) are in [05-BACKUP-RECOVERY.md §5](05-BACKUP-RECOVERY.md#5-concurrency-check). The scripted version of this table is **Q74** in the query pack.
+This is why two people booking the last seats of a slot cannot both succeed. The automated version (12 parallel bookings, exactly 30 of 30 seats sold) and the experiment without the lock (35–40 seats sold) are in [05-BACKUP-RECOVERY.md §5](05-BACKUP-RECOVERY.md#5-concurrency-check). The scripted version is **Q74**.
 
 ## 6. Backup → restore → verify (≈ 2 min)
 
@@ -115,10 +167,41 @@ powershell -ExecutionPolicy Bypass -File scripts\restore-db.ps1 -Force
 
 Expected: the restore into `tara_pangasinan_restore` ends with `82 checks: 82 PASS, 0 FAIL`: all 29 tables match the backup's row counts and checksums, and `verify.sql` + `behavior.sql` pass on the copy. Mention the UTF-16 lesson (`₱` → `Γé▒`) from [05-BACKUP-RECOVERY.md §4](05-BACKUP-RECOVERY.md#4-the-utf-16-lesson).
 
+---
+
+## 7. Questions the panel may ask
+
+| Question | Answer |
+|---|---|
+| Is it really 3NF? | Yes, all 29 tables. Every table has a primary key and single values (1NF); the 6 tables with a two-column key have no column that depends on only part of it (2NF); no non-key column decides another (3NF). Report §5 walks v1's `hundred-islands` record from UNF to 3NF. |
+| In `municipality_populations`, every 2015 row has the same `source`. Isn't that a 2NF problem? | `source` records where *each number* was read. The 2024 figures were read from 48 different town pages, and a corrected figure for one town would cite its own source, so the census year doesn't decide it. If you want it strict, it moves to a `censuses(census_year, source)` table with no change to the numbers. |
+| Bookings store the price and total. Isn't that duplication? | A booking is a receipt: if a tour's price changes next month, past bookings must still show what was charged. `verify.sql` checks every total against the price rule (report §5, "justified exceptions"). |
+| Why is the rating not a column? | v1 stored ratings, and they drifted from the reviews (4,948 "reviews" with 3 real rows). Now `v_spot_cards` computes `AVG()` and `COUNT()` from `reviews` on every request (test T06). |
+| Why no admin page? | The instructor said the DBMS is enough. An admin page would need a database account that can change the catalog, which would weaken the least-privilege design: the app's account `tara_app` can't. Catalog CRUD is done in phpMyAdmin as `tara_admin` (section 2). |
+| Where does the data come from? | `docs/DBA/data/`: PSA census figures via PhilAtlas and each town's Wikipedia page, with every source listed. The 19 items added on 2026-12-18 each cite their source page in `sql/03b_seed_catalog_added.sql`. Nothing is invented: unknown hours, fees and coordinates stay `NULL`. |
+| Why do some places say "No photo yet"? | We only use free-licensed photos and credit each one. Where none fits, the page says so instead of showing a wrong place. |
+| Deleting Bolinao fails on the *delicacies* key, not the spots key. Why? | `ON DELETE RESTRICT` on every content table; Bolinao has spots, a delicacy (Binungey) and tours. MariaDB reports the first foreign key it checks; any of them blocks the delete. |
+| Why is `users.city` not a foreign key? | It's free profile text and users can live outside Pangasinan; a foreign key to the 48 towns would reject valid input. |
+| Isn't the JSON in `audit_log` a 1NF violation? | A log keeps a copy of the row as it was, a document rather than a fact to query by column. It's checked with `JSON_VALID`, written only by triggers, and has no foreign key so history survives deletes. |
+| Is the ERD in the report? | Yes, report §4 (and `docs/DBA/ERD.md`): 29 tables and 32 relationships, generated from the live schema. |
+| How do you know the expected results are right? | They're never typed by hand: `run-queries.ps1` runs each query and checks its row count and errors; the test sheet is generated by `scripts/build-test-sheet.php` from real runs. |
+
+## 8. If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| Maps show *Map tiles need an internet connection* | No signal: use the phone hotspot, or carry on; everything else works offline. |
+| A page looks like the old design | Press **Ctrl+F5** (the browser kept old files). |
+| Every page says *Database connection failed* | Run `build-db.ps1 -Force` again; it re-applies the app account's password from `config/database.php`. |
+| *Too many failed attempts* at login | 5 wrong passwords in 15 minutes for that e-mail. Rebuild the database (it clears `login_attempts`). |
+| A script says *running scripts is disabled* | Start it exactly as shown, with `powershell -ExecutionPolicy Bypass -File …`. |
+| MySQL turns green in XAMPP, then stops by itself | The data was damaged by an unclean stop (happened on 2026-12-18). First copy `C:\xampp\mysql\data` to a backup folder. Then follow [05-BACKUP-RECOVERY.md](05-BACKUP-RECOVERY.md) (repair the `mysql` system tables, then rebuild). XAMPP's own log on this laptop doesn't show crash messages; running `C:\xampp\mysql\bin\mysqld.exe --defaults-file=C:\xampp\mysql\bin\my.ini --console` shows the real error. |
+| The build prints `ok` but the checks fail | Trust the last line (`77 checks: … PASS`), not the `ok` lines: errors inside a SQL file don't always stop the client. |
+
 ## After the demo
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force
 ```
 
-Returns everything to the seeded state (removes the demo review, booking and audit rows). Uploaded review photos stay in `assets/images/reviews/`; delete any that the demo added.
+Returns everything to the seeded state (removes the demo review, booking and audit rows). Uploaded review photos stay in `assets/images/reviews/`; delete any the demo added. **Then click Stop for MySQL and Apache in XAMPP before shutting the laptop down.**

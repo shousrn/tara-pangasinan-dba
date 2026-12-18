@@ -9,7 +9,7 @@ USE tara_pangasinan;
 
 -- ── Q26 · Counts per district ──
 -- Concept: GROUP BY with COUNT(DISTINCT …) across LEFT JOINs (DISTINCT stops the join fan-out from inflating counts).
--- Expected: 6 rows, one per district; the columns add up to 48 towns, 14 spots, 5 delicacies, 5 festivals.
+-- Expected: 6 rows, one per district; the columns add up to 48 towns, 25 spots, 8 delicacies, 10 festivals.
 SELECT
     d.district_no,
     d.name AS district,
@@ -27,7 +27,7 @@ ORDER BY d.district_no;
 
 -- ── Q27 · HAVING: towns with 2 or more spots ──
 -- Concept: HAVING filters groups after aggregation; WHERE filters rows before it.
--- Expected: 2 rows (Bolinao 5, Lingayen 2).
+-- Expected: 3 rows (Bolinao 5, Lingayen 3, Dagupan City 2).
 SELECT m.name, COUNT(*) AS spots
 FROM municipalities m
 JOIN tourist_spots ts ON ts.municipality_id = m.municipality_id

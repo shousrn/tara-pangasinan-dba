@@ -107,7 +107,7 @@ try {
     # ═══ Guest: catalog (read-only) ═══════════════════════════════════════
     $r = Expect 'spots/list' 200 (Invoke-Api GET 'spots/list.php')
     $s = $r.Body.data
-    Check 'spots/list: 14 active spots' ($s.Count -eq 14) "got $($s.Count)"
+    Check 'spots/list: 25 active spots' ($s.Count -eq 25) "got $($s.Count)"
     $keys = 'id','title','location','category','rating','reviews','shortDesc','image','lat','lng','hours','entrance','activities','gallery','tips','stats','municipality','district','fees'
     $missing = $keys | Where-Object { $s[0].PSObject.Properties.Name -notcontains $_ }
     Check 'spots/list: v1 keys kept + municipality/district/fees' (-not $missing) ($missing -join ',')

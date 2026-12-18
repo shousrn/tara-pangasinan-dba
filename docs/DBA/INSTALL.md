@@ -48,6 +48,8 @@ powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1            # back
 powershell -ExecutionPolicy Bypass -File scripts\restore-db.ps1           # restore into tara_pangasinan_restore and verify
 ```
 
+To try the database by hand, follow [07-TEST-SHEET.md](07-TEST-SHEET.md): 15 cases (create, read, update, delete, rules that refuse bad data, a trigger, stored procedures and a denied account) to paste into phpMyAdmin's SQL tab, each with its real output. Regenerate it with `C:\xampp\php\php.exe scripts\build-test-sheet.php` after a rebuild.
+
 `test-api.ps1` targets `http://localhost/tara-pangasinan/api` by default; for another folder name pass `-BaseUrl http://localhost/<folder>/api`.
 
 Database accounts created by the build:
