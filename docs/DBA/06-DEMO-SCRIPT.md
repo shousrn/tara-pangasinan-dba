@@ -40,7 +40,7 @@ Demo account: `demo@panel.test` / `panelpass1`.
 | Do | Show | Concept |
 |---|---|---|
 | Home → **Towns** | 6 districts with town counts and census totals | `v_district_summary`, aggregates over `municipality_populations` |
-| Open **1st District** → **Bolinao** | Town facts (area, barangays, income class, ZIP, population per census), its 5 spots and things to do. Bolinao has no delicacies or festivals in the seed, so those sections say so; **Dagupan City** (2nd District) has both | Province → District → Municipality hierarchy; `v_municipality_directory`, `v_municipality_activities` |
+| Open **1st District** → **Bolinao** | Town facts (area, barangays, income class, ZIP, population per census), its 5 spots and things to do. Bolinao has no delicacies or festivals in the seed, so those sections say so; **Dagupan City** (4th District) has both | Province → District → Municipality hierarchy; `v_municipality_directory`, `v_municipality_activities` |
 | Open **Patar Beach** | Breadcrumb *Pangasinan › 1st District › Bolinao › Patar Beach*; rating; "Nearby" spots | Joins up the hierarchy; rating computed by the `v_spot_cards` view, not stored; `sp_nearby_spots` + `fn_distance_km` |
 | Log in as the demo user. On Patar Beach (already reviewed by the demo user in the seed), submit the review form | *You have already reviewed this spot.* | One review per user per spot: the API checks first, and `uq_reviews_user_spot` (`UNIQUE`) backs it up (1062 → HTTP 409). Section 2 shows the constraint itself |
 | Breadcrumb → **Bolinao** → **Bolinao Falls**, write a review (rating + at least 10 characters) | Review appears; average and count update; the form hides | `INSERT` with `CHECK (rating BETWEEN 1 AND 5)` and the length check |

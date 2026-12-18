@@ -198,7 +198,7 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 ## 7. Next action
 
 1. James reviews the docs, in this order: [06-DEMO-SCRIPT.md](06-DEMO-SCRIPT.md), [INSTALL.md](INSTALL.md), [FINAL-REPORT.md](FINAL-REPORT.md), [../../CREDITS.md](../../CREDITS.md).
-2. Shouma merges https://github.com/shousrn/tara-pangasinan-dba/pull/1 (neither of James's accounts can write to that repository).
+2. ~~Shouma merges https://github.com/shousrn/tara-pangasinan-dba/pull/1~~ **Done 2026-12-18.** Before merging, the checklist ran on Shouma's laptop (XAMPP MariaDB 10.4.32, port 3306): build 77/77, test-api 124/124, run-queries 100/100 (`03-QUERY-PACK.md` byte-identical), test-security 25/25, restore 82/82, phpMyAdmin `tara_admin` server added. Fixed in the demo script: Dagupan City is in the 4th District, not the 2nd.
 3. By Friday 2026-12-18: set up Shouma's laptop with the "On the presentation laptop" checklist in [06-DEMO-SCRIPT.md](06-DEMO-SCRIPT.md), test a phone hotspot for the maps, and run the whole demo once.
 4. Presentation: Saturday 2026-12-19. Submit `docs/DBA/submission/Tara-Pangasinan-DBA-Final-Report.pdf` (or the .docx) in the format the instructor asks for.
 5. After Saturday: delete the backups (`backups/`, `C:\xampp\mysql\data_backup_20261213_aria`, branch `backup/before-reauthor-20261213`).
